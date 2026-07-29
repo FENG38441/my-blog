@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "1.13.10",
-    "@cloudflare/workers-types": "^5",,
+    "@cloudflare/workers-types": "^4.20240208.0",
     "@types/node": "^20.14.15",
     "@types/nodemailer": "^8.0.1",
     "@types/react": "^18.3.3",
