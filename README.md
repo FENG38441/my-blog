@@ -37,195 +37,64 @@
 
 ## 前置准备
 
-1. **Node.js** >= 18.0.0
-2. **npm** >= 9
-3. **Cloudflare 账号**（注册 [dash.cloudflare.com](https://dash.cloudflare.com)）
-4. **GitHub 账号**（用于代码托管 + OAuth 登录）
-5. **Wrangler CLI**（`npm install -g wrangler`，或使用项目内的 `npx wrangler`）
+- **GitHub 账号**（代码托管 + OAuth 登录）
+- **Cloudflare 账号**（注册 [dash.cloudflare.com](https://dash.cloudflare.com)）
+- **Wrangler CLI**：`npm install -g wrangler`
 
 ---
 
-## 一、本地开发
+## 一、Fork 项目到自己的 GitHub
 
-```bash
-# 1. 克隆项目
-git clone git@github.com:Vvv1940905115/my-blog.git
-cd my-blog
-
-# 2. 安装依赖
-npm install
-
-# 3. 创建本地环境变量
-copy .env.example .env.local
-# 编辑 .env.local，填入你的密码和密钥（详见下方"环境变量"一节）
-
-# 4. 启动本地开发服务器
-npm run dev
-# 打开 http://localhost:3000/home
-
-# 5. (可选) 使用 Wrangler 本地模拟 Cloudflare 环境（包含 D1 + R2）
-npm run cf:dev
-```
-
-### 本地数据说明
-
-`NEXT_PUBLIC_USE_CF_STORAGE=false` 时，数据读写本地 JSON 文件（`data/*.json`），文件上传到 `public/uploads/`。切换为 `true` 则走 D1 + R2。
+1. 打开 [Vvv1940905115/my-blog](https://github.com/Vvv1940905115/my-blog)
+2. 点击右上角 **Fork** → 复制到你的 GitHub 账户下
 
 ---
 
-## 二、Cloudflare 资源创建
+## 二、创建 Cloudflare 资源
 
-以下操作在命令行执行，需先登录 Wrangler：
+在命令行执行，先登录 Wrangler：
 
 ```bash
-npx wrangler login
+wrangler login
 ```
 
 ### 2.1 创建 D1 数据库
 
 ```bash
-npx wrangler d1 create my-blog-db
+wrangler d1 create my-blog-db
 ```
 
-记录输出中的 `database_id`，稍后填入配置。
+记录输出中的 `database_id`，稍后填入 `wrangler.jsonc`。
 
 ### 2.2 初始化数据库表
 
 ```bash
-# 本地预览
-npx wrangler d1 execute my-blog-db --local --file=./migrations/0001_init.sql
-
-# 生产环境执行
-npx wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
+# 生产环境执行建表
+wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
 ```
 
 ### 2.3 创建 R2 存储桶
 
 ```bash
-npx wrangler r2 bucket create my-blog-uploads
+wrangler r2 bucket create my-blog-uploads
 ```
 
 ### 2.4 创建 Cloudflare Pages 项目
 
 ```bash
-npx wrangler pages project create my-blog --production-branch main
+wrangler pages project create my-blog --production-branch main
 ```
 
-记录输出中的项目名称和默认域名（如 `my-blog-xxx.pages.dev`）。
+记录输出中的默认域名（如 `my-blog-xxx.pages.dev`）。
 
 ---
 
-## 三、GitHub OAuth 配置
+## 三、连接 GitHub 到 Cloudflare Pages
 
-1. 打开 [GitHub Developer Settings](https://github.com/settings/developers)
-2. 点 **New OAuth App**
-3. 填写：
-   | 字段 | 值 |
-   |------|-----|
-   | Application name | `MyBlog` |
-   | Homepage URL | `https://my-blog-xxx.pages.dev` |
-   | Authorization callback URL | `https://my-blog-xxx.pages.dev/api/auth/github/callback` |
-
-4. 创建后获取 `Client ID` 和 `Client Secret`（`Client Secret` 需点 **Generate a new client secret**）
-
----
-
-## 四、Resend 邮件配置（可选）
-
-1. 注册 [Resend](https://resend.com)
-2. 进入 **API Keys** → 创建 API Key
-3. 本地调试可直接使用 `onboarding@resend.dev` 作为发件人；**生产环境需在 Resend 中验证你的域名**
-
----
-
-## 五、环境变量
-
-### 5.1 本地 `.env.local`
-
-```env
-# 创作者后台登录（必填）
-AUTH_PASSWORD=你设置的管理员密码
-AUTH_SECRET=node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-
-# GitHub OAuth（可选，不填则访客无法点赞/评论）
-GITHUB_CLIENT_ID=你的Client ID
-GITHUB_CLIENT_SECRET=你的Client Secret
-
-# 邮件通知（可选，不填则留言不发邮件）
-MAIL_API_URL=https://api.resend.com/emails
-MAIL_API_KEY=你的Resend API Key
-MAIL_TO=你的邮箱@qq.com
-MAIL_FROM=onboarding@resend.dev
-
-# Cloudflare 开关（本地建议 false）
-NEXT_PUBLIC_USE_CF_STORAGE=false
-```
-
-### 5.2 Cloudflare Pages 环境变量
-
-在 Cloudflare Dashboard → Workers & Pages → `my-blog` → **Settings → Environment variables** 中添加：
-
-**纯文本变量：**
-
-| 变量名 | 值 |
-|--------|-----|
-| `NEXT_PUBLIC_USE_CF_STORAGE` | `true` |
-| `GITHUB_CLIENT_ID` | 你的 Client ID |
-| `MAIL_API_URL` | `https://api.resend.com/emails` |
-| `MAIL_TO` | 你的邮箱 |
-| `MAIL_FROM` | `onboarding@resend.dev` |
-
-**加密密钥（Secret）：**
-
-| 变量名 | 值 |
-|--------|-----|
-| `AUTH_PASSWORD` | 管理员密码 |
-| `AUTH_SECRET` | 随机 32 字节 hex |
-| `GITHUB_CLIENT_SECRET` | GitHub Client Secret |
-| `MAIL_API_KEY` | Resend API Key |
-
-> **重要**：`AUTH_PASSWORD`、`AUTH_SECRET`、`GITHUB_CLIENT_SECRET`、`MAIL_API_KEY` 必须设为 **Secret（加密密钥）** 类型，不要使用 Plain text。
-
----
-
-## 六、Cloudflare Pages 绑定
-
-在 Cloudflare Dashboard → Workers & Pages → `my-blog` → **Settings → Functions → Bindings**：
-
-### D1 数据库绑定
-
-| 变量名 | D1 数据库 |
-|--------|----------|
-| `DB` | `my-blog-db` |
-
-### R2 存储桶绑定
-
-| 变量名 | R2 存储桶 |
-|--------|----------|
-| `UPLOADS` | `my-blog-uploads` |
-
----
-
-## 七、部署
-
-### 方式一：Git 推送自动部署（推荐）
-
-1. 将代码推送到 GitHub
-2. Cloudflare Pages 检测到 `main` 分支变更后自动构建部署
-
-```bash
-git add .
-git commit -m "你的提交信息"
-git push
-```
-
-### 方式二：Wrangler 手动部署
-
-```bash
-npm run cf:deploy
-```
-
-### 构建设置（Cloudflare Pages 已自动配置）
+1. 打开 [Cloudflare Dashboard](https://dash.cloudflare.com) → **Workers & Pages**
+2. 点击 `my-blog` 项目 → **Settings → Build & deployments**
+3. 点击 **Connect Git repository** → 授权 GitHub → 选择你 Fork 的仓库
+4. 构建设置：
 
 | 配置项 | 值 |
 |--------|-----|
@@ -233,127 +102,236 @@ npm run cf:deploy
 | Build command | `npx @cloudflare/next-on-pages@1` |
 | Build output directory | `.vercel/output/static` |
 | Root directory | `/` |
+| Production branch | `main` |
 
 ---
 
-## 八、绑定自定义域名（可选）
+## 四、GitHub OAuth 配置（可选）
 
-1. 将域名添加到 Cloudflare（Dashboard 首页 → Add a site）
-2. 进入 `my-blog` 项目 → **Custom domains**
-3. 点 **Set up a custom domain** → 输入域名即可，DNS 自动配置
+> 不配置则访客无法点赞/评论，其余功能不受影响。
+
+1. 打开 [GitHub Developer Settings](https://github.com/settings/developers) → **OAuth Apps** → **New OAuth App**
+2. 填写：
+
+| 字段 | 值 |
+|------|-----|
+| Application name | `MyBlog` |
+| Homepage URL | `https://my-blog-xxx.pages.dev`（换成你的 Pages 域名） |
+| Authorization callback URL | `https://my-blog-xxx.pages.dev/api/auth/github/callback` |
+
+3. 创建后复制 `Client ID`，点击 **Generate a new client secret** 复制 `Client Secret`
 
 ---
 
-## 九、项目结构
+## 五、Resend 邮件配置（可选）
+
+> 不配置则访客留言不发邮件，仅存入数据库。
+
+1. 注册 [Resend](https://resend.com)
+2. 进入 **API Keys** → 创建 API Key
+
+---
+
+## 六、Cloudflare Pages 环境变量
+
+进入 Cloudflare Dashboard → Workers & Pages → `my-blog` → **Settings → Environment variables**：
+
+### 纯文本变量（Plain text）
+
+| 变量名 | 值 |
+|--------|-----|
+| `NEXT_PUBLIC_USE_CF_STORAGE` | `true` |
+| `GITHUB_CLIENT_ID` | 你的 GitHub Client ID |
+| `MAIL_API_URL` | `https://api.resend.com/emails` |
+| `MAIL_TO` | 你的收件邮箱 |
+| `MAIL_FROM` | `onboarding@resend.dev` |
+
+### 加密密钥（Secret）
+
+> **重要**：以下四项必须设为 **Secret** 类型，防止仪表盘和 API 泄露。
+
+| 变量名 | 值 | 说明 |
+|--------|-----|------|
+| `AUTH_PASSWORD` | 你设置的管理员密码 | 后台登录用，建议 8 位以上 |
+| `AUTH_SECRET` | 随机 32 字节 hex 串 | 会话签名密钥 |
+| `GITHUB_CLIENT_SECRET` | GitHub Client Secret | OAuth 认证 |
+| `MAIL_API_KEY` | Resend API Key | 邮件发送 |
+
+**生成 `AUTH_SECRET`：**
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+---
+
+## 七、Cloudflare Pages 绑定
+
+进入 Cloudflare Dashboard → Workers & Pages → `my-blog` → **Settings → Functions → Bindings**：
+
+### D1 数据库
+
+| 变量名 | D1 数据库 |
+|--------|----------|
+| `DB` | `my-blog-db` |
+
+### R2 存储桶
+
+| 变量名 | R2 存储桶 |
+|--------|----------|
+| `UPLOADS` | `my-blog-uploads` |
+
+---
+
+## 八、更新 wrangler.jsonc 中的 D1 数据库 ID
+
+打开项目中的 `wrangler.jsonc`，将 `d1_databases` 中的 `database_id` 替换为第二步创建 D1 时输出的 ID：
+
+```jsonc
+"d1_databases": [
+  {
+    "binding": "DB",
+    "database_name": "my-blog-db",
+    "database_id": "替换为你的database_id"
+  }
+]
+```
+
+---
+
+## 九、部署
+
+### 自动部署（推荐）
+
+完成以上配置后，每次 `git push` 到 `main` 分支，Cloudflare Pages 自动构建部署：
+
+```bash
+git add .
+git commit -m "初始化部署"
+git push
+```
+
+### 手动触发
+
+Cloudflare Dashboard → `my-blog` → **Deployments** → 点击 **Deploy** 即可手动触发。
+
+### 部署后访问
+
+- 默认域名：`https://my-blog-xxx.pages.dev`
+- 首次访问会跳转到 `/home` 首页
+
+---
+
+## 十、绑定自定义域名（可选）
+
+1. 在 Cloudflare 首页 **Add a site** 添加你的域名
+2. 进入 `my-blog` → **Custom domains** → **Set up a custom domain**
+3. 输入域名，DNS 自动配置，等待 SSL 生效即可
+
+---
+
+## 十一、开始使用
+
+### 创作者登录
+
+1. 访问 `https://你的域名/login`
+2. 点击「创作者」，输入 `AUTH_PASSWORD` 设置的密码
+3. 登录后导航栏出现「发布作品」和「管理作品」
+
+### 访客登录
+
+1. 访问登录页，点击「GitHub 登录」
+2. 授权后可点赞和评论
+
+---
+
+## 十二、项目结构
 
 ```
 .
 ├── app/
-│   ├── layout.tsx                    # 全局布局（Navbar + Footer）
-│   ├── page.tsx                      # 根路径重定向到 /home
-│   ├── globals.css
-│   ├── not-found.tsx
 │   ├── home/page.tsx                 # 首页
 │   ├── about/page.tsx                # 关于
 │   ├── contact/page.tsx              # 留言联系
 │   ├── login/page.tsx                # 登录
 │   ├── resources/page.tsx            # 资源工具
-│   ├── publish/page.tsx              # 发布作品
+│   ├── publish/page.tsx              # 发布作品（需登录）
 │   ├── mgmt-7f3a-9b2c/page.tsx       # 后台管理（随机路径）
-│   ├── works/                        # 作品列表
-│   │   ├── page.tsx
-│   │   ├── videos/page.tsx
-│   │   └── articles/
-│   │       ├── page.tsx
-│   │       └── [slug]/page.tsx
+│   ├── works/                        # 作品列表 + 分类
 │   ├── videos/[slug]/page.tsx        # 视频播放页
 │   ├── r2/[key]/route.ts             # R2 文件代理
-│   └── api/                          # API 路由
+│   └── api/                          # 所有 API 路由
 │       ├── auth/github/              # GitHub OAuth
 │       ├── contact/                  # 留言 CRUD
 │       ├── login/route.ts            # 密码登录
 │       ├── logout/route.ts           # 登出
 │       ├── me/route.ts               # 当前会话
 │       ├── upload/route.ts           # 文件上传
-│       └── works/                    # 作品 CRUD + 点赞评论
+│       └── works/                    # 作品 CRUD + 点赞/评论
 ├── components/                       # React 组件
-├── data/                             # 本地 JSON 数据（开发用）
-├── lib/                              # 工具库
-│   ├── auth.ts                       # 认证逻辑
-│   ├── data.ts                       # 数据读写（D1 + 本地 fallback）
+├── lib/                              # 服务端工具库
+│   ├── auth.ts                       # HMAC 认证 + Cookie 会话
+│   ├── data.ts                       # D1 / JSON 双模数据读写
 │   ├── db.ts                         # D1 抽象层
-│   ├── engagement.ts                 # 点赞评论
-│   ├── i18n.ts                       # 三语翻译
-│   ├── mail.ts                       # 邮件发送
+│   ├── engagement.ts                 # 点赞 + 评论
+│   ├── i18n.ts                       # 三语翻译（zh/hk/en）
+│   ├── mail.ts                       # Resend / MailChannels / SMTP
 │   ├── messages.ts                   # 留言管理
 │   ├── slug.ts                       # URL slug 生成
-│   └── storage.ts                    # R2 对象存储抽象
-├── migrations/
-│   └── 0001_init.sql                 # D1 建表迁移
-├── public/
-│   └── robots.txt                    # 爬虫规则
-├── types/                            # TypeScript 类型声明
+│   └── storage.ts                    # R2 / 本地文件存储
+├── migrations/0001_init.sql          # D1 建表 SQL
+├── data/                             # 本地 JSON 数据（开发 fallback）
+├── public/robots.txt                 # 爬虫规则
+├── wrangler.jsonc                    # Cloudflare 配置
 ├── .env.example                      # 环境变量模板
-├── wrangler.jsonc                    # Wrangler 配置
-├── next.config.mjs
-├── tailwind.config.ts
-├── tsconfig.json
 └── package.json
 ```
 
 ---
 
-## 十、数据管理
+## 十三、数据管理
 
-### 作品数据
-
-作品通过后台 `/publish` 发布，存储在 D1 `works` 表中。本地开发时写入 `data/user-works.json`。
-
-### 留言数据
-
-访客在 `/contact` 提交留言，创作者在后台管理中回复。数据存储在 D1 `messages` 表中。
-
-### 文件上传
-
-通过 `/publish` 页面上传，生产环境存入 R2，本地开发存入 `public/uploads/`。
-
-### 资源工具
-
-`data/resources.json` 中的网站导航链接，直接编辑 JSON 即可更新。
+| 功能 | 存储位置 | 操作方式 |
+|------|---------|---------|
+| 发布作品 | D1 `works` 表 | 后台 `/publish` |
+| 访客留言 | D1 `messages` 表 | `/contact` 提交 + 后台回复 |
+| 文件上传 | R2 `my-blog-uploads` | `/publish` 页面上传 |
+| 点赞/评论 | D1 `likes` + `comments` 表 | 作品详情页操作 |
+| 资源工具 | `data/resources.json` | 直接编辑 JSON 文件 |
 
 ---
 
-## 十一、安全加固说明
+## 十四、安全加固
 
-- 后台路由已随机化（`/mgmt-7f3a-9b2c`），仅创作者登录后可见
-- 敏感环境变量在 Cloudflare 中设为 **Secret（加密密钥）**，API 和仪表盘均不可见
+- 后台路由已随机化（`/mgmt-7f3a-9b2c`），仅登录后导航栏可见
+- `AUTH_PASSWORD`、`AUTH_SECRET`、`GITHUB_CLIENT_SECRET`、`MAIL_API_KEY` 在 Cloudflare 中为加密密钥
 - `robots.txt` 禁止爬虫访问后台路径
-- 所有 API 路由均有权限校验（创作者 / GitHub 登录）
-- 密码通过 HMAC-SHA256 签名 + 常量时间比较验证
+- 所有 API 路由均有创作者/GitHub 登录权限校验
+- 密码验证使用 HMAC-SHA256 + 常量时间比较，防时序攻击
 
 ---
 
 ## 常见问题
 
-**Q: 本地开发时登录后台用什么？**
+**Q: 如何登录后台？**
 
-A: 用 `.env.local` 中 `AUTH_PASSWORD` 设置的值。默认建议改掉。
+A: 访问 `https://你的域名/login`，点「创作者」，输入 `AUTH_PASSWORD` 密码。
 
-**Q: 为什么后台页面 404？**
+**Q: 后台页面 404？**
 
-A: 后台路径已随机化，地址为 `/mgmt-7f3a-9b2c`。创作者登录后从导航菜单「管理作品」进入。
+A: 后台路径为 `/mgmt-7f3a-9b2c`，创作者登录后从导航栏「管理作品」进入。
 
-**Q: 访客点赞/评论提示需要登录？**
+**Q: 访客点赞/评论提示登录？**
 
-A: 需要先配置 GitHub OAuth（见第三章），然后在登录弹窗点击「GitHub 登录」。
+A: 需先配置 GitHub OAuth（见第四章），完成后访客可用 GitHub 登录参与互动。
 
 **Q: 留言没收到邮件？**
 
-A: 检查 `MAIL_API_KEY` 是否正确配置，生产环境需在 Resend 验证域名。
+A: 确认 `MAIL_API_KEY` 已设为 Secret，且 Resend 中已完成域名验证。
 
 **Q: 如何重置数据库？**
 
 ```bash
-npx wrangler d1 execute my-blog-db --remote --command="DROP TABLE IF EXISTS works, messages, likes, comments"
-npx wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
+wrangler d1 execute my-blog-db --remote --command="DROP TABLE IF EXISTS works, messages, likes, comments"
+wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
 ```
