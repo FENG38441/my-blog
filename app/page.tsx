@@ -7,12 +7,17 @@ import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import ContactClient from "@/components/ContactClient";
 import AboutContent from "@/components/AboutContent";
-import { getCreatorWorks } from "@/lib/data";
+import { getUserWorksAsync, type WorkItem } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 
-export default function HomePage() {
+export default async function HomePage() {
   const t = getT();
-  const latestWorks = getCreatorWorks().slice(0, 4);
+  const works = await getUserWorksAsync();
+  const allWorks: WorkItem[] = [
+    ...works.videos.map((v) => ({ ...v, type: "video" as const })),
+    ...works.articles.map((a) => ({ ...a, type: "article" as const })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  const latestWorks = allWorks.slice(0, 4);
 
   return (
     <div className="space-y-16">
@@ -53,14 +58,14 @@ export default function HomePage() {
         </section>
       </Reveal>
 
-      {/* 留言聯絡 */}
+      {/* 留言联络 */}
       <Reveal delay={80}>
         <section>
           <ContactClient />
         </section>
       </Reveal>
 
-      {/* 關於 */}
+      {/* 关于 */}
       <Reveal delay={120}>
         <section>
           <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">

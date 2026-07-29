@@ -1,7 +1,7 @@
 export const runtime = "edge";
 
 import type { Metadata } from "next";
-import { getCreatorWorks } from "@/lib/data";
+import { getCreatorWorksAsync } from "@/lib/data";
 import WorksPageClient from "@/components/WorksPageClient";
 import { getT } from "@/lib/i18n-server";
 
@@ -12,9 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("works.title"), description: t("works.desc") };
 }
 
-export default function WorksPage() {
+export default async function WorksPage() {
   const t = getT();
-  const works = getCreatorWorks();
+  const works = await getCreatorWorksAsync();
 
   return (
     <div className="py-10">

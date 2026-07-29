@@ -6,22 +6,23 @@ import { notFound } from "next/navigation";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoCard from "@/components/VideoCard";
 import EngagementBar from "@/components/EngagementBar";
-import { getVideos, getVideoById, getRelatedVideos } from "@/lib/data";
+import { getVideosAsync, getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
-  return getVideos().map((v) => ({ slug: v.id }));
+export async function generateStaticParams() {
+  const videos = await getVideosAsync();
+  return videos.map((v) => ({ slug: v.id }));
 }
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
   params: { slug: string };
-}): Metadata {
+}): Promise<Metadata> {
   const t = getT();
-  const video = getVideoById(params.slug);
+  const video = await getVideoByIdAsync(params.slug);
   if (!video) return { title: t("video.notFound") };
   return {
     title: video.title,
@@ -29,16 +30,16 @@ export function generateMetadata({
   };
 }
 
-export default function VideoDetailPage({
+export default async function VideoDetailPage({
   params,
 }: {
   params: { slug: string };
 }) {
   const t = getT();
-  const video = getVideoById(params.slug);
+  const video = await getVideoByIdAsync(params.slug);
   if (!video) notFound();
 
-  const related = getRelatedVideos(video.id, 3);
+  const related = await getRelatedVideosAsync(video.id, 3);
 
   return (
     <div>

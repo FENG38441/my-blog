@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, verifyCreator } from "@/lib/auth";
-import { getCreatorWorks } from "@/lib/data";
+import { getCreatorWorksAsync } from "@/lib/data";
 import ManageClient from "@/components/ManageClient";
 import ManageMessages from "@/components/ManageMessages";
 import { getT } from "@/lib/i18n-server";
@@ -16,12 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("manage.title"), robots: { index: false } };
 }
 
-export default function ManagePage() {
+export default async function ManagePage() {
   const t = getT();
   const token = cookies().get(SESSION_COOKIE)?.value;
   if (!verifyCreator(token)) redirect("/login?from=/manage");
 
-  const works = getCreatorWorks();
+  const works = await getCreatorWorksAsync();
   return (
     <div className="py-10">
       <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("manage.title")}</h1>

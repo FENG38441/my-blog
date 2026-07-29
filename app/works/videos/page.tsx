@@ -1,7 +1,7 @@
 export const runtime = "edge";
 
 import type { Metadata } from "next";
-import { getCreatorVideos } from "@/lib/data";
+import { getCreatorVideosAsync } from "@/lib/data";
 import WorksPageClient from "@/components/WorksPageClient";
 import { getT } from "@/lib/i18n-server";
 
@@ -12,9 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("workvideos.title"), description: t("works.desc") };
 }
 
-export default function WorksVideosPage() {
+export default async function WorksVideosPage() {
   const t = getT();
-  const videos = getCreatorVideos().map((v) => ({ ...v, type: "video" as const }));
+  const videos = (await getCreatorVideosAsync()).map((v) => ({ ...v, type: "video" as const }));
 
   return (
     <div className="py-10">

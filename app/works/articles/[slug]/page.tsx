@@ -3,7 +3,7 @@ export const runtime = "edge";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCreatorArticles, getCreatorArticleBySlug } from "@/lib/data";
+import { getCreatorArticlesAsync, getCreatorArticleBySlugAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
 import { getT } from "@/lib/i18n-server";
@@ -15,12 +15,13 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  return getCreatorArticles().map((a) => ({ slug: a.slug }));
+  const articles = await getCreatorArticlesAsync();
+  return articles.map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getT();
-  const article = getCreatorArticleBySlug(params.slug);
+  const article = await getCreatorArticleBySlugAsync(params.slug);
   if (!article) return { title: t("articles.notFound") };
   return {
     title: article.title,
@@ -31,8 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // 提取正文第一张图片作为封面，并从正文中移除，避免同一张图重复显示
 const FIRST_IMAGE_RE = /!\[[^\]]*\]\(([^)\s]+)\)/;
 
-export default function ArticlePage({ params }: Props) {
-  const article = getCreatorArticleBySlug(params.slug);
+export default async function ArticlePage({ params }: Props) {
+  const article = await getCreatorArticleBySlugAsync(params.slug);
   if (!article) notFound();
 
   const coverSrc =

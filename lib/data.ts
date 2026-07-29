@@ -322,6 +322,45 @@ export function getCreatorWorks(): WorkItem[] {
   return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/* ---------- 异步版本：优先 D1，降级本地 JSON ---------- */
+
+export async function getCreatorVideosAsync(): Promise<Video[]> {
+  const works = await getUserWorksAsync();
+  return works.videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function getCreatorArticlesAsync(): Promise<Article[]> {
+  const works = await getUserWorksAsync();
+  return works.articles.slice().sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function getCreatorArticleBySlugAsync(slug: string): Promise<Article | undefined> {
+  const works = await getUserWorksAsync();
+  return works.articles.find((a) => a.slug === slug);
+}
+
+export async function getCreatorWorksAsync(): Promise<WorkItem[]> {
+  const works = await getUserWorksAsync();
+  const videos = works.videos.map((v) => ({ ...v, type: "video" as const }));
+  const articles = works.articles.map((a) => ({ ...a, type: "article" as const }));
+  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function getVideosAsync(): Promise<Video[]> {
+  const works = await getUserWorksAsync();
+  return works.videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function getVideoByIdAsync(id: string): Promise<Video | undefined> {
+  const works = await getUserWorksAsync();
+  return works.videos.find((v) => v.id === id);
+}
+
+export async function getRelatedVideosAsync(id: string, count = 3): Promise<Video[]> {
+  const works = await getUserWorksAsync();
+  return works.videos.filter((v) => v.id !== id).slice(0, count);
+}
+
 export function getCreatorCategoryTree(): CategoryNode[] {
   const map = new Map<string, Set<string>>();
   getCreatorWorks().forEach((w) => {
