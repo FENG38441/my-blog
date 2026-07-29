@@ -1,10 +1,12 @@
 export const runtime = "edge";
 
+import { getRequestContext } from "@cloudflare/next-on-pages";
 import { NextRequest, NextResponse } from "next/server";
 import { randomHex, OAUTH_STATE_COOKIE } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "";
+  const ctx = getRequestContext();
+  const CLIENT_ID = ctx.env.GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID || "";
   const from = req.nextUrl.searchParams.get("from") || "/";
   if (!CLIENT_ID) {
     return NextResponse.redirect(

@@ -1,3 +1,13 @@
+function getSecret(): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { getRequestContext } = eval("require")("@cloudflare/next-on-pages");
+    return getRequestContext()?.env?.AUTH_SECRET || process.env.AUTH_SECRET || "myblog-secret-change-me";
+  } catch {
+    return process.env.AUTH_SECRET || "myblog-secret-change-me";
+  }
+}
+
 const PASSWORD = process.env.AUTH_PASSWORD || "myblog2026";
 
 /** 创作者会话 Cookie */
@@ -101,7 +111,7 @@ let _creatorToken: string | null = null;
 
 /** 懒计算一次，后续用缓存比对 */
 async function computeCreatorToken(): Promise<string> {
-  const SECRET = process.env.AUTH_SECRET || "myblog-secret-change-me";
+  const SECRET = getSecret();
   if (_creatorToken) return _creatorToken;
   _creatorToken = await hmacSha256(SECRET, "creator-authed");
   return _creatorToken;
@@ -127,7 +137,7 @@ interface VisitorPayload {
 }
 
 export async function signVisitor(payload: Omit<VisitorPayload, "exp">): Promise<string> {
-  const SECRET = process.env.AUTH_SECRET || "myblog-secret-change-me";
+  const SECRET = getSecret();
   const body: VisitorPayload = {
     ...payload,
     exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
@@ -138,7 +148,7 @@ export async function signVisitor(payload: Omit<VisitorPayload, "exp">): Promise
 }
 
 export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | null> {
-  const SECRET = process.env.AUTH_SECRET || "myblog-secret-change-me";
+  const SECRET = getSecret();
   if (!cookie) return null;
   const [b64, sig] = cookie.split(".");
   if (!b64 || !sig) return null;
