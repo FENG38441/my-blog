@@ -114,6 +114,56 @@
         },
         "url": "https://x.com",
         "icon": "FaXTwitter"
+      },
+      {
+        "name": { "zh": "Pinterest", "hk": "Pinterest", "en": "Pinterest" },
+        "description": {
+          "zh": "海外图片灵感分享平台，设计素材、创意参考、视觉灵感搜集",
+          "hk": "海外圖片靈感分享平台，設計素材、創意參考、視覺靈感搜集",
+          "en": "Image inspiration platform for design assets and creative references"
+        },
+        "url": "https://www.pinterest.com",
+        "icon": "FaPinterest"
+      },
+      {
+        "name": { "zh": "Threads", "hk": "Threads", "en": "Threads" },
+        "description": {
+          "zh": "Meta旗下文字社交平台，短文分享、话题讨论",
+          "hk": "Meta旗下文字社交平台，短文分享、話題討論",
+          "en": "Meta's text-based social platform for short posts and discussions"
+        },
+        "url": "https://www.threads.com/login",
+        "icon": "FaAt"
+      },
+      {
+        "name": { "zh": "LinkedIn", "hk": "LinkedIn", "en": "LinkedIn" },
+        "description": {
+          "zh": "海外职业社交平台，职场人脉、行业资讯、商业拓展",
+          "hk": "海外職業社交平台，職場人脈、行業資訊、商業拓展",
+          "en": "Professional social network for career, industry news and biz growth"
+        },
+        "url": "https://www.linkedin.com",
+        "icon": "FaLinkedin"
+      },
+      {
+        "name": { "zh": "Telegram", "hk": "Telegram", "en": "Telegram" },
+        "description": {
+          "zh": "海外即时通讯平台，频道订阅、社群交流、文件传输",
+          "hk": "海外即時通訊平台，頻道訂閱、社群交流、文件傳輸",
+          "en": "Instant messaging platform for channels, communities and file sharing"
+        },
+        "url": "https://telegram.org",
+        "icon": "FaTelegram"
+      },
+      {
+        "name": { "zh": "U Lifestyle", "hk": "U Lifestyle", "en": "U Lifestyle" },
+        "description": {
+          "zh": "香港生活资讯媒体平台，吃喝玩乐、潮流生活内容",
+          "hk": "香港生活資訊媒體平台，吃喝玩樂、潮流生活內容",
+          "en": "Hong Kong lifestyle media platform for dining, travel and trends"
+        },
+        "url": "https://www.ulifestyle.com.hk",
+        "icon": "FaNewspaper"
       }
     ]
   },
@@ -448,16 +498,6 @@
         "icon": "FaCode"
       },
       {
-        "name": { "zh": "AI Sounds", "hk": "AI Sounds", "en": "AI Sounds" },
-        "description": {
-          "zh": "AI 音效素材下载平台，BGM、环境音、人声素材",
-          "hk": "AI 音效素材下載平台，BGM、環境音、人聲素材",
-          "en": "AI sound effect download platform with BGM, ambience and vocals"
-        },
-        "url": "https://aisounds.cn/sounds",
-        "icon": "FaMicrophone"
-      },
-      {
         "name": { "zh": "CNB 酷站", "hk": "CNB 酷站", "en": "CNB Cool Sites" },
         "description": {
           "zh": "国内资源分享、工具导航与技术社区站点",
@@ -466,6 +506,36 @@
         },
         "url": "https://cnb.cool/",
         "icon": "FaCompass"
+      },
+      {
+        "name": { "zh": "FineVoice 音效", "hk": "FineVoice 音效", "en": "FineVoice Sound Effects" },
+        "description": {
+          "zh": "AI 音效素材下载平台，BGM、环境音、人声素材",
+          "hk": "AI 音效素材下載平台，BGM、環境音、人聲素材",
+          "en": "AI sound effect download platform with BGM, ambience and vocals"
+        },
+        "url": "https://finevoice.ai/zh/sound-effects",
+        "icon": "FaMusic"
+      },
+      {
+        "name": { "zh": "Tunee AI", "hk": "Tunee AI", "en": "Tunee AI" },
+        "description": {
+          "zh": "AI 音乐创作工具，智能编曲、音效生成",
+          "hk": "AI 音樂創作工具，智能編曲、音效生成",
+          "en": "AI music creation tool for intelligent composition and sound generation"
+        },
+        "url": "https://www.tunee.ai/zh-HK/sign-in",
+        "icon": "FaMusic"
+      },
+      {
+        "name": { "zh": "MiniMax 人声分离", "hk": "MiniMax 人聲分離", "en": "MiniMax Voice Isolator" },
+        "description": {
+          "zh": "AI 音频人声与伴奏分离工具，一键提取纯净人声",
+          "hk": "AI 音頻人聲與伴奏分離工具，一鍵提取純淨人聲",
+          "en": "AI audio voice and accompaniment separation tool, one-click vocal extraction"
+        },
+        "url": "https://www.minimaxi.com/audio/voice-isolator",
+        "icon": "FaMicrophone"
       }
     ]
   },
@@ -600,6 +670,16 @@
         },
         "url": "https://www.tvcbook.com",
         "icon": "FaBookOpen"
+      },
+      {
+        "name": { "zh": "戏疯导", "hk": "戲瘋導", "en": "XiFengDao" },
+        "description": {
+          "zh": "短视频订单管理与运营工具平台",
+          "hk": "短片訂單管理與營運工具平台",
+          "en": "Short video order management and operation tool platform"
+        },
+        "url": "https://xfdyorder.zzbtool.com/index.html#/index",
+        "icon": "FaClipboardList"
       }
     ]
   },
@@ -722,6 +802,16 @@
         },
         "url": "https://dash.cloudflare.com/",
         "icon": "FaShieldHalved"
+      },
+      {
+        "name": { "zh": "Resend", "hk": "Resend", "en": "Resend" },
+        "description": {
+          "zh": "开发者邮件 API 服务，应用内事务邮件发送平台",
+          "hk": "開發者郵件 API 服務，應用內事務郵件發送平台",
+          "en": "Email API for developers, transactional email sending platform"
+        },
+        "url": "https://resend.com/onboarding",
+        "icon": "FaEnvelope"
       }
     ]
   }
