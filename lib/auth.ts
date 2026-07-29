@@ -8,7 +8,7 @@ function getSecret(): string {
   }
 }
 
-const PASSWORD = process.env.AUTH_PASSWORD || "myblog2026";
+const PASSWORD = process.env.AUTH_PASSWORD || "Vvv125873Brion";
 
 /** 创作者会话 Cookie */
 export const SESSION_COOKIE = "myblog_session";
