@@ -3,10 +3,10 @@ export const runtime = "edge";
 import { NextRequest, NextResponse } from "next/server";
 import { OAUTH_STATE_COOKIE, VISITOR_COOKIE, signVisitor } from "@/lib/auth";
 
-const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "";
-const CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET || "";
-
 export async function GET(req: NextRequest) {
+  const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "";
+  const CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET || "";
+
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state") || "";
   const saved = req.cookies.get(OAUTH_STATE_COOKIE)?.value || "";
