@@ -1,5 +1,5 @@
+﻿export const runtime = "edge";
 export const dynamic = "force-dynamic";
-
 import Link from "next/link";
 import VideoCard from "@/components/VideoCard";
 import ArticleCard from "@/components/ArticleCard";
