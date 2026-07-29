@@ -27,11 +27,11 @@ export default function ManageClient({ works }: Props) {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(() => ({})) as { error?: string; url?: string };
       if (!res.ok) {
         setMsg(data.error || t("manage.coverUploadFail"));
       } else {
-        setCoverUrl(data.url);
+        setCoverUrl(data.url || "");
       }
     } catch {
       setMsg(t("manage.coverUploadFailNet"));

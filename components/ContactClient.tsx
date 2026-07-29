@@ -32,7 +32,7 @@ export default function ContactClient() {
         body: JSON.stringify({ nick, contact, content, syncEmail }),
       });
       if (!r.ok) throw new Error("提交失败");
-      const data = await r.json().catch(() => ({}));
+      const data = await r.json().catch(() => ({})) as { mail?: { sent: boolean; reason?: string } };
       setNick("");
       setContact("");
       setContent("");

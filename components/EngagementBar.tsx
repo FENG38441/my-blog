@@ -24,12 +24,12 @@ export default function EngagementBar({ workId }: { workId: string }) {
 
   useEffect(() => {
     fetch("/api/me")
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ visitor?: unknown; creator?: unknown }>)
       .then((d) => setAuthed({ visitor: !!d.visitor || !!d.creator }))
       .catch(() => setAuthed(null));
 
     fetch(`/api/works/${workId}/like`)
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ liked?: unknown; count?: number }>)
       .then((d) => {
         setLiked(!!d.liked);
         setLikeCount(d.count || 0);
@@ -37,7 +37,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
       .catch(() => {});
 
     fetch(`/api/works/${workId}/comments`)
-      .then((r) => r.json())
+      .then((r) => r.json() as Promise<{ comments?: { id: string; login: string; name: string; avatar: string; content: string; date: string }[] }>)
       .then((d) => setComments(d.comments || []))
       .catch(() => {});
   }, [workId]);
@@ -48,7 +48,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
     try {
       const res = await fetch(`/api/works/${workId}/like`, { method: "POST" });
       if (res.ok) {
-        const d = await res.json();
+        const d = await res.json() as { liked?: unknown; count?: number };
         setLiked(!!d.liked);
         setLikeCount(d.count || 0);
       } else if (res.status === 401) {
@@ -70,7 +70,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
         body: JSON.stringify({ content: comment.trim() }),
       });
       if (res.ok) {
-        const d = await res.json();
+        const d = await res.json() as { comment: { id: string; login: string; name: string; avatar: string; content: string; date: string } };
         setComments((c) => [d.comment, ...c]);
         setComment("");
       } else if (res.status === 401) {

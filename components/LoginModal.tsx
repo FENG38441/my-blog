@@ -39,7 +39,7 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
         body: JSON.stringify({ password }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
+        const data = await res.json().catch(() => ({})) as { error?: string };
         setError(data.error || t("login.fail"));
         setLoading(false);
         return;

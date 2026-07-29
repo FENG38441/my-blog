@@ -6,7 +6,7 @@ import { SESSION_COOKIE, createCreatorToken, verifyPassword } from "@/lib/auth";
 export async function POST(req: NextRequest) {
   let password = "";
   try {
-    const body = await req.json();
+    const body = await req.json() as { password?: string };
     password = body.password || "";
   } catch {
     return NextResponse.json({ error: "请求格式错误" }, { status: 400 });
