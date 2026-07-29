@@ -1,0 +1,399 @@
+import fs from "fs";
+import path from "path";
+import articlesData from "@/data/articles.json";
+import resourcesData from "@/data/resources.json";
+import type { Locale } from "@/lib/i18n";
+import { storage, rowToVideo, rowToArticle, type WorkRow, type WorkType } from "@/lib/db";
+
+export interface Video {
+  id: string;
+  title: string;
+  description: string;
+  coverImage: string;
+  videoUrl: string;
+  duration: string;
+  date: string;
+  tags?: string[];
+  category: string;
+  subCategory: string;
+}
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  summary?: string;
+  coverImage: string;
+  category: string;
+  subCategory: string;
+  date: string;
+  tags?: string[];
+  content: string;
+}
+
+export type WorkItem =
+  | ({ type: "video" } & Video)
+  | ({ type: "article" } & Article);
+
+export interface CategoryNode {
+  name: string;
+  subs: string[];
+}
+
+export interface UserWorks {
+  videos: Video[];
+  articles: Article[];
+}
+
+/* ============================================================
+ *  D1 查询工具
+ * ============================================================ */
+
+async function allWorksFromD1(): Promise<UserWorks> {
+  const db = storage.db!;
+  const stmt = db.prepare(
+    "SELECT * FROM works ORDER BY created_at DESC"
+  );
+  const rows = (await stmt.all<WorkRow>()).results;
+  const videos: Video[] = [];
+  const articles: Article[] = [];
+  for (const r of rows) {
+    if (r.type === "video") videos.push(rowToVideo(r));
+    else articles.push(rowToArticle(r));
+  }
+  return { videos, articles };
+}
+
+/* ============================================================
+ *  读路径：D1 / 本地 JSON 二选一
+ * ============================================================ */
+
+export function getUserWorks(): UserWorks {
+  return storage.readLocal().works;
+}
+
+/**
+ * 异步版本：优先 D1，其次回落到 JSON（用于 API Route / Server 组件）。
+ * 由于 getUserWorks 历史上是同步签名，这里额外提供异步接口供新代码使用。
+ */
+export async function getUserWorksAsync(): Promise<UserWorks> {
+  if (storage.useD1) {
+    try {
+      return await allWorksFromD1();
+    } catch (e) {
+      console.warn("[D1] works 读取失败，回落到本地 JSON：", e);
+      return storage.readLocal().works;
+    }
+  }
+  return storage.readLocal().works;
+}
+
+/* ============================================================
+ *  写路径：D1 和本地 JSON 都写入（双写，保证本地预览可用）
+ * ============================================================ */
+
+export function saveUserWork(type: "video" | "article", data: Video | Article) {
+  const store = storage.readLocal();
+  if (type === "video") store.works.videos.unshift(data as Video);
+  else store.works.articles.unshift(data as Article);
+  storage.writeLocal(store);
+  // D1 异步双写（同步函数内不 await，触发方无需感知）
+  void saveUserWorkD1(type, data).catch((e) =>
+    console.warn("[D1] saveUserWork 失败：", e)
+  );
+}
+
+async function saveUserWorkD1(type: WorkType, data: Video | Article) {
+  if (!storage.useD1) return;
+  const now = new Date().toISOString();
+  const db = storage.db!;
+  if (type === "video") {
+    const v = data as Video;
+    await db
+      .prepare(
+        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,created_at,updated_at)
+         VALUES (?1,?2,?3,NULL,?4,?5,?6,?7,'',?8,?9,?10,?11,?12)`
+      )
+      .bind(
+        v.id,
+        "video",
+        v.title,
+        v.description ?? "",
+        v.coverImage ?? "",
+        v.videoUrl ?? "",
+        v.duration ?? "",
+        v.category ?? "",
+        v.subCategory ?? "",
+        JSON.stringify(v.tags ?? []),
+        v.date || now.slice(0, 10),
+        now
+      )
+      .run();
+  } else {
+    const a = data as Article;
+    await db
+      .prepare(
+        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,created_at,updated_at)
+         VALUES (?1,?2,?3,?4,'',?5,'','',?6,?7,?8,?9,?10,?11)`
+      )
+      .bind(
+        a.id,
+        "article",
+        a.title,
+        a.slug || null,
+        a.coverImage ?? "",
+        a.content ?? "",
+        a.category ?? "",
+        a.subCategory ?? "",
+        JSON.stringify(a.tags ?? []),
+        a.date || now.slice(0, 10),
+        now
+      )
+      .run();
+  }
+}
+
+export function updateUserWork(
+  id: string,
+  partial: Partial<Video & Article>
+): boolean {
+  const store = storage.readLocal();
+  const v = store.works.videos.find((x) => x.id === id);
+  if (v) {
+    Object.assign(v, partial);
+    storage.writeLocal(store);
+    void updateUserWorkD1(id, partial).catch((e) =>
+      console.warn("[D1] updateUserWork 失败：", e)
+    );
+    return true;
+  }
+  const a = store.works.articles.find((x) => x.id === id);
+  if (a) {
+    Object.assign(a, partial);
+    storage.writeLocal(store);
+    void updateUserWorkD1(id, partial).catch((e) =>
+      console.warn("[D1] updateUserWork 失败：", e)
+    );
+    return true;
+  }
+  return false;
+}
+
+async function updateUserWorkD1(id: string, partial: Partial<Video & Article>) {
+  if (!storage.useD1) return;
+  const db = storage.db!;
+  const setClauses: string[] = [];
+  const values: (string | null)[] = [];
+  let idx = 1;
+  // key: DB 列名（snake_case） ，value: 业务对象属性名（camelCase）
+  const map: Record<string, keyof Partial<Video & Article>> = {
+    title: "title",
+    description: "description",
+    cover_image: "coverImage",
+    video_url: "videoUrl",
+    duration: "duration",
+    content: "content",
+    category: "category",
+    sub_category: "subCategory",
+    created_at: "date",
+    slug: "slug",
+    tags_json: "tags",
+  };
+  for (const col of Object.keys(map)) {
+    const src = map[col];
+    if (src in partial && partial[src] !== undefined) {
+      let v: unknown = (partial as Record<string, unknown>)[src];
+      if (src === "tags") v = JSON.stringify(v ?? []);
+      setClauses.push(`${col} = ?${idx++}`);
+      values.push(String(v ?? ""));
+    }
+  }
+  if (!setClauses.length) return;
+  setClauses.push(`updated_at = ?${idx++}`);
+  values.push(new Date().toISOString());
+  values.push(id);
+  await db
+    .prepare(`UPDATE works SET ${setClauses.join(", ")} WHERE id = ?${idx}`)
+    .bind(...values)
+    .run();
+}
+
+export function deleteUserWork(id: string): boolean {
+  const store = storage.readLocal();
+  const beforeV = store.works.videos.length;
+  store.works.videos = store.works.videos.filter((x) => x.id !== id);
+  const beforeA = store.works.articles.length;
+  store.works.articles = store.works.articles.filter((x) => x.id !== id);
+  const changed =
+    store.works.videos.length !== beforeV || store.works.articles.length !== beforeA;
+  if (changed) {
+    storage.writeLocal(store);
+    void deleteUserWorkD1(id).catch((e) =>
+      console.warn("[D1] deleteUserWork 失败：", e)
+    );
+    return true;
+  }
+  return false;
+}
+
+async function deleteUserWorkD1(id: string) {
+  if (!storage.useD1) return;
+  const db = storage.db!;
+  await db.prepare("DELETE FROM works WHERE id = ?1").bind(id).run();
+}
+
+export function findUserWorkById(id: string): Video | Article | undefined {
+  const store = storage.readLocal().works;
+  return store.videos.find((x) => x.id === id) ?? store.articles.find((x) => x.id === id);
+}
+
+/* ============================================================
+ *  列表 / 详情查询（同步版本走本地 JSON）
+ * ============================================================ */
+
+export function getVideos(): Video[] {
+  return getUserWorks().videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function getVideoById(id: string): Video | undefined {
+  return getUserWorks().videos.find((v) => v.id === id);
+}
+
+export function getRelatedVideos(id: string, count = 3): Video[] {
+  return getUserWorks()
+    .videos.filter((v) => v.id !== id)
+    .slice(0, count);
+}
+
+export function getArticles(): Article[] {
+  const user = getUserWorks();
+  return [...(articlesData as Article[]), ...user.articles].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+}
+
+export function getArticleBySlug(slug: string): Article | undefined {
+  return (
+    (articlesData as Article[]).find((a) => a.slug === slug) ??
+    getUserWorks().articles.find((a) => a.slug === slug)
+  );
+}
+
+export function getWorks(): WorkItem[] {
+  const videos = getVideos().map((v) => ({ ...v, type: "video" as const }));
+  const articles = getArticles().map((a) => ({ ...a, type: "article" as const }));
+  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function getWorksByCategory(
+  category?: string,
+  subCategory?: string,
+  type?: "video" | "article"
+): WorkItem[] {
+  return getWorks().filter((w) => {
+    if (type && w.type !== type) return false;
+    if (category && w.category !== category) return false;
+    if (subCategory && w.subCategory !== subCategory) return false;
+    return true;
+  });
+}
+
+/* ============================================================
+ *  创作者已发布作品（仅 user-works / D1 works 表）
+ * ============================================================ */
+
+export function getCreatorVideos(): Video[] {
+  return getUserWorks().videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function getCreatorVideoById(id: string): Video | undefined {
+  return getUserWorks().videos.find((v) => v.id === id);
+}
+
+export function getCreatorArticles(): Article[] {
+  return getUserWorks().articles.slice().sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function getCreatorArticleBySlug(slug: string): Article | undefined {
+  return getUserWorks().articles.find((a) => a.slug === slug);
+}
+
+export function getCreatorWorks(): WorkItem[] {
+  const videos = getCreatorVideos().map((v) => ({ ...v, type: "video" as const }));
+  const articles = getCreatorArticles().map((a) => ({ ...a, type: "article" as const }));
+  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function getCreatorCategoryTree(): CategoryNode[] {
+  const map = new Map<string, Set<string>>();
+  getCreatorWorks().forEach((w) => {
+    if (!map.has(w.category)) map.set(w.category, new Set());
+    map.get(w.category)!.add(w.subCategory);
+  });
+  return Array.from(map.entries()).map(([name, subs]) => ({
+    name,
+    subs: Array.from(subs).sort(),
+  }));
+}
+
+export function getCategoryTree(): CategoryNode[] {
+  const map = new Map<string, Set<string>>();
+  getWorks().forEach((w) => {
+    if (!map.has(w.category)) map.set(w.category, new Set());
+    map.get(w.category)!.add(w.subCategory);
+  });
+  return Array.from(map.entries()).map(([name, subs]) => ({
+    name,
+    subs: Array.from(subs).sort(),
+  }));
+}
+
+/* ============================================================
+ *  资源工具国际化（resources.json 纯静态，无需改造）
+ * ============================================================ */
+
+type TrilingualString = { zh: string; hk: string; en: string };
+
+interface RawResourceItem {
+  name: TrilingualString;
+  description: TrilingualString;
+  url: string;
+  icon?: string;
+}
+
+interface RawResourceGroup {
+  category: TrilingualString;
+  subCategory: TrilingualString;
+  items: RawResourceItem[];
+}
+
+export interface ResourceItem {
+  name: string;
+  description: string;
+  url: string;
+  icon?: string;
+}
+
+export interface ResourceGroup {
+  category: string;
+  subCategory: string;
+  items: ResourceItem[];
+}
+
+function pickLocale(s: TrilingualString, locale: Locale): string {
+  return s[locale] ?? s.zh;
+}
+
+export function getResourceGroups(locale: Locale): ResourceGroup[] {
+  const raw = resourcesData as RawResourceGroup[];
+  return raw.map((g) => ({
+    category: pickLocale(g.category, locale),
+    subCategory: pickLocale(g.subCategory, locale),
+    items: g.items.map((it) => ({
+      name: pickLocale(it.name, locale),
+      description: pickLocale(it.description, locale),
+      url: it.url,
+      icon: it.icon,
+    })),
+  }));
+}

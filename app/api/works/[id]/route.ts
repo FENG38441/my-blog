@@ -1,0 +1,45 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import { updateUserWork, deleteUserWork } from "@/lib/data";
+
+// 创作者更新作品（如设置/更换封面）
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const session = getSession(req);
+  if (!session.creator) {
+    return NextResponse.json({ error: "无权限：仅创作者可修改" }, { status: 401 });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "请求格式错误" }, { status: 400 });
+  }
+
+  const partial: Record<string, unknown> = {};
+  for (const key of ["title", "description", "coverImage", "videoUrl", "duration", "content", "category", "subCategory", "date"]) {
+    if (key in body) partial[key] = body[key];
+  }
+
+  const ok = updateUserWork(params.id, partial);
+  if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
+  return NextResponse.json({ ok: true });
+}
+
+// 创作者删除作品
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const session = getSession(req);
+  if (!session.creator) {
+    return NextResponse.json({ error: "无权限：仅创作者可删除" }, { status: 401 });
+  }
+
+  const ok = deleteUserWork(params.id);
+  if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
+  return NextResponse.json({ ok: true });
+}

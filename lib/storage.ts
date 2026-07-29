@@ -1,0 +1,145 @@
+/**
+ * 对象存储抽象层（Cloudflare R2 优先，本地 public/uploads 回退）
+ * -------------------------------------------------------------
+ * - 生产：NEXT_PUBLIC_USE_CF_STORAGE === "true" 且有 UPLOADS R2 绑定：
+ *   put 走 R2.put，get 走 R2.get，URL 统一用 /r2/:key 站内代理路径（避免跨域 / 公网域名配置）
+ * - 本地 next dev：文件仍写 public/uploads，URL /uploads/:key
+ *
+ * 打包注意：R2 绑定通过运行时 require("@cloudflare/next-on-pages") 获取，
+ * 不在静态 import 里出现，避免 next-on-pages 附带的 CLI 依赖（wrangler / miniflare 等）
+ * 被 webpack 打进路由 handler 引起 esbuild .d.ts / ESM 兼容错误。
+ */
+
+import fs from "fs";
+import path from "path";
+import { randomUUID } from "crypto";
+
+type R2BucketLike = {
+  put(
+    key: string,
+    value: Uint8Array,
+    options?: { httpMetadata?: { contentType?: string } }
+  ): Promise<unknown>;
+  get(key: string): Promise<{
+    body: ReadableStream<Uint8Array> | null;
+    size: number;
+    httpMetadata?: { contentType?: string | null };
+  } | null>;
+};
+
+let _cachedR2: R2BucketLike | null | undefined = undefined;
+
+function tryGetR2(): R2BucketLike | null {
+  if (_cachedR2 !== undefined) return _cachedR2;
+  if (process.env.NEXT_PUBLIC_USE_CF_STORAGE !== "true") {
+    return (_cachedR2 = null);
+  }
+  try {
+    const rq = eval("require") as NodeRequire;
+    const absPath = rq.resolve(
+      "@cloudflare/next-on-pages/dist/api/index.js"
+    );
+    const mod = rq(absPath) as {
+      getRequestContext?: () => { env?: { UPLOADS?: R2BucketLike } };
+    };
+    const ctx = mod.getRequestContext?.();
+    const bucket = ctx?.env?.UPLOADS ?? null;
+    return (_cachedR2 = bucket ?? null);
+  } catch {
+    return (_cachedR2 = null);
+  }
+}
+
+const R2_PREFIX = "/r2/";
+const LOCAL_PREFIX = "/uploads/";
+
+export function getUploadPublicUrl(key: string, fromR2: boolean): string {
+  return (fromR2 ? R2_PREFIX : LOCAL_PREFIX) + key;
+}
+
+export interface UploadResult {
+  key: string;
+  url: string;
+  /** true = R2，false = 本地 */
+  storage: "r2" | "local";
+}
+
+/**
+ * 上传文件，返回可直接入库的 URL 路径。
+ * @param file  浏览器提交的 File 对象
+ * @param limits.sizeMax 字节上限
+ */
+export async function uploadFile(
+  file: File,
+  limits: { sizeMax: number }
+): Promise<UploadResult> {
+  if (file.size > limits.sizeMax) {
+    throw new Error("FILE_TOO_LARGE");
+  }
+  const ext = path.extname(file.name) || inferExtByType(file.type);
+  const key = `${randomUUID()}${ext}`;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+
+  const r2 = tryGetR2();
+  if (r2) {
+    await r2.put(key, bytes, {
+      httpMetadata: { contentType: file.type || "application/octet-stream" },
+    });
+    return { key, url: getUploadPublicUrl(key, true), storage: "r2" };
+  }
+
+  const dir = path.join(process.cwd(), "public", "uploads");
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, key), Buffer.from(bytes));
+  return { key, url: getUploadPublicUrl(key, false), storage: "local" };
+}
+
+function inferExtByType(type: string): string {
+  if (type.startsWith("video/")) return ".mp4";
+  if (type.startsWith("image/")) return ".png";
+  return ".bin";
+}
+
+/**
+ * 根据 key 读取文件二进制（用于 /r2/:key 路由代理）。
+ * 找不到返回 null。
+ */
+export async function getFile(key: string): Promise<{
+  body: ReadableStream<Uint8Array> | Uint8Array | Buffer;
+  contentType: string;
+  size: number;
+} | null> {
+  const r2 = tryGetR2();
+  if (r2) {
+    const obj = await r2.get(key);
+    if (!obj || !obj.body) return null;
+    return {
+      body: obj.body as unknown as ReadableStream<Uint8Array>,
+      contentType: obj.httpMetadata?.contentType ?? "application/octet-stream",
+      size: obj.size,
+    };
+  }
+  const p = path.join(process.cwd(), "public", "uploads", key);
+  if (!fs.existsSync(p)) return null;
+  const buf = fs.readFileSync(p);
+  const ext = path.extname(p).toLowerCase();
+  const contentType =
+    ext === ".mp4"
+      ? "video/mp4"
+      : ext === ".jpg" || ext === ".jpeg"
+      ? "image/jpeg"
+      : ext === ".png"
+      ? "image/png"
+      : ext === ".webp"
+      ? "image/webp"
+      : ext === ".gif"
+      ? "image/gif"
+      : "application/octet-stream";
+  return { body: buf, contentType, size: buf.length };
+}
+
+export const fileStorage = {
+  get useR2() {
+    return !!tryGetR2();
+  },
+};

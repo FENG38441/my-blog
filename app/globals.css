@@ -1,0 +1,355 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: #f8fafc;
+  color: #1f2937;
+}
+
+/* 让 MDX 内容有基础排版 */
+.prose-mdx h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0.75rem;
+}
+.prose-mdx h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+}
+.prose-mdx p {
+  margin: 0.75rem 0;
+  line-height: 1.75;
+}
+.prose-mdx ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+.prose-mdx li {
+  margin: 0.25rem 0;
+}
+.prose-mdx code {
+  background: #f1f5f9;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+.prose-mdx pre {
+  background: #f8fafc;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid #e2e8f0;
+}
+.prose-mdx pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose-mdx h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 1.5rem 0 1rem;
+}
+.prose-mdx h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0.875rem 0 0.5rem;
+}
+.prose-mdx h5,
+.prose-mdx h6 {
+  font-weight: 600;
+  margin: 0.75rem 0 0.5rem;
+}
+.prose-mdx ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+.prose-mdx blockquote {
+  border-left: 4px solid #e2e8f0;
+  padding: 0.25rem 1rem;
+  color: #64748b;
+  margin: 1rem 0;
+  background: #f8fafc;
+}
+.prose-mdx img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+.prose-mdx a {
+  color: #2f6df6;
+  text-decoration: underline;
+}
+.prose-mdx hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5rem 0;
+}
+.prose-mdx strong {
+  font-weight: 700;
+}
+.prose-mdx em {
+  font-style: italic;
+}
+
+/* ============================================================
+   首屏 Hero 动画
+   ============================================================ */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1.5rem;
+  min-height: min(80vh, 680px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  color: #fff;
+  background: radial-gradient(
+    125% 125% at 50% -10%,
+    #1e3a8a 0%,
+    #0f172a 55%,
+    #0b1220 100%
+  );
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* 漂移光斑：仅使用 transform / opacity，GPU 友好 */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.orb-1 {
+  width: 360px;
+  height: 360px;
+  left: -60px;
+  top: -40px;
+  background: radial-gradient(circle at 30% 30%, #38bdf8, transparent 70%);
+  animation: orbFloat1 14s ease-in-out infinite;
+}
+.orb-2 {
+  width: 420px;
+  height: 420px;
+  right: -80px;
+  top: 10px;
+  background: radial-gradient(circle at 70% 30%, #6366f1, transparent 70%);
+  animation: orbFloat2 18s ease-in-out infinite;
+}
+.orb-3 {
+  width: 300px;
+  height: 300px;
+  left: 42%;
+  bottom: -100px;
+  background: radial-gradient(circle at 50% 50%, #22d3ee, transparent 70%);
+  animation: orbFloat3 16s ease-in-out infinite;
+}
+
+/* 持续旋转的渐变光环，营造“播放中”的流动感 */
+.hero-aura {
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(56, 189, 248, 0),
+    rgba(99, 102, 241, 0.35),
+    rgba(34, 211, 238, 0),
+    rgba(168, 85, 247, 0.3),
+    rgba(56, 189, 248, 0)
+  );
+  filter: blur(60px);
+  opacity: 0.5;
+  animation: auraSpin 22s linear infinite;
+  will-change: transform;
+}
+
+/* 细微网格 + 遮罩，营造科技感 */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(80% 80% at 50% 30%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(80% 80% at 50% 30%, #000 25%, transparent 80%);
+  opacity: 0.5;
+  animation: gridDrift 24s linear infinite;
+}
+
+/* 斜向高光扫过 */
+.hero-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.16) 48%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+  animation: sheen 7s ease-in-out infinite;
+}
+
+.hero-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+}
+
+.hero-avatar {
+  padding: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.12);
+  animation: avatarIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    float 6s ease-in-out 1s infinite;
+}
+
+.hero-title {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  background: linear-gradient(90deg, #ffffff, #bae6fd 55%, #a5b4fc);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleReveal 1s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    shine 6s linear 1s infinite;
+}
+
+.hero-desc {
+  max-width: 42rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: rgba(226, 232, 240, 0.85);
+  animation: fadeUp 0.9s ease both;
+  animation-delay: 0.35s;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -10px rgba(56, 189, 248, 0.6);
+  animation: fadeUp 0.9s ease both;
+  animation-delay: 0.5s;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px -12px rgba(56, 189, 248, 0.85);
+}
+.hero-cta-icon {
+  transition: transform 0.25s ease;
+}
+.hero-cta:hover .hero-cta-icon {
+  transform: translateX(4px);
+}
+
+/* 关键帧 */
+@keyframes orbFloat1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, 30px) scale(1.1); }
+}
+@keyframes orbFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-50px, 40px) scale(1.08); }
+}
+@keyframes orbFloat3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -30px) scale(1.12); }
+}
+@keyframes gridDrift {
+  0% { background-position: 0 0; }
+  100% { background-position: 48px 48px; }
+}
+@keyframes sheen {
+  0% { background-position: 120% 0; }
+  100% { background-position: -20% 0; }
+}
+@keyframes avatarIn {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes titleReveal {
+  from { opacity: 0; transform: translateY(28px); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes shine {
+  to { background-position: 200% center; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes auraSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   区块滚动入场
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============================================================
+   无障碍：尊重系统“减少动态效果” + 手动减弱开关
+   降级时直接呈现终态，不隐藏内容、不停留动画
+   ============================================================ */
+/* 减弱动效完全由 .reduce-motion 类控制（由 MotionProvider 依据
+   系统“减少动态效果”偏好初始化，或用户手动开关），
+   以便用户可一键覆盖系统默认值，让动画真正“播放”起来 */
+.reduce-motion .hero-bg {
+  display: none;
+}
+.reduce-motion .hero *,
+.reduce-motion .reveal {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}

@@ -1,0 +1,32 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import { OAUTH_STATE_COOKIE } from "@/lib/auth";
+
+const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "";
+
+export async function GET(req: NextRequest) {
+  const from = req.nextUrl.searchParams.get("from") || "/";
+  if (!CLIENT_ID) {
+    return NextResponse.redirect(
+      new URL("/login?error=github_not_configured", req.url)
+    );
+  }
+
+  const state = crypto.randomBytes(16).toString("hex");
+  const redirectUri = `${req.nextUrl.origin}/api/auth/github/callback`;
+  const authUrl =
+    `https://github.com/login/oauth/authorize` +
+    `?client_id=${encodeURIComponent(CLIENT_ID)}` +
+    `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+    `&scope=${encodeURIComponent("read:user")}` +
+    `&state=${encodeURIComponent(state)}`;
+
+  const res = NextResponse.redirect(authUrl);
+  res.cookies.set(OAUTH_STATE_COOKIE, `${state}::${from}`, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 10,
+  });
+  return res;
+}

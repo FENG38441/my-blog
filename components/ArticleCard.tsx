@@ -1,0 +1,57 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import type { Article } from "@/lib/data";
+import { useI18n } from "@/components/LanguageProvider";
+
+interface Props {
+  article: Article;
+}
+
+export default function ArticleCard({ article }: Props) {
+  const { t } = useI18n();
+  return (
+    <Link
+      href={`/works/articles/${article.slug}`}
+      className="group block bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
+    >
+      <div className="relative aspect-video bg-gray-100 overflow-hidden">
+        <Image
+          src={article.coverImage}
+          alt={article.title}
+          fill
+          className="object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      </div>
+      <div className="p-5">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">
+            {t("card.article")}
+          </span>
+          <span className="text-xs text-gray-400">{article.date}</span>
+        </div>
+        <h3 className="font-semibold text-gray-900 line-clamp-1 group-hover:text-primary transition-colors">
+          {article.title}
+        </h3>
+        {article.summary && (
+          <p className="text-sm text-gray-600 mt-2 line-clamp-2">
+            {article.summary}
+          </p>
+        )}
+        {(article.tags ?? []).length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-3">
+            {(article.tags ?? []).map((tag) => (
+              <span
+                key={tag}
+                className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </Link>
+  );
+}

@@ -1,0 +1,35 @@
+﻿node.exe : [31mX [41;31m[[41;97mERROR[41;31m][0m [1mFailed to write to log file Error: EPERM: operation not permi
+tted, open 'C:\Users\Brion\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-07-29_07-08-30_034.log'[0m
+At line:1 char:1
++ & "D:\App\nodejs/node.exe" "D:\App\nodejs/node_modules/npm/bin/npx-cl ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([31mX [41;31m...30_034.log'[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+      at async open (node:internal/fs/promises:640:25)
+      at async writeFile (node:internal/fs/promises:1260:14)
+      at async C:\Users\Brion\Desktop\个人搏客\node_modules\wrangler\wrangler-dist\cli.js:60011:7
+      at async Mutex.runWith (C:\Users\Brion\Desktop\个人搏客\node_modules\wrangler\node_modules\miniflare\dist\src\index.j
+s:72004:48)
+      at async appendToDebugLogFile (C:\Users\Brion\Desktop\个人搏客\node_modules\wrangler\wrangler-dist\cli.js:60008:3) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'open',
+    path: 'C:\\Users\\Brion\\AppData\\Roaming\\xdg.config\\.wrangler\\logs\\wrangler-2026-07-29_07-08-30_034.log'
+  }
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mWould have written: [0m
+
+  --- 2026-07-29T07:08:30.210Z debug
+  🪵  Writing logs to "C:\Users\Brion\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-07-29_07-08-30_034.log"
+  ---
+  
+
+
+
+ ⛅️ wrangler 4.115.0
+────────────────────
+✨ Successfully created the 'my-blog' project. It will be available at https://my-blog-1vf.pages.dev/ once you create your first deployment.
+To deploy a folder of assets, run 'wrangler pages deploy [directory]'.

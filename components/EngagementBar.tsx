@@ -1,0 +1,168 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { useI18n } from "@/components/LanguageProvider";
+
+interface Comment {
+  id: string;
+  login: string;
+  name: string;
+  avatar: string;
+  content: string;
+  date: string;
+}
+
+export default function EngagementBar({ workId }: { workId: string }) {
+  const { t } = useI18n();
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [comment, setComment] = useState("");
+  const [authed, setAuthed] = useState<null | { visitor: boolean }>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then((d) => setAuthed({ visitor: !!d.visitor || !!d.creator }))
+      .catch(() => setAuthed(null));
+
+    fetch(`/api/works/${workId}/like`)
+      .then((r) => r.json())
+      .then((d) => {
+        setLiked(!!d.liked);
+        setLikeCount(d.count || 0);
+      })
+      .catch(() => {});
+
+    fetch(`/api/works/${workId}/comments`)
+      .then((r) => r.json())
+      .then((d) => setComments(d.comments || []))
+      .catch(() => {});
+  }, [workId]);
+
+  const toggleLike = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/works/${workId}/like`, { method: "POST" });
+      if (res.ok) {
+        const d = await res.json();
+        setLiked(!!d.liked);
+        setLikeCount(d.count || 0);
+      } else if (res.status === 401) {
+        alert(t("likeAlert"));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim() || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/works/${workId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: comment.trim() }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        setComments((c) => [d.comment, ...c]);
+        setComment("");
+      } else if (res.status === 401) {
+        alert(t("commentLoginPre") + t("commentLogin") + t("commentLoginPost"));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-8 bg-white rounded-xl shadow p-6">
+      <div className="flex items-center gap-4 mb-6">
+        <button
+          onClick={toggleLike}
+          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            liked
+              ? "bg-red-50 text-red-600"
+              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+          }`}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+          </svg>
+          {t("like", { n: likeCount })}
+        </button>
+      </div>
+
+      <h3 className="text-lg font-bold text-gray-900 mb-4">
+        {t("comments", { n: comments.length })}
+      </h3>
+
+      {authed?.visitor ? (
+        <form onSubmit={submitComment} className="mb-6">
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            rows={3}
+            placeholder={t("commentPh")}
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <div className="flex justify-end mt-2">
+            <button
+              type="submit"
+              disabled={busy || !comment.trim()}
+              className="px-4 py-1.5 text-sm rounded-md bg-primary text-white hover:opacity-90 disabled:opacity-50"
+            >
+              {t("commentSubmit")}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="mb-6 text-sm text-gray-500">
+          {t("commentLoginPre")}
+          <a href="/api/auth/github" className="text-primary hover:underline mx-1">
+            {t("commentLogin")}
+          </a>
+          {t("commentLoginPost")}
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {comments.length === 0 && (
+          <p className="text-sm text-gray-400">{t("commentEmpty")}</p>
+        )}
+        {comments.map((c) => (
+          <div key={c.id} className="flex gap-3">
+            {c.avatar ? (
+              <Image
+                src={c.avatar}
+                alt={c.name}
+                width={36}
+                height={36}
+                className="rounded-full shrink-0"
+              />
+            ) : (
+              <span className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-sm shrink-0">
+                {c.name.slice(0, 1)}
+              </span>
+            )}
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-800">{c.name}</span>
+                <span className="text-xs text-gray-400">{c.date}</span>
+              </div>
+              <p className="text-sm text-gray-700 mt-1 whitespace-pre-wrap">
+                {c.content}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

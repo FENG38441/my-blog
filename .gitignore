@@ -1,0 +1,45 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# next.js build output
+/.next
+/out
+/build
+next-env.d.ts
+
+# vercel / cloudflare pages build output
+/.vercel
+/.wrangler
+cloudflare-env.d.ts
+
+# local uploads (development only; production uses R2)
+/public/uploads
+
+# environment files — KEEP .env.example, ignore all real .env files
+.env*
+!.env.example
+
+# macOS / windows junk
+.DS_Store
+Thumbs.db
+ehthumbs.db
+~$*.doc*
+~$*.xls*
+~$*.ppt*
+~$*.md
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# typescript
+*.tsbuildinfo
+
+# ssl / keys
+*.pem
+*.key
+*.crt

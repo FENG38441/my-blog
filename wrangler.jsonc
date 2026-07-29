@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "my-blog",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": ".vercel/output/static",
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "my-blog-db",
+      "database_id": "37a58980-1206-48a2-8ac1-1f37d98e34f2"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "my-blog-uploads",
+      "preview_bucket_name": "my-blog-uploads"
+    }
+  ],
+
+  "vars": {
+    "NEXT_PUBLIC_USE_CF_STORAGE": "true"
+  }
+}
