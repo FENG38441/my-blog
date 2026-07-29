@@ -22,6 +22,10 @@
   ],
 
   "vars": {
+    "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
+    "GITHUB_CLIENT_SECRET": "d2b9467c0eb1533da43bbfa13e8976b79c37638c",
+    "AUTH_SECRET": "d2b9467c0eb1533da43bbfa13e8976b79c37638c",
+    "AUTH_PASSWORD": "Vvv125873Brion",
     "NEXT_PUBLIC_USE_CF_STORAGE": "true"
   }
 }
