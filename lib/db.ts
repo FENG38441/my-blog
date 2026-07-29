@@ -154,6 +154,9 @@ export interface LocalStore {
 }
 
 export function readLocal(): LocalStore {
+  if (!ensureNodeModules()) {
+    return { works: { videos: [], articles: [] }, messages: [], engagement: {} };
+  }
   const read = <T>(file: string, fallback: T): T => {
     const p = getPath()!.join(getProjectRoot(), "data", file);
     try {
@@ -176,6 +179,7 @@ export function readLocal(): LocalStore {
 }
 
 export function writeLocal(store: LocalStore) {
+  if (!ensureNodeModules()) return;
   const dir = getPath()!.join(getProjectRoot(), "data");
   if (!(getFs()?.existsSync(dir) ?? false)) getFs()?.mkdirSync(dir, { recursive: true });
   getFs()!.writeFileSync(

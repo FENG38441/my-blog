@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import type { Metadata } from "next";
 import AboutContent from "@/components/AboutContent";
 import { getT } from "@/lib/i18n-server";

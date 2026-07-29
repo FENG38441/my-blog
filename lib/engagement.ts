@@ -48,6 +48,7 @@ function getFilePath() {
 /* ---------------- 本地 JSON ---------------- */
 
 function readLocal(): EngagementStore {
+  if (!ensureNodeModules()) return {};
   try {
     if (!(getFs()?.existsSync(getFilePath()) ?? false)) return {};
     const raw = JSON.parse(getFs()!.readFileSync(getFilePath(), "utf-8"));
@@ -58,6 +59,7 @@ function readLocal(): EngagementStore {
 }
 
 function writeLocal(store: EngagementStore) {
+  if (!ensureNodeModules()) return;
   const fp = getFilePath();
   const dir = getPath()!.dirname(fp);
   if (!(getFs()?.existsSync(dir) ?? false)) getFs()?.mkdirSync(dir, { recursive: true });

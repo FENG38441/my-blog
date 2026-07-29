@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import type { Metadata } from "next";
 import { getCreatorArticles } from "@/lib/data";
 import WorksPageClient from "@/components/WorksPageClient";

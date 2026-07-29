@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import type { Metadata } from "next";
 import { getT, getLocale } from "@/lib/i18n-server";
 import { getResourceGroups } from "@/lib/data";

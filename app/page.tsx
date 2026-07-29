@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import Link from "next/link";
 import VideoCard from "@/components/VideoCard";
 import ArticleCard from "@/components/ArticleCard";
