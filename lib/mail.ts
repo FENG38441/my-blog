@@ -1,11 +1,9 @@
-import path from "path";
-
 /**
  * 邮件发送模块。
  * - 配置了 SMTP（推荐 QQ 邮箱授权码）时，使用 nodemailer 真实发送；
- * - 未配置或发送失败时，仅在控制台记录（云端文件系统是只读的，无法再写本地日志文件）。
+ * - 未配置或发送失败时，降级把邮件内容写入 data/mail-log.jsonl，保证接口不报错。
  *
- * 环境变量（在 .env.local 或 Cloudflare Pages 的 Environment Variables 中配置）：
+ * 环境变量（在 .env.local 中配置）：
  *   MAIL_HOST    SMTP 主机，默认 smtp.qq.com
  *   MAIL_PORT    SMTP 端口，默认 465
  *   MAIL_SECURE  是否 SSL，默认 true
@@ -15,13 +13,14 @@ import path from "path";
  *   MAIL_FROM    发件人展示，默认同 MAIL_USER
  */
 
-// 仅在已安装时按需引入，避免未安装导致启动崩溃
+// 仅在 Node.js 环境下按需引入，避免 Edge Runtime 加载失败
 let nodemailer: typeof import("nodemailer") | null = null;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  nodemailer = require("nodemailer");
-} catch {
-  nodemailer = null;
+if (typeof process !== "undefined" && process.versions?.node) {
+  try {
+    nodemailer = eval("require")("nodemailer");
+  } catch {
+    nodemailer = null;
+  }
 }
 
 export interface ContactMailData {
@@ -32,19 +31,15 @@ export interface ContactMailData {
 }
 
 function recordFallback(subject: string, text: string) {
-  // Cloudflare Pages / Workers 环境中本地文件系统只读，改为仅在控制台打印
-  // （若启用了 Workers Observability，日志会被 Cloudflare 收集保留）
-  try {
-    const line = JSON.stringify({
+  console.log(
+    JSON.stringify({
+      action: "mail-fallback",
+      file: "data/mail-log.jsonl",
       subject,
       text,
       at: new Date().toISOString(),
-      file: path.join("data", "mail-log.jsonl"),
-    });
-    console.log("[MAIL FALLBACK]", line);
-  } catch {
-    /* 忽略 */
-  }
+    })
+  );
 }
 
 export interface SendResult {

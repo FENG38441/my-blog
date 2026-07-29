@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { updateUserWork, deleteUserWork } from "@/lib/data";
@@ -7,7 +9,7 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const session = getSession(req);
+  const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可修改" }, { status: 401 });
   }
@@ -34,7 +36,7 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const session = getSession(req);
+  const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可删除" }, { status: 401 });
   }

@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server";
 import { OAUTH_STATE_COOKIE, VISITOR_COOKIE, signVisitor } from "@/lib/auth";
 
@@ -47,7 +49,7 @@ export async function GET(req: NextRequest) {
     }
     const user = await userRes.json();
 
-    const cookie = signVisitor({
+    const cookie = await signVisitor({
       login: user.login,
       name: user.name || user.login,
       avatar: user.avatar_url || "",

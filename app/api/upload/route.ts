@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { uploadFile } from "@/lib/storage";
@@ -6,7 +8,7 @@ const MAX_VIDEO = 300 * 1024 * 1024; // 300MB
 const MAX_IMAGE = 20 * 1024 * 1024; // 20MB
 
 export async function POST(req: NextRequest) {
-  const session = getSession(req);
+  const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可上传" }, { status: 401 });
   }

@@ -1,6 +1,7 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
-import { OAUTH_STATE_COOKIE } from "@/lib/auth";
+import { randomHex, OAUTH_STATE_COOKIE } from "@/lib/auth";
 
 const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "";
 
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const state = crypto.randomBytes(16).toString("hex");
+  const state = randomHex(16);
   const redirectUri = `${req.nextUrl.origin}/api/auth/github/callback`;
   const authUrl =
     `https://github.com/login/oauth/authorize` +

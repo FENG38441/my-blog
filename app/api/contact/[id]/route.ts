@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, verifyCreator } from "@/lib/auth";
@@ -11,7 +13,7 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   const token = cookies().get(SESSION_COOKIE)?.value;
-  if (!verifyCreator(token)) {
+  if (!(await verifyCreator(token))) {
     return NextResponse.json({ error: "未授权" }, { status: 401 });
   }
   const withReplies = req.nextUrl.searchParams.get("withReplies") !== "false";

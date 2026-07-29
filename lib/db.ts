@@ -14,8 +14,31 @@
 import type { Video, Article } from "@/lib/data";
 import type { Message } from "@/lib/messages";
 import type { Comment } from "@/lib/engagement";
-import fs from "fs";
-import path from "path";
+
+// Node.js built-ins - only available in Node.js runtime, not in Edge/Workers
+let _fs: typeof import("fs") | null = null;
+let _path: typeof import("path") | null = null;
+function ensureNodeModules() {
+  if (_fs && _path) return true;
+  try {
+    if (typeof process !== "undefined" && process.versions?.node) {
+      _fs = eval("require")("fs");
+      _path = eval("require")("path");
+      return true;
+    }
+  } catch {}
+  return false;
+}
+function getFs() { ensureNodeModules(); return _fs; }
+function getPath() { ensureNodeModules(); return _path; }
+function getProjectRoot(): string {
+  try {
+    if (typeof process !== "undefined" && process.versions?.node) {
+      return process.cwd();
+    }
+  } catch {}
+  return ".";
+}
 
 export type WorkType = "video" | "article";
 
@@ -132,10 +155,10 @@ export interface LocalStore {
 
 export function readLocal(): LocalStore {
   const read = <T>(file: string, fallback: T): T => {
-    const p = path.join(process.cwd(), "data", file);
+    const p = getPath()!.join(getProjectRoot(), "data", file);
     try {
-      if (!fs.existsSync(p)) return fallback;
-      return JSON.parse(fs.readFileSync(p, "utf-8")) as T;
+      if (!(getFs()?.existsSync(p) ?? false)) return fallback;
+      return JSON.parse(getFs()!.readFileSync(p, "utf-8")) as T;
     } catch {
       return fallback;
     }
@@ -153,20 +176,20 @@ export function readLocal(): LocalStore {
 }
 
 export function writeLocal(store: LocalStore) {
-  const dir = path.join(process.cwd(), "data");
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(
-    path.join(dir, "user-works.json"),
+  const dir = getPath()!.join(getProjectRoot(), "data");
+  if (!(getFs()?.existsSync(dir) ?? false)) getFs()?.mkdirSync(dir, { recursive: true });
+  getFs()!.writeFileSync(
+    getPath()!.join(dir, "user-works.json"),
     JSON.stringify(store.works, null, 2),
     "utf-8"
   );
-  fs.writeFileSync(
-    path.join(dir, "messages.json"),
+  getFs()!.writeFileSync(
+    getPath()!.join(dir, "messages.json"),
     JSON.stringify(store.messages, null, 2),
     "utf-8"
   );
-  fs.writeFileSync(
-    path.join(dir, "engagement.json"),
+  getFs()!.writeFileSync(
+    getPath()!.join(dir, "engagement.json"),
     JSON.stringify(store.engagement, null, 2),
     "utf-8"
   );

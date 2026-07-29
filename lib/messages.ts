@@ -1,9 +1,36 @@
-import fs from "fs";
-import path from "path";
-import crypto from "crypto";
+import { randomHex } from "@/lib/auth";
 import { storage } from "@/lib/db";
 
-const FILE = path.join(process.cwd(), "data", "messages.json");
+function getProjectRoot(): string {
+  try {
+    if (typeof process !== "undefined" && process.versions?.node) {
+      return process.cwd();
+    }
+  } catch {}
+  return ".";
+}
+
+const FILE = getProjectRoot().replace(/\\/g, "/") + "/data/messages.json";
+
+/* ---------------- 路径工具（Edge 兼容） ---------------- */
+
+function dirname(p: string): string {
+  const i = p.lastIndexOf("/");
+  return i === -1 ? "." : p.slice(0, i);
+}
+
+/* ---------------- 懒加载 Node.js 模块 ---------------- */
+
+function getNodeFS(): typeof import("fs") | null {
+  if (typeof process !== "undefined" && process.versions?.node) {
+    try {
+      return eval("require")("fs");
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
 
 export interface Message {
   id: string;
@@ -24,6 +51,8 @@ export interface Message {
 
 function readAllLocal(): Message[] {
   try {
+    const fs = getNodeFS();
+    if (!fs) return [];
     if (!fs.existsSync(FILE)) return [];
     const raw = fs.readFileSync(FILE, "utf-8");
     const parsed = JSON.parse(raw);
@@ -34,7 +63,9 @@ function readAllLocal(): Message[] {
 }
 
 function writeAllLocal(list: Message[]) {
-  const dir = path.dirname(FILE);
+  const fs = getNodeFS();
+  if (!fs) return;
+  const dir = dirname(FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(FILE, JSON.stringify(list, null, 2), "utf-8");
 }
@@ -87,7 +118,7 @@ export async function getMessages(): Promise<Message[]> {
 export function addMessage(input: Omit<Message, "id" | "createdAt">): Message {
   const list = readAllLocal();
   const msg: Message = {
-    id: crypto.randomBytes(8).toString("hex"),
+    id: randomHex(8),
     createdAt: new Date().toISOString(),
     ...input,
   };

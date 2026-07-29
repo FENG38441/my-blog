@@ -5,14 +5,37 @@
  *   put 走 R2.put，get 走 R2.get，URL 统一用 /r2/:key 站内代理路径（避免跨域 / 公网域名配置）
  * - 本地 next dev：文件仍写 public/uploads，URL /uploads/:key
  *
- * 打包注意：R2 绑定通过运行时 require("@cloudflare/next-on-pages") 获取，
+ * 打包注意：R2 绑定通过运行时 eval("require") 获取，
  * 不在静态 import 里出现，避免 next-on-pages 附带的 CLI 依赖（wrangler / miniflare 等）
  * 被 webpack 打进路由 handler 引起 esbuild .d.ts / ESM 兼容错误。
  */
 
-import fs from "fs";
-import path from "path";
-import { randomUUID } from "crypto";
+/* ---------------- 路径工具（Edge 兼容） ---------------- */
+
+function getFileExt(filename: string): string {
+  const i = filename.lastIndexOf(".");
+  return i === -1 ? "" : filename.slice(i);
+}
+
+function joinPath(...parts: string[]): string {
+  return parts
+    .map((p) => p.replace(/\\/g, "/"))
+    .join("/")
+    .replace(/\/+/g, "/");
+}
+
+/* ---------------- 懒加载 Node.js 模块 ---------------- */
+
+function getNodeFS(): typeof import("fs") | null {
+  if (typeof process !== "undefined" && process.versions?.node) {
+    try {
+      return eval("require")("fs");
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
 
 type R2BucketLike = {
   put(
@@ -76,8 +99,8 @@ export async function uploadFile(
   if (file.size > limits.sizeMax) {
     throw new Error("FILE_TOO_LARGE");
   }
-  const ext = path.extname(file.name) || inferExtByType(file.type);
-  const key = `${randomUUID()}${ext}`;
+  const ext = getFileExt(file.name) || inferExtByType(file.type);
+  const key = `${globalThis.crypto.randomUUID()}${ext}`;
   const bytes = new Uint8Array(await file.arrayBuffer());
 
   const r2 = tryGetR2();
@@ -88,9 +111,11 @@ export async function uploadFile(
     return { key, url: getUploadPublicUrl(key, true), storage: "r2" };
   }
 
-  const dir = path.join(process.cwd(), "public", "uploads");
+  const fs = getNodeFS();
+  if (!fs) throw new Error("File system not available");
+  const dir = joinPath(process.cwd(), "public", "uploads");
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, key), Buffer.from(bytes));
+  fs.writeFileSync(joinPath(dir, key), Buffer.from(bytes));
   return { key, url: getUploadPublicUrl(key, false), storage: "local" };
 }
 
@@ -119,10 +144,12 @@ export async function getFile(key: string): Promise<{
       size: obj.size,
     };
   }
-  const p = path.join(process.cwd(), "public", "uploads", key);
+  const fs = getNodeFS();
+  if (!fs) return null;
+  const p = joinPath(process.cwd(), "public", "uploads", key);
   if (!fs.existsSync(p)) return null;
   const buf = fs.readFileSync(p);
-  const ext = path.extname(p).toLowerCase();
+  const ext = getFileExt(p).toLowerCase();
   const contentType =
     ext === ".mp4"
       ? "video/mp4"

@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getComments, addComment } from "@/lib/engagement";
@@ -13,7 +15,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const session = getSession(req);
+  const session = await getSession(req);
   // 仅访客（GitHub 登录）可评论
   if (!session.visitor) {
     return NextResponse.json({ error: "请使用 GitHub 登录后再评论" }, { status: 401 });

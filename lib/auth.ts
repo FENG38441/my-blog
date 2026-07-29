@@ -1,5 +1,3 @@
-import crypto from "crypto";
-
 const SECRET = process.env.AUTH_SECRET || "myblog-secret-change-me";
 const PASSWORD = process.env.AUTH_PASSWORD || "myblog2026";
 
@@ -21,23 +19,102 @@ export interface Session {
   visitor: VisitorProfile | null;
 }
 
+/* ---------------- Web Crypto 工具 ---------------- */
+
+function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
+  }
+  return bytes;
+}
+
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function hmacSha256(key: string, data: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const keyBytes = encoder.encode(key);
+  const dataBytes = encoder.encode(data);
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    keyBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", cryptoKey, dataBytes);
+  return bytesToHex(new Uint8Array(sig));
+}
+
+/** 常量时间字符串比较，防时序攻击 */
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let i = 0; i < a.length; i++) {
+    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return result === 0;
+}
+
+/** 生成随机 hex 字符串 */
+export function randomHex(bytes: number = 16): string {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  return bytesToHex(arr);
+}
+
+/* ---------------- base64url 编解码 ---------------- */
+
+function toBase64Url(data: string): string {
+  const encoder = new TextEncoder();
+  const bytes = encoder.encode(data);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(b64url: string): string {
+  let base64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+  while (base64.length % 4) base64 += "=";
+  const binary = atob(base64);
+  const decoder = new TextDecoder();
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return decoder.decode(bytes);
+}
+
 /* ---------------- 创作者（账号密码） ---------------- */
 
 export function verifyPassword(pw: string): boolean {
   return pw === PASSWORD;
 }
 
-function creatorToken(): string {
-  return crypto.createHmac("sha256", SECRET).update("creator-authed").digest("hex");
+let _creatorToken: string | null = null;
+
+/** 懒计算一次，后续用缓存比对 */
+async function computeCreatorToken(): Promise<string> {
+  if (_creatorToken) return _creatorToken;
+  _creatorToken = await hmacSha256(SECRET, "creator-authed");
+  return _creatorToken;
 }
 
-export function createCreatorToken(): string {
-  return creatorToken();
+export async function createCreatorToken(): Promise<string> {
+  return computeCreatorToken();
 }
 
-export function verifyCreator(token?: string): boolean {
+export async function verifyCreator(token?: string): Promise<boolean> {
   if (!token) return false;
-  return token === creatorToken();
+  const expected = await computeCreatorToken();
+  return timingSafeEqual(token, expected);
 }
 
 /* ---------------- 访客（GitHub OAuth） ---------------- */
@@ -49,21 +126,31 @@ interface VisitorPayload {
   exp: number;
 }
 
-function signVisitor(payload: Omit<VisitorPayload, "exp">): string {
-  const body: VisitorPayload = { ...payload, exp: Date.now() + 1000 * 60 * 60 * 24 * 30 };
+export async function signVisitor(payload: Omit<VisitorPayload, "exp">): Promise<string> {
+  const body: VisitorPayload = {
+    ...payload,
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
+  };
   const data = JSON.stringify(body);
-  const sig = crypto.createHmac("sha256", SECRET).update(data).digest("hex");
-  return `${Buffer.from(data).toString("base64url")}.${sig}`;
+  const sig = await hmacSha256(SECRET, data);
+  return `${toBase64Url(data)}.${sig}`;
 }
 
-export function verifyVisitor(cookie?: string): VisitorProfile | null {
+export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | null> {
   if (!cookie) return null;
   const [b64, sig] = cookie.split(".");
   if (!b64 || !sig) return null;
-  const data = Buffer.from(b64, "base64url").toString("utf-8");
-  const expected = crypto.createHmac("sha256", SECRET).update(data).digest("hex");
-  if (sig.length !== expected.length) return null;
-  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+
+  let data: string;
+  try {
+    data = fromBase64Url(b64);
+  } catch {
+    return null;
+  }
+
+  const expected = await hmacSha256(SECRET, data);
+  if (!timingSafeEqual(sig, expected)) return null;
+
   try {
     const payload = JSON.parse(data) as VisitorPayload;
     if (typeof payload.exp !== "number" || payload.exp < Date.now()) return null;
@@ -73,11 +160,9 @@ export function verifyVisitor(cookie?: string): VisitorProfile | null {
   }
 }
 
-export { signVisitor };
-
 /* ---------------- 统一会话读取（用于 API Route） ---------------- */
 
-export function getSession(req: Request): Session {
+export async function getSession(req: Request): Promise<Session> {
   const cookie = req.headers.get("cookie") || "";
   const get = (name: string) => {
     const m = cookie.match(new RegExp(`(?:^|; )${name}=([^;]+)`));
@@ -86,8 +171,8 @@ export function getSession(req: Request): Session {
   const creatorTokenVal = get(SESSION_COOKIE);
   const visitorCookie = get(VISITOR_COOKIE);
   return {
-    creator: verifyCreator(creatorTokenVal),
-    visitor: verifyVisitor(visitorCookie),
+    creator: await verifyCreator(creatorTokenVal),
+    visitor: await verifyVisitor(visitorCookie),
   };
 }
 

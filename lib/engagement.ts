@@ -1,6 +1,29 @@
-import fs from "fs";
-import path from "path";
 import { storage } from "@/lib/db";
+
+// Node.js built-ins - only available in Node.js runtime, not in Edge/Workers
+let _fs: typeof import("fs") | null = null;
+let _path: typeof import("path") | null = null;
+function ensureNodeModules() {
+  if (_fs && _path) return true;
+  try {
+    if (typeof process !== "undefined" && process.versions?.node) {
+      _fs = eval("require")("fs");
+      _path = eval("require")("path");
+      return true;
+    }
+  } catch {}
+  return false;
+}
+function getFs() { ensureNodeModules(); return _fs; }
+function getPath() { ensureNodeModules(); return _path; }
+function getProjectRoot(): string {
+  try {
+    if (typeof process !== "undefined" && process.versions?.node) {
+      return process.cwd();
+    }
+  } catch {}
+  return ".";
+}
 
 export interface Comment {
   id: string;
@@ -18,14 +41,16 @@ interface WorkEngagement {
 
 type EngagementStore = Record<string, WorkEngagement>;
 
-const FILE = path.join(process.cwd(), "data", "engagement.json");
+function getFilePath() {
+  return getPath()!.join(getProjectRoot(), "data", "engagement.json");
+}
 
 /* ---------------- 本地 JSON ---------------- */
 
 function readLocal(): EngagementStore {
   try {
-    if (!fs.existsSync(FILE)) return {};
-    const raw = JSON.parse(fs.readFileSync(FILE, "utf-8"));
+    if (!(getFs()?.existsSync(getFilePath()) ?? false)) return {};
+    const raw = JSON.parse(getFs()!.readFileSync(getFilePath(), "utf-8"));
     return raw && typeof raw === "object" ? raw : {};
   } catch {
     return {};
@@ -33,9 +58,10 @@ function readLocal(): EngagementStore {
 }
 
 function writeLocal(store: EngagementStore) {
-  const dir = path.dirname(FILE);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(FILE, JSON.stringify(store, null, 2), "utf-8");
+  const fp = getFilePath();
+  const dir = getPath()!.dirname(fp);
+  if (!(getFs()?.existsSync(dir) ?? false)) getFs()?.mkdirSync(dir, { recursive: true });
+  getFs()!.writeFileSync(fp, JSON.stringify(store, null, 2), "utf-8");
 }
 
 function ensureLocal(store: EngagementStore, workId: string): WorkEngagement {

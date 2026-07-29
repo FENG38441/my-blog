@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { saveUserWork, type Video, type Article } from "@/lib/data";
@@ -16,7 +18,7 @@ const PLACEHOLDER = (id: string) =>
   `https://picsum.photos/seed/${id}/600/338`;
 
 export async function POST(req: NextRequest) {
-  const session = getSession(req);
+  const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可发布" }, { status: 401 });
   }

@@ -1,5 +1,3 @@
-import fs from "fs";
-import path from "path";
 import articlesData from "@/data/articles.json";
 import resourcesData from "@/data/resources.json";
 import type { Locale } from "@/lib/i18n";
