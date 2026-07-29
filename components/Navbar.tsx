@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -10,7 +10,7 @@ import { useMotion } from "@/components/MotionProvider";
 import { FaWandMagicSparkles, FaBan } from "react-icons/fa6";
 
 const links = [
-  { href: "/", key: "nav.home" },
+  { href: "/home", key: "nav.home" },
   { href: "/contact", key: "nav.contact" },
   { href: "/about", key: "nav.about" },
 ] as const;
