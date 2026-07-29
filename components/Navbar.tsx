@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -104,7 +104,7 @@ export default function Navbar() {
                   )}
                   {creator && (
                     <Link
-                      href="/manage"
+                      href="/mgmt-7f3a-9b2c"
                       className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
                     >
                       {t("nav.manage")}

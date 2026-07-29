@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ManagePage() {
   const t = getT();
   const token = cookies().get(SESSION_COOKIE)?.value;
-  if (!verifyCreator(token)) redirect("/login?from=/manage");
+  if (!verifyCreator(token)) redirect("/login?from=/mgmt-7f3a-9b2c");
 
   const works = await getCreatorWorksAsync();
   return (

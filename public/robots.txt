@@ -1,0 +1,2 @@
+User-agent: *
+Disallow: /mgmt-7f3a-9b2c/
