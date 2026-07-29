@@ -1,12 +1,4 @@
-function getSecret(): string {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { getRequestContext } = eval("require")("@cloudflare/next-on-pages");
-    return getRequestContext()?.env?.AUTH_SECRET || process.env.AUTH_SECRET || "myblog-secret-change-me";
-  } catch {
-    return process.env.AUTH_SECRET || "myblog-secret-change-me";
-  }
-}
+const SECRET = process.env.AUTH_SECRET || "myblog-secret-change-me";
 
 const PASSWORD = process.env.AUTH_PASSWORD || "Vvv125873Brion";
 
@@ -21,6 +13,10 @@ export interface VisitorProfile {
   login: string;
   name: string;
   avatar: string;
+}
+
+interface VisitorPayload extends VisitorProfile {
+  exp: number;
 }
 
 export interface Session {
@@ -107,72 +103,57 @@ export function verifyPassword(pw: string): boolean {
   return pw === PASSWORD;
 }
 
-let _creatorToken: string | null = null;
-
-/** 懒计算一次，后续用缓存比对 */
-async function computeCreatorToken(): Promise<string> {
-  const SECRET = getSecret();
-  if (_creatorToken) return _creatorToken;
-  _creatorToken = await hmacSha256(SECRET, "creator-authed");
-  return _creatorToken;
-}
-
 export async function createCreatorToken(): Promise<string> {
-  return computeCreatorToken();
-}
-
-export async function verifyCreator(token?: string): Promise<boolean> {
-  if (!token) return false;
-  const expected = await computeCreatorToken();
-  return timingSafeEqual(token, expected);
-}
-
-/* ---------------- 访客（GitHub OAuth） ---------------- */
-
-interface VisitorPayload {
-  login: string;
-  name: string;
-  avatar: string;
-  exp: number;
-}
-
-export async function signVisitor(payload: Omit<VisitorPayload, "exp">): Promise<string> {
-  const SECRET = getSecret();
-  const body: VisitorPayload = {
-    ...payload,
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
-  };
+  const body = { exp: Date.now() + 1000 * 60 * 60 * 24 * 7 };
   const data = JSON.stringify(body);
   const sig = await hmacSha256(SECRET, data);
   return `${toBase64Url(data)}.${sig}`;
 }
 
-export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | null> {
-  const SECRET = getSecret();
-  if (!cookie) return null;
-  const [b64, sig] = cookie.split(".");
-  if (!b64 || !sig) return null;
-
-  let data: string;
+export async function verifyCreator(cookie?: string): Promise<boolean> {
+  if (!cookie) return false;
+  const parts = cookie.split(".");
+  if (parts.length !== 2) return false;
+  const [dataB64, sig] = parts;
+  const expectedSig = await hmacSha256(SECRET, fromBase64Url(dataB64));
+  if (!timingSafeEqual(sig, expectedSig)) return false;
   try {
-    data = fromBase64Url(b64);
+    const payload = JSON.parse(fromBase64Url(dataB64)) as { exp: number };
+    return payload.exp > Date.now();
   } catch {
-    return null;
+    return false;
   }
+}
 
-  const expected = await hmacSha256(SECRET, data);
-  if (!timingSafeEqual(sig, expected)) return null;
+/* ---------------- 访客（GitHub OAuth） ---------------- */
 
+export async function signVisitor(profile: VisitorProfile): Promise<string> {
+  const payload: VisitorPayload = {
+    ...profile,
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
+  };
+  const data = JSON.stringify(payload);
+  const sig = await hmacSha256(SECRET, data);
+  return `${toBase64Url(data)}.${sig}`;
+}
+
+export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | null> {
+  if (!cookie) return null;
+  const parts = cookie.split(".");
+  if (parts.length !== 2) return null;
+  const [dataB64, sig] = parts;
+  const expectedSig = await hmacSha256(SECRET, fromBase64Url(dataB64));
+  if (!timingSafeEqual(sig, expectedSig)) return null;
   try {
-    const payload = JSON.parse(data) as VisitorPayload;
-    if (typeof payload.exp !== "number" || payload.exp < Date.now()) return null;
+    const payload = JSON.parse(fromBase64Url(dataB64)) as VisitorPayload;
+    if (payload.exp <= Date.now()) return null;
     return { login: payload.login, name: payload.name, avatar: payload.avatar };
   } catch {
     return null;
   }
 }
 
-/* ---------------- 统一会话读取（用于 API Route） ---------------- */
+/* ---------------- 会话 ---------------- */
 
 export async function getSession(req: Request): Promise<Session> {
   const cookie = req.headers.get("cookie") || "";

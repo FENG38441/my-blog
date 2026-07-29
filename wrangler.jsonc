@@ -26,6 +26,9 @@
     "GITHUB_CLIENT_SECRET": "e85183dac6b7dc6fb56a2a6d3a6c4d85e7e021b8",
     "AUTH_SECRET": "e85183dac6b7dc6fb56a2a6d3a6c4d85e7e021b8",
     "AUTH_PASSWORD": "Vvv125873Brion",
-    "NEXT_PUBLIC_USE_CF_STORAGE": "true"
+    "NEXT_PUBLIC_USE_CF_STORAGE": "true",
+    "MAIL_API_URL": "https://api.resend.com/emails",
+    "MAIL_TO": "1940905115@qq.com",
+    "MAIL_FROM": "onboarding@resend.dev"
   }
 }

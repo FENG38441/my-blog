@@ -1,13 +1,11 @@
 export const runtime = "edge";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getRequestContext } from "@cloudflare/next-on-pages";
 import { OAUTH_STATE_COOKIE, VISITOR_COOKIE, signVisitor } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  const ctx = getRequestContext();
-  const CLIENT_ID = ctx.env.GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID || "";
-  const CLIENT_SECRET = ctx.env.GITHUB_CLIENT_SECRET || process.env.GITHUB_CLIENT_SECRET || "";
+  const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "";
+  const CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET || "";
 
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state") || "";
