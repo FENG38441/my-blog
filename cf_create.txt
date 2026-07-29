@@ -33,3 +33,5 @@ s:72004:48)
 ────────────────────
 ✨ Successfully created the 'my-blog' project. It will be available at https://my-blog-1vf.pages.dev/ once you create your first deployment.
 To deploy a folder of assets, run 'wrangler pages deploy [directory]'.
+🪵  Logs were written to "C:\Users\Brion\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-07-29_07-08-30_034.log
+"
