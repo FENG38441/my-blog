@@ -1,4 +1,8 @@
 # MyBlog - 个人博客
+安全优化：后台路由修改为随机路径 /mgmt-7f3a-9b2c，新增 robots.txt 文件，禁止爬虫抓取站点资源
+资源调整：更新资源工具列表，移除 AI Sounds，新增10个实用工具链接
+文档更新：更新 README 文件，补充完整部署步骤与相关配置教程
+文档重构：重构 README 内容，完善 GitHub 对接 Cloudflare Pages 的整套部署流程
 
 基于 **Next.js 14 (App Router) + TypeScript + Tailwind CSS**，部署在 **Cloudflare Pages**，使用 **D1 数据库** + **R2 对象存储** 的全栈个人博客。
 
