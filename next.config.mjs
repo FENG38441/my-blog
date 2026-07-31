@@ -24,6 +24,12 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/', destination: '/home', permanent: true },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'bfbrion.top' }],
+        destination: 'https://www.bfbrion.top/:path*',
+        permanent: true,
+      },
     ];
   },
   async headers() {
