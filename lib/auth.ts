@@ -1,6 +1,14 @@
-const SECRET = process.env.AUTH_SECRET || "myblog-secret-change-me";
+const SECRET = (() => {
+  const v = process.env.AUTH_SECRET;
+  if (!v) throw new Error("AUTH_SECRET 环境变量未设置，请在 Cloudflare Pages 控制台中配置");
+  return v;
+})();
 
-const PASSWORD = process.env.AUTH_PASSWORD || "Vvv125873Brion";
+const CREATOR_PASSWORD = (() => {
+  const v = process.env.AUTH_PASSWORD;
+  if (!v) throw new Error("AUTH_PASSWORD 环境变量未设置，请在 Cloudflare Pages 控制台中配置");
+  return v;
+})();
 
 /** 创作者会话 Cookie */
 export const SESSION_COOKIE = "myblog_session";
@@ -92,7 +100,7 @@ function fromBase64Url(b64url: string): string {
 /* ---------------- 创作者（账号密码） ---------------- */
 
 export function verifyPassword(pw: string): boolean {
-  return pw === PASSWORD;
+  return pw === CREATOR_PASSWORD;
 }
 
 export async function createCreatorToken(): Promise<string> {
