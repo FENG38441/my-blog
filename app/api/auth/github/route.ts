@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomHex, OAUTH_STATE_COOKIE } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "";
+  const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "Ov23li70SguiKWimekBU";
   if (!CLIENT_ID) {
     return NextResponse.redirect(new URL("/login?error=github_not_configured", req.url));
   }

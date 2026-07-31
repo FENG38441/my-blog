@@ -23,7 +23,6 @@
 
   "vars": {
     "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
-    "GITHUB_CLIENT_SECRET": "176c9c3f0ba64a2be265ad8a176a3df1f658ae07",
     "NEXT_PUBLIC_USE_CF_STORAGE": "true",
     "MAIL_API_URL": "https://api.resend.com/emails",
     "MAIL_TO": "1940905115@qq.com",
