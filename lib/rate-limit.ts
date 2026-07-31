@@ -11,7 +11,7 @@ interface WindowEntry {
 
 const store = new Map<string, WindowEntry>();
 
-/** 定期清理过期条目，避免内存泄漏 */
+/** 被动清理过期条目 */
 function prune() {
   const now = Date.now();
   for (const [key, entry] of store) {
@@ -20,7 +20,15 @@ function prune() {
   }
 }
 
-setInterval(prune, 60_000);
+// Workers 中避免顶层 setInterval，改为每次请求时被动清理
+let _lastPrune = 0;
+function maybePrune() {
+  const now = Date.now();
+  if (now - _lastPrune > 60_000) {
+    _lastPrune = now;
+    prune();
+  }
+}
 
 interface RateLimitConfig {
   /** 时间窗口（毫秒），默认 60 秒 */
@@ -59,6 +67,9 @@ export function checkRateLimit(
   const windowMs = config.windowMs ?? 60_000;
   const max = config.max ?? 5;
   const now = Date.now();
+
+  maybePrune();
+
   const ip = extractIp(req);
   const bucketKey = `${key}:${ip}`;
 
