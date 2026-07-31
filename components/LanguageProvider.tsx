@@ -7,7 +7,6 @@ import {
   useState,
   useCallback,
 } from "react";
-import { useRouter } from "next/navigation";
 import { localeDict, type Locale } from "@/lib/i18n";
 
 type TFn = (key: string, vars?: Record<string, string | number>) => string;
@@ -37,21 +36,19 @@ function translate(locale: Locale, key: string, vars?: Record<string, string | n
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
   const [locale, setLocaleState] = useState<Locale>("zh");
 
   useEffect(() => {
     setLocaleState(readCookieLocale());
   }, []);
 
-  const setLocale = useCallback(
-    (l: Locale) => {
-      document.cookie = `locale=${l}; path=/; max-age=31536000`;
-      setLocaleState(l);
-      router.refresh();
-    },
-    [router]
-  );
+  const setLocale = useCallback((l: Locale) => {
+    document.cookie = `locale=${l}; path=/; max-age=31536000`;
+    setLocaleState(l);
+    // 使用 location.reload() 而不是 router.refresh()，触发浏览器真正的整页刷新
+    // 这样标签页标题左侧原生加载圆圈会转起来，与用户预期的"网页加载"一致
+    window.location.reload();
+  }, []);
 
   const t = useCallback<TFn>(
     (key, vars) => translate(locale, key, vars),

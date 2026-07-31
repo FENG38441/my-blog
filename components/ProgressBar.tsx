@@ -4,9 +4,28 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * 顶部加载进度条组件
- * - 首次加载：页面挂载后自动开始，window load 后自动结束
- * - 路由切换：点击内部链接自动开始，pathname 变化后自动结束
+ * 顶部加载进度条组件 + 浏览器原生标签页加载圈触发器
+ *
+ * 🔴 关键设计说明：
+ * 用户要求"菜单切换时浏览器标签页标题左侧那个加载圆圈（浏览器原生 Chrome UI）必须转圈"。
+ * 该圆圈属于浏览器进程外 UI，前端 JS 无法直接控制其动画。只有当浏览器发起真正的
+ * HTTP 整页文档请求（非 Next.js SPA <Link>/router.push 客户端路由）时，浏览器才会
+ * 自动开启该加载圈，直到文档 onload 后自动停止。
+ *
+ * 因此本组件实现了两个能力：
+ *
+ * 1) 页面内视觉进度条（1px 高、顶部、蓝紫渐变发光）
+ *    - 首次加载：挂载即 start，window load 后 finish
+ *    - 整页跳转场景：因为一旦 location 赋值浏览器就卸载了页面，进度条只展示极短时间，
+ *      下一页挂载后会再次 start → finish（两段式视觉衔接）
+ *
+ * 2) 🚀 全局捕获所有内部路由 <a> 点击，改为 location.assign 整页导航
+ *    - 用 capture 阶段、stopImmediatePropagation + preventDefault，抢在 Next.js Router
+ *      之前拦截点击，确保 Next.js 不会做 SPA 客户端 pushState 切换
+ *    - 效果：只要是同源内部链接（<Link href="/..."> 或普通 <a href="/...">）点击，
+ *      浏览器一定会发起真正的 HTTP GET，标签页左侧那个原生圆圈就一定会转圈。
+ *    - 例外：修饰键、target=_blank、外链、锚点、#id、mailto/tel、当前路径重复点击
+ *      都放行，避免不必要的整页刷新。
  */
 export default function ProgressBar() {
   const pathname = usePathname();
@@ -17,7 +36,6 @@ export default function ProgressBar() {
   const prevPathRef = useRef<string>(pathname);
   const startedRef = useRef(false);
 
-  /** 启动进度条：快速推进到 ~90%，之后缓慢增长 */
   const start = () => {
     if (timerRef.current) return;
     startedRef.current = true;
@@ -37,7 +55,6 @@ export default function ProgressBar() {
     }, 80);
   };
 
-  /** 结束进度条：推进到 100% 后隐藏 */
   const finish = () => {
     if (!startedRef.current) return;
     if (timerRef.current) {
@@ -46,7 +63,6 @@ export default function ProgressBar() {
     }
     setProgress(100);
     startedRef.current = false;
-    // 让 100% 的状态可见短暂时间，然后淡出
     window.setTimeout(() => {
       setVisible(false);
       window.setTimeout(() => {
@@ -55,11 +71,10 @@ export default function ProgressBar() {
     }, 120);
   };
 
-  /** 首次页面加载：挂载即开始，window load 后结束 */
+  // ---------- 首次加载进度条 ----------
   useEffect(() => {
     start();
     const onLoad = () => {
-      // 给内容渲染留一点时间，体验更自然
       window.setTimeout(finish, 200);
     };
     if (document.readyState === "complete") {
@@ -71,14 +86,25 @@ export default function ProgressBar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /**
-   * 监听全局点击事件：
-   * 检测到点击内部链接 <a href="..."> 时启动进度条
-   * 覆盖所有 next/link（最终渲染为 <a> 标签）
-   */
+  // ---------- SPA 路由变化时收束进度条（兜底：语言切换等 location.reload 之外的场景） ----------
+  useEffect(() => {
+    const cur = pathname + searchParams.toString();
+    if (cur !== prevPathRef.current) {
+      prevPathRef.current = cur;
+      requestAnimationFrame(() => {
+        window.setTimeout(finish, 150);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, searchParams]);
+
+  // =================================================================
+  // 🚀  核心：全局 click 捕获 —— 将所有 Next.js <Link> 客户端导航
+  //     强制改写为浏览器原生整页导航，触发标签页原生加载圆圈
+  // =================================================================
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      // 修饰键点击（新标签页打开）不触发
+      if (e.button !== 0) return; // 只处理左键
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
       const target = e.target as HTMLElement;
@@ -88,64 +114,56 @@ export default function ProgressBar() {
       const href = anchor.getAttribute("href");
       if (!href) return;
 
-      // 外链或锚点跳转不触发
-      if (
-        href.startsWith("http://") ||
-        href.startsWith("https://") ||
-        href.startsWith("mailto:") ||
-        href.startsWith("tel:") ||
-        href.startsWith("#")
-      ) {
-        // http(s) 外链中，同源的内部路径仍需触发（例如 <Link href="https://same.domain/home">）
-        try {
-          const url = new URL(href, window.location.origin);
-          if (url.origin !== window.location.origin) return;
-        } catch {
-          return;
-        }
-      }
-
-      // target="_blank" 新标签页不触发
+      // target=_blank / download / 协议外链 直接放行
       if (anchor.target === "_blank") return;
-
-      // 点击指向当前路径的链接不触发
-      const currentPath =
-        href.startsWith("http") || href.startsWith("/")
-          ? (() => {
-              try {
-                const u = new URL(href, window.location.origin);
-                return u.pathname + u.search;
-              } catch {
-                return null;
-              }
-            })()
-          : null;
-      if (currentPath && currentPath === pathname + searchParams.toString())
+      if (anchor.hasAttribute("download")) return;
+      if (
+        /^(mailto:|tel:|javascript:|sms:|geo:)/i.test(href) ||
+        href.startsWith("#")
+      )
         return;
 
+      // 解析最终 URL
+      let dest: URL;
+      try {
+        dest = new URL(href, window.location.origin);
+      } catch {
+        return;
+      }
+
+      // 跨域链接：放行走浏览器默认行为（浏览器自己会处理标签页加载圈）
+      if (dest.origin !== window.location.origin) return;
+
+      // 指向当前路径 & 相同 hash 不触发，避免原地刷新
+      const samePath =
+        dest.pathname === window.location.pathname &&
+        dest.search === window.location.search;
+      if (samePath) {
+        // 纯 hash 跳转交给浏览器默认处理
+        if (dest.hash !== window.location.hash) return;
+        if (dest.pathname === window.location.pathname) return;
+      }
+
+      // ================================================================
+      // 至此是"同源的内部路由跳转" → 强制整页导航
+      // stopImmediatePropagation + preventDefault 双重阻止 Next.js Router 捕获
+      // ================================================================
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      // 先把页面内进度条启动（虽然即将卸载，但如果用户网络慢、浏览器开始请求前有短暂空窗，
+      // 依然能看到进度条 → 然后浏览器标签圆圈接管 → 下一页进度条再次启动，视觉连贯）
       start();
+
+      // 使用 location.assign 而不是 replace，保留后退栈体验
+      window.location.assign(dest.toString());
     };
 
-    document.addEventListener("click", handleClick);
-    return () => document.removeEventListener("click", handleClick);
+    // 使用 capture=true 确保我们比 Next.js Router 的冒泡阶段监听器更早拿到事件
+    document.addEventListener("click", handleClick, true);
+    return () => document.removeEventListener("click", handleClick, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, searchParams]);
-
-  /**
-   * 监听 pathname / searchParams 变化：
-   * 路由切换完成后结束进度条
-   */
-  useEffect(() => {
-    const cur = pathname + searchParams.toString();
-    if (cur !== prevPathRef.current) {
-      prevPathRef.current = cur;
-      // 内容渲染一帧后再结束，视觉更流畅
-      requestAnimationFrame(() => {
-        window.setTimeout(finish, 150);
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, searchParams]);
+  }, []);
 
   return (
     <div
