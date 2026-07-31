@@ -1,7 +1,6 @@
 export const runtime = "edge";
 
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import "highlight.js/styles/github.css";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -31,9 +30,7 @@ export default function RootLayout({
   return (
     <html lang={locale === "en" ? "en" : locale === "hk" ? "zh-HK" : "zh-CN"}>
       <body>
-        <Suspense fallback={null}>
-          <ProgressBar />
-        </Suspense>
+        <ProgressBar />
         <LanguageProvider>
           <MotionProvider>
             <Navbar />
