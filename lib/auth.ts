@@ -1,14 +1,16 @@
-const SECRET = (() => {
+/** 延迟获取 AUTH_SECRET（避免构建时因 env 未设而抛错） */
+function getSecret(): string {
   const v = process.env.AUTH_SECRET;
   if (!v) throw new Error("AUTH_SECRET 环境变量未设置，请在 Cloudflare Pages 控制台中配置");
   return v;
-})();
+}
 
-const CREATOR_PASSWORD = (() => {
+/** 延迟获取创作者密码 */
+function getCreatorPassword(): string {
   const v = process.env.CREATOR_PW || process.env.AUTH_PASSWORD;
   if (!v) throw new Error("CREATOR_PW 或 AUTH_PASSWORD 环境变量未设置");
   return v;
-})();
+}
 
 /** 创作者会话 Cookie */
 export const SESSION_COOKIE = "myblog_session";
@@ -100,13 +102,13 @@ function fromBase64Url(b64url: string): string {
 /* ---------------- 创作者（账号密码） ---------------- */
 
 export function verifyPassword(pw: string): boolean {
-  return pw === CREATOR_PASSWORD;
+  return pw === getCreatorPassword();
 }
 
 export async function createCreatorToken(): Promise<string> {
   const body = { exp: Date.now() + 1000 * 60 * 60 * 24 * 7 };
   const data = JSON.stringify(body);
-  const sig = await hmacSha256(SECRET, data);
+  const sig = await hmacSha256(getSecret(), data);
   return `${toBase64Url(data)}.${sig}`;
 }
 
@@ -115,7 +117,7 @@ export async function verifyCreator(cookie?: string): Promise<boolean> {
   const parts = cookie.split(".");
   if (parts.length !== 2) return false;
   const [dataB64, sig] = parts;
-  const expectedSig = await hmacSha256(SECRET, fromBase64Url(dataB64));
+  const expectedSig = await hmacSha256(getSecret(), fromBase64Url(dataB64));
   if (!timingSafeEqual(sig, expectedSig)) return false;
   try {
     const payload = JSON.parse(fromBase64Url(dataB64)) as { exp: number };
@@ -133,7 +135,7 @@ export async function signVisitor(profile: VisitorProfile): Promise<string> {
     exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
   };
   const data = JSON.stringify(payload);
-  const sig = await hmacSha256(SECRET, data);
+  const sig = await hmacSha256(getSecret(), data);
   return `${toBase64Url(data)}.${sig}`;
 }
 
@@ -142,7 +144,7 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
   const parts = cookie.split(".");
   if (parts.length !== 2) return null;
   const [dataB64, sig] = parts;
-  const expectedSig = await hmacSha256(SECRET, fromBase64Url(dataB64));
+  const expectedSig = await hmacSha256(getSecret(), fromBase64Url(dataB64));
   if (!timingSafeEqual(sig, expectedSig)) return null;
   try {
     const payload = JSON.parse(fromBase64Url(dataB64)) as VisitorPayload;
