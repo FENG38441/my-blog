@@ -98,7 +98,9 @@ function fromBase64Url(b64url: string): string {
 /* ---------------- 创作者（账号密码） ---------------- */
 
 export function verifyPassword(pw: string): boolean {
-  return pw === getCreatorPassword();
+  const input = (pw || "").trim();
+  const expected = getCreatorPassword().trim();
+  return input === expected && input.length > 0;
 }
 
 export async function createCreatorToken(): Promise<string> {
