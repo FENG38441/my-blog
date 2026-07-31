@@ -14,8 +14,6 @@ const nextConfig = {
       { protocol: "https", hostname: "besticon-demo.herokuapp.com" },
       { protocol: "https", hostname: "icons.duckduckgo.com" },
       { protocol: "https", hostname: "www.google.com" },
-      // Allow arbitrary origin favicon.ico (direct site favicon fallback)
-      { protocol: "https", hostname: "**" },
     ],
   },
   experimental: {

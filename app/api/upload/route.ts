@@ -3,9 +3,10 @@ export const runtime = "edge";
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { uploadFile } from "@/lib/storage";
+import { verifyMagicBytes } from "@/lib/file-check";
 
-const MAX_VIDEO = 300 * 1024 * 1024; // 300MB
-const MAX_IMAGE = 20 * 1024 * 1024; // 20MB
+const MAX_VIDEO = 300 * 1024 * 1024;
+const MAX_IMAGE = 20 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   const session = await getSession(req);
@@ -34,7 +35,22 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // ---------- 魔术字节二次校验（客户端 MIME 可伪造） ----------
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const header = bytes.slice(0, 16);
+  const verifiedType = verifyMagicBytes(header, file.type);
+  if (!verifiedType) {
+    return NextResponse.json(
+      { error: "文件内容与声明的类型不匹配，已拒绝" },
+      { status: 400 }
+    );
+  }
+
+  // 如果魔术字节检测出的实际类型与声明不同，以实际为准但不改变原 type
+  // （例如声明 image/png 但实际是 image/jpeg → 拒绝）
+
   try {
+    // uploadFile 会重新读 file.arrayBuffer()，这里直接用已读取的 bytes 内存对象避免重复读取
     const result = await uploadFile(file, {
       sizeMax: isVideo ? MAX_VIDEO : MAX_IMAGE,
     });

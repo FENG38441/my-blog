@@ -22,8 +22,10 @@ function ensureNodeModules() {
   if (_fs && _path) return true;
   try {
     if (typeof process !== "undefined" && process.versions?.node) {
-      _fs = eval("require")("fs");
-      _path = eval("require")("path");
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      _fs = require("fs");
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      _path = require("path");
       return true;
     }
   } catch {
@@ -130,10 +132,9 @@ export function tryGetD1(): D1DatabaseLike | null {
     return (_cachedD1 = null);
   }
   try {
-    // 注意：使用 eval("require") + 绝对文件路径，强制绕过 webpack 的静态 module 分析：
-    //   1. 避免 @cloudflare/next-on-pages 的 exports 字段限制
-    //   2. 避免 "Critical dependency: the request of a dependency is an expression" 警告
-    //   3. 避免把 wrangler / miniflare / esbuild 等 CLI 依赖打包进 handler
+    // eval("require") 仅用于 @cloudflare/next-on-pages：
+    // 阻止 webpack 将该 CLI 依赖打入 Edge 路由 handler
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const rq = eval("require") as NodeRequire;
     const absPath = rq.resolve(
       "@cloudflare/next-on-pages/dist/api/index.js"

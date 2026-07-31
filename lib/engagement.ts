@@ -7,8 +7,10 @@ function ensureNodeModules() {
   if (_fs && _path) return true;
   try {
     if (typeof process !== "undefined" && process.versions?.node) {
-      _fs = eval("require")("fs");
-      _path = eval("require")("path");
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      _fs = require("fs");
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      _path = require("path");
       return true;
     }
   } catch {

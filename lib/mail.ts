@@ -192,6 +192,9 @@ async function sendViaNodemailer(
   }
   let nodemailer: typeof import("nodemailer") | null = null;
   try {
+    // eval("require") 用于 nodemailer：避免 webpack 将该 Node-only 包
+    // 打入 Edge 路由 handler（Edge 运行时用 Resend API 替代）
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     nodemailer = eval("require")("nodemailer");
   } catch {
     return false;

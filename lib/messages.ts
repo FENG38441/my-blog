@@ -26,7 +26,8 @@ function dirname(p: string): string {
 function getNodeFS(): typeof import("fs") | null {
   if (typeof process !== "undefined" && process.versions?.node) {
     try {
-      return eval("require")("fs");
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      return require("fs");
     } catch {
       return null;
     }

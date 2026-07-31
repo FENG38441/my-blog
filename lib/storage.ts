@@ -5,9 +5,9 @@
  *   put 走 R2.put，get 走 R2.get，URL 统一用 /r2/:key 站内代理路径（避免跨域 / 公网域名配置）
  * - 本地 next dev：文件仍写 public/uploads，URL /uploads/:key
  *
- * 打包注意：R2 绑定通过运行时 eval("require") 获取，
- * 不在静态 import 里出现，避免 next-on-pages 附带的 CLI 依赖（wrangler / miniflare 等）
- * 被 webpack 打进路由 handler 引起 esbuild .d.ts / ESM 兼容错误。
+ * 打包注意：R2 绑定通过运行时 require("@cloudflare/next-on-pages") 获取，
+ * 使用 eval("require") 语法以阻止 webpack 在 Edge 路由 handler 中静态打包
+ * 该依赖（防止 wrangler / miniflare 等 CLI 依赖被错误卷入）。
  */
 
 /* ---------------- 路径工具（Edge 兼容） ---------------- */
@@ -29,7 +29,8 @@ function joinPath(...parts: string[]): string {
 function getNodeFS(): typeof import("fs") | null {
   if (typeof process !== "undefined" && process.versions?.node) {
     try {
-      return eval("require")("fs");
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require("fs");
     } catch {
       return null;
     }
@@ -58,6 +59,9 @@ function tryGetR2(): R2BucketLike | null {
     return (_cachedR2 = null);
   }
   try {
+    // eval("require") 仅用于 @cloudflare/next-on-pages：
+    // 阻止 webpack 将该 CLI 依赖打入 Edge 路由 handler
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const rq = eval("require") as NodeRequire;
     const absPath = rq.resolve(
       "@cloudflare/next-on-pages/dist/api/index.js"
