@@ -832,6 +832,16 @@
         },
         "url": "https://pages.edgeone.ai/zh/solutions/ai-agent?activity=eo_banner",
         "icon": "FaServer"
+      },
+      {
+        "name": { "zh": "火山引擎 Volcengine", "hk": "火山引擎 Volcengine", "en": "Volcengine" },
+        "description": {
+          "zh": "字节跳动旗下云计算平台，服务器、AI、CDN、域名与云原生全栈服务",
+          "hk": "字節跳動旗下雲計算平台，服務器、AI、CDN、域名與雲原生全棧服務",
+          "en": "ByteDance cloud platform with servers, AI, CDN, domains and cloud-native services"
+        },
+        "url": "https://www.volcengine.com/",
+        "icon": "FaCloud"
       }
     ]
   }
