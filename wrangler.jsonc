@@ -27,6 +27,6 @@
     "MAIL_API_URL": "https://api.resend.com/emails",
     "MAIL_TO": "1940905115@qq.com",
     "MAIL_FROM": "onboarding@resend.dev",
-    "AUTH_PASSWORD": "Vvv125873Brion"
+    "CREATOR_PW": "Vvv125873Brion"
   }
 }

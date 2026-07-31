@@ -5,8 +5,8 @@ const SECRET = (() => {
 })();
 
 const CREATOR_PASSWORD = (() => {
-  const v = process.env.AUTH_PASSWORD;
-  if (!v) throw new Error("AUTH_PASSWORD 环境变量未设置，请在 Cloudflare Pages 控制台中配置");
+  const v = process.env.AUTH_PASSWORD || process.env.CREATOR_PW;
+  if (!v) throw new Error("AUTH_PASSWORD 或 CREATOR_PW 环境变量未设置");
   return v;
 })();
 
