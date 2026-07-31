@@ -332,6 +332,16 @@
         },
         "url": "https://civitai.com/models",
         "icon": "FaPaintBrush"
+      },
+      {
+        "name": { "zh": "Gitee", "hk": "Gitee", "en": "Gitee" },
+        "description": {
+          "zh": "国内开源代码托管平台，AI 绘图与设计项目源码仓库",
+          "hk": "國內開源代碼託管平台，AI 繪圖與設計項目源碼倉庫",
+          "en": "Domestic open-source code hosting for AI art & design projects"
+        },
+        "url": "https://gitee.com/",
+        "icon": "FaGitAlt"
       }
     ]
   },
@@ -812,6 +822,16 @@
         },
         "url": "https://resend.com/onboarding",
         "icon": "FaEnvelope"
+      },
+      {
+        "name": { "zh": "EdgeOne Pages（火山引擎）", "hk": "EdgeOne Pages（火山引擎）", "en": "EdgeOne Pages (Volcengine)" },
+        "description": {
+          "zh": "火山引擎 EdgeOne 边缘页面托管，AI Agent 解决方案与静态站点 CDN 加速",
+          "hk": "火山引擎 EdgeOne 邊緣頁面託管，AI Agent 解決方案與靜態站點 CDN 加速",
+          "en": "Volcengine EdgeOne edge hosting, AI Agent solution and static site CDN acceleration"
+        },
+        "url": "https://pages.edgeone.ai/zh/solutions/ai-agent?activity=eo_banner",
+        "icon": "FaServer"
       }
     ]
   }
