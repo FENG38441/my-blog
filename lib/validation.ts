@@ -1,0 +1,38 @@
+import { z } from "zod";
+
+/** 留言校验 */
+export const contactSchema = z.object({
+  nick: z.string().max(50, "昵称最长 50 字符").optional().default("匿名访客"),
+  contact: z.string().max(200, "联系方式最长 200 字符").optional().default(""),
+  content: z.string().min(1, "留言内容不能为空").max(5000, "留言内容最长 5000 字符"),
+  syncEmail: z.boolean().optional().default(true),
+});
+
+/** 回复校验 */
+export const replySchema = z.object({
+  content: z.string().min(1, "回复内容不能为空").max(5000, "回复内容最长 5000 字符"),
+  parentId: z.string().max(64).optional(),
+});
+
+/** 作品发布校验 */
+const videoSchema = z.object({
+  type: z.literal("video"),
+  title: z.string().min(1, "标题不能为空").max(200, "标题最长 200 字符"),
+  description: z.string().max(1000, "描述最长 1000 字符").optional().default(""),
+  coverImage: z.string().max(500, "封面图 URL 过长").optional().default(""),
+  videoUrl: z.string().min(1, "视频链接不能为空").max(500, "视频链接最长 500 字符"),
+  duration: z.string().max(20).optional().default(""),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "日期格式错误"),
+  category: z.string().max(50).optional().default("视频"),
+  subCategory: z.string().max(50).optional().default(""),
+});
+
+const articleSchema = z.object({
+  type: z.literal("article"),
+  title: z.string().min(1, "标题不能为空").max(200, "标题最长 200 字符"),
+  coverImage: z.string().max(500, "封面图 URL 过长").optional().default(""),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "日期格式错误"),
+  content: z.string().min(1, "内容不能为空").max(200_000, "内容最长 200KB"),
+});
+
+export const workSchema = z.discriminatedUnion("type", [videoSchema, articleSchema]);

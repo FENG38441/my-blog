@@ -24,6 +24,7 @@ export async function GET(req: NextRequest) {
   const res = NextResponse.redirect(authUrl);
   res.cookies.set(OAUTH_STATE_COOKIE, `${state}::${from}`, {
     httpOnly: true,
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 10,

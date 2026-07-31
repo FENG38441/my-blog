@@ -2,20 +2,9 @@ export const runtime = "edge";
 
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { saveUserWork, type Video, type Article } from "@/lib/data";
+import { saveUserWork } from "@/lib/data";
 import { slugify } from "@/lib/slug";
-
-const REQUIRED_VIDEO = ["title", "videoUrl", "date"] as const;
-
-const REQUIRED_ARTICLE = [
-  "title",
-  "content",
-  "date",
-] as const;
-
-// 封面图可选：发布时无需上传，默认占位图，发布后可在管理页设置/更换
-const PLACEHOLDER = (id: string) =>
-  `https://picsum.photos/seed/${id}/600/338`;
+import { workSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
   const session = await getSession(req);
@@ -23,52 +12,48 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "无权限：仅创作者可发布" }, { status: 401 });
   }
 
-  let body: Record<string, unknown>;
+  let body: unknown;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "请求格式错误" }, { status: 400 });
   }
 
-  const type = body.type;
-  if (type !== "video" && type !== "article") {
-    return NextResponse.json({ error: "类型不正确" }, { status: 400 });
-  }
-
-  const missing = (type === "video" ? REQUIRED_VIDEO : REQUIRED_ARTICLE).filter(
-    (k) => !body[k]
-  );
-  if (missing.length > 0) {
+  const parsed = workSchema.safeParse(body);
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: `缺少字段：${missing.join(", ")}` },
+      { error: parsed.error.issues.map((i) => i.message).join("；") },
       { status: 400 }
     );
   }
 
+  const data = parsed.data;
   const id = `u-${Date.now().toString(36)}`;
 
-  if (type === "video") {
+  if (data.type === "video") {
     saveUserWork("video", {
       id,
-      title: String(body.title),
-      description: String(body.description || ""),
-      coverImage: String(body.coverImage || PLACEHOLDER(id)),
-      videoUrl: String(body.videoUrl),
-      duration: String(body.duration || ""),
-      date: String(body.date),
-      category: String(body.category || "视频"),
-      subCategory: String(body.subCategory || ""),
-    } as Video);
+      title: data.title,
+      description: data.description,
+      coverImage: data.coverImage || `https://picsum.photos/seed/${id}/600/338`,
+      videoUrl: data.videoUrl,
+      duration: data.duration,
+      date: data.date,
+      category: data.category,
+      subCategory: data.subCategory,
+    });
   } else {
-    const slug = slugify(String(body.title));
+    const slug = slugify(data.title);
     saveUserWork("article", {
       id,
       slug,
-      title: String(body.title),
-      coverImage: String(body.coverImage || PLACEHOLDER(id)),
-      date: String(body.date),
-      content: String(body.content),
-    } as Article);
+      title: data.title,
+      coverImage: data.coverImage || `https://picsum.photos/seed/${id}/600/338`,
+      category: "文章",
+      subCategory: "",
+      date: data.date,
+      content: data.content,
+    });
   }
 
   return NextResponse.json({ ok: true, id });
