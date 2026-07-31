@@ -24,6 +24,7 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/', destination: '/home', permanent: true },
+      { source: '/login', destination: '/home', permanent: true },
     ];
   },
   async headers() {

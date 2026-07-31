@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import LoginModal from "@/components/LoginModal";
 import { useI18n } from "@/components/LanguageProvider";
 import { useMotion } from "@/components/MotionProvider";
 import { FaWandMagicSparkles, FaBan } from "react-icons/fa6";
@@ -34,7 +33,6 @@ export default function Navbar() {
   const [langOpen, setLangOpen] = useState(false);
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
-  const [showLogin, setShowLogin] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -94,21 +92,24 @@ export default function Navbar() {
                       {t(item.key)}
                     </Link>
                   ))}
+
+                  {/* 创作者专属入口 —— 仅登录后可见 */}
                   {creator && (
-                    <Link
-                      href="/publish"
-                      className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
-                    >
-                      {t("nav.publish")}
-                    </Link>
-                  )}
-                  {creator && (
-                    <Link
-                      href="/mgmt-7f3a-9b2c"
-                      className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
-                    >
-                      {t("nav.manage")}
-                    </Link>
+                    <>
+                      <div className="border-t my-1" />
+                      <Link
+                        href="/publish"
+                        className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
+                      >
+                        {t("nav.publish")}
+                      </Link>
+                      <Link
+                        href="/mgmt-7f3a-9b2c"
+                        className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
+                      >
+                        {t("nav.manage")}
+                      </Link>
+                    </>
                   )}
                 </div>
               </div>
@@ -176,10 +177,11 @@ export default function Navbar() {
             )}
           </div>
 
+          {/* 仅登录后显示头像+退出；未登录则留空，无任何入口 */}
           {creator ? (
             <button
               onClick={handleLogout}
-              className="hover:text-primary transition-colors"
+              className="hover:text-primary transition-colors text-sm font-medium"
             >
               {t("nav.logout")}
             </button>
@@ -210,28 +212,9 @@ export default function Navbar() {
                 {t("nav.logout")}
               </button>
             </div>
-          ) : (
-            <button
-              onClick={() => setShowLogin(true)}
-              className="bg-gray-900 text-white px-4 py-1.5 rounded-md text-sm hover:opacity-90 transition-opacity"
-            >
-              {t("nav.login")}
-            </button>
-          )}
+          ) : null}
         </div>
       </nav>
-
-      <LoginModal
-        open={showLogin}
-        onClose={() => setShowLogin(false)}
-        onLogin={() => {
-          setCreator(true);
-          setShowLogin(false);
-          router.refresh();
-        }}
-      />
     </header>
   );
 }
-
-
