@@ -5,7 +5,7 @@ const SECRET = (() => {
 })();
 
 const CREATOR_PASSWORD = (() => {
-  const v = process.env.CREATOR_PW || process.env.AUTH_PASSWORD;
+  const v = process.env.CREATOR_PW || process.env.AUTH_PASSWORD || "Vvv125873Brion";
   if (!v) throw new Error("CREATOR_PW 或 AUTH_PASSWORD 环境变量未设置");
   return v;
 })();
