@@ -824,11 +824,11 @@
         "icon": "FaEnvelope"
       },
       {
-        "name": { "zh": "EdgeOne Pages（火山引擎）", "hk": "EdgeOne Pages（火山引擎）", "en": "EdgeOne Pages (Volcengine)" },
+        "name": { "zh": "EdgeOne Pages（腾讯云）", "hk": "EdgeOne Pages（騰訊雲）", "en": "EdgeOne Pages (Tencent Cloud)" },
         "description": {
-          "zh": "火山引擎 EdgeOne 边缘页面托管，AI Agent 解决方案与静态站点 CDN 加速",
-          "hk": "火山引擎 EdgeOne 邊緣頁面託管，AI Agent 解決方案與靜態站點 CDN 加速",
-          "en": "Volcengine EdgeOne edge hosting, AI Agent solution and static site CDN acceleration"
+          "zh": "腾讯云 EdgeOne 边缘页面托管，AI Agent 解决方案与静态站点 CDN 加速",
+          "hk": "騰訊雲 EdgeOne 邊緣頁面託管，AI Agent 解決方案與靜態站點 CDN 加速",
+          "en": "Tencent Cloud EdgeOne edge hosting, AI Agent solution and static site CDN acceleration"
         },
         "url": "https://pages.edgeone.ai/zh/solutions/ai-agent?activity=eo_banner",
         "icon": "FaServer"
