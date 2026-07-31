@@ -177,7 +177,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* 仅登录后显示头像+退出；未登录则留空，无任何入口 */}
+          {/* 仅登录后显示退出；未登录则显示 GitHub 登录入口 */}
           {creator ? (
             <button
               onClick={handleLogout}
@@ -212,7 +212,14 @@ export default function Navbar() {
                 {t("nav.logout")}
               </button>
             </div>
-          ) : null}
+          ) : (
+            <a
+              href="/login"
+              className="bg-gray-900 text-white px-4 py-1.5 rounded-md text-sm hover:opacity-90 transition-opacity"
+            >
+              {t("nav.login")}
+            </a>
+          )}
         </div>
       </nav>
     </header>
