@@ -9,6 +9,13 @@ const nextConfig = {
       { protocol: "https", hostname: "*.googleapis.com" },
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
       { protocol: "https", hostname: "pub-xxxxxxxx.r2.dev" },
+      // ResourceCard favicon CDN sources
+      { protocol: "https", hostname: "favicon.im" },
+      { protocol: "https", hostname: "besticon-demo.herokuapp.com" },
+      { protocol: "https", hostname: "icons.duckduckgo.com" },
+      { protocol: "https", hostname: "www.google.com" },
+      // Allow arbitrary origin favicon.ico (direct site favicon fallback)
+      { protocol: "https", hostname: "**" },
     ],
   },
   experimental: {

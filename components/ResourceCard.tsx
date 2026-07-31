@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useState, useMemo, useEffect } from "react";
 import {
   FaExternalLinkAlt,
@@ -301,7 +302,7 @@ export default function ResourceCard({
         >
           {/* 真实 favicon（加载成功时显示，使用绝对定位叠加，避免切换闪烁） */}
           {!forceFallback && faviconSources[currentFaviconIdx] && (
-            <img
+            <NextImage
               key={`${domain}-${currentFaviconIdx}`}
               src={faviconSources[currentFaviconIdx]}
               alt={name}
@@ -312,6 +313,7 @@ export default function ResourceCard({
               }`}
               onLoad={() => setFaviconLoaded(true)}
               onError={handleFaviconError}
+              unoptimized
             />
           )}
           {/* fallback 图标（先显示，favicon 成功后隐藏） */}

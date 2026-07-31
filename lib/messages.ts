@@ -6,7 +6,9 @@ function getProjectRoot(): string {
     if (typeof process !== "undefined" && process.versions?.node) {
       return process.cwd();
     }
-  } catch {}
+  } catch {
+    // swallow: process.cwd() unavailable in non-Node runtimes (Edge/Browser); fall through to "."
+  }
   return ".";
 }
 

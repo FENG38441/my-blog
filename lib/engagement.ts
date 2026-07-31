@@ -11,7 +11,9 @@ function ensureNodeModules() {
       _path = eval("require")("path");
       return true;
     }
-  } catch {}
+  } catch {
+    // swallow: non-Node runtime (Edge/Browser) lacks these modules, fall through gracefully
+  }
   return false;
 }
 function getFs() { ensureNodeModules(); return _fs; }
@@ -21,7 +23,9 @@ function getProjectRoot(): string {
     if (typeof process !== "undefined" && process.versions?.node) {
       return process.cwd();
     }
-  } catch {}
+  } catch {
+    // swallow: process.cwd() unavailable in non-Node runtimes; fall through to "."
+  }
   return ".";
 }
 
