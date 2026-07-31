@@ -21,6 +21,18 @@ const nextConfig = {
     instrumentationHook: true,
   },
   transpilePackages: [],
+  webpack: (config, { nextRuntime }) => {
+    // Edge Runtime 中 fs/path 不可用，提供空 fallback
+    // lib/db.ts / lib/engagement.ts 有运行时检测，优雅降级
+    if (nextRuntime === "edge") {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        path: false,
+      };
+    }
+    return config;
+  },
   async redirects() {
     return [
       { source: '/', destination: '/home', permanent: true },
