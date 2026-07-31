@@ -125,9 +125,9 @@ export default function EngagementBar({ workId }: { workId: string }) {
       ) : (
         <div className="mb-6 text-sm text-gray-500">
           {t("commentLoginPre")}
-          <a href="/api/auth/github" className="text-primary hover:underline mx-1">
-            {t("commentLogin")}
-          </a>
+          <a href="/api/auth/github" className="text-primary hover:underline mx-1">GitHub</a>
+          /
+          <a href="/api/auth/gitee" className="text-primary hover:underline mx-1">Gitee</a>
           {t("commentLoginPost")}
         </div>
       )}

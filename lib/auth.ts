@@ -10,7 +10,7 @@ function getCreatorPassword(): string {
 
 /** 创作者会话 Cookie */
 export const SESSION_COOKIE = "myblog_session";
-/** 访客（GitHub OAuth）会话 Cookie */
+/** 访客（Gitee OAuth）会话 Cookie */
 export const VISITOR_COOKIE = "myblog_visitor";
 /** OAuth state 防 CSRF Cookie */
 export const OAUTH_STATE_COOKIE = "myblog_oauth_state";
@@ -125,7 +125,7 @@ export async function verifyCreator(cookie?: string): Promise<boolean> {
   }
 }
 
-/* ---------------- 访客（GitHub OAuth） ---------------- */
+/* ---------------- 访客（Gitee OAuth） ---------------- */
 
 export async function signVisitor(profile: VisitorProfile): Promise<string> {
   const payload: VisitorPayload = {

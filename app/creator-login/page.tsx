@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 /**
  * 隐藏创作者登录页 —— 仅通过直接访问 /creator-login 进入，
- * 公开页面无任何链接指向此处。仅提供密码输入，无 GitHub OAuth。
+ * 公开页面无任何链接指向此处。仅提供密码输入，无 Gitee OAuth。
  */
 export default function CreatorLoginPage() {
   const router = useRouter();

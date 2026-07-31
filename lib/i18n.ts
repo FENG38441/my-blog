@@ -202,7 +202,7 @@ const zh: Dict = {
   "commentPh": "写下你的评论…",
   "commentSubmit": "发表评论",
   "commentLoginPre": "请先",
-  "commentLogin": "使用 GitHub 登录",
+  "commentLogin": "使用 Gitee 登录",
   "commentLoginPost": "后参与评论。",
   "commentEmpty": "暂无评论，来抢沙发吧～",
 
@@ -215,8 +215,9 @@ const zh: Dict = {
 
   // 登录页
   "login.title": "登录",
-  "login.desc": "创作者使用密码登录；访客使用 GitHub 一键登录",
+  "login.desc": "创作者使用密码登录；访客使用 GitHub / Gitee 一键登录",
   "login.github": "GitHub 登录",
+  "login.gitee": "Gitee 登录",
   "login.creator": "创作者",
   "login.passwordLabel": "创作者密码",
   "login.passwordPh": "请输入创作者密码",
@@ -236,11 +237,12 @@ const zh: Dict = {
 
   // 登录错误
   "oauth.github_not_configured": "GitHub 登录未配置（缺失环境变量）。",
+  "oauth.gitee_not_configured": "Gitee 登录未配置（缺失环境变量）。",
   "oauth.oauth_state": "登录校验失败，请重试。",
-  "oauth.oauth_token": "获取 GitHub 授权失败，请重试。",
-  "oauth.oauth_user": "获取 GitHub 用户信息失败，请重试。",
+  "oauth.oauth_token": "获取授权失败，请重试。",
+  "oauth.oauth_user": "获取用户信息失败，请重试。",
   "oauth.oauth_fail":
-    "GitHub 授权接口访问异常，通常是本地网络无法连接 GitHub。请检查网络或配置后重试。",
+    "授权接口访问异常，通常是本地网络无法连接。请检查网络或配置后重试。",
 };
 
 const hk: Dict = {
@@ -443,7 +445,7 @@ const hk: Dict = {
   "commentPh": "寫下你嘅評論…",
   "commentSubmit": "發表評論",
   "commentLoginPre": "請先",
-  "commentLogin": "用 GitHub 登入",
+  "commentLogin": "用 Gitee 登入",
   "commentLoginPost": "之後再參與評論。",
   "commentEmpty": "暫時未有評論，快啲嚟搶沙發啦～",
 
@@ -456,8 +458,9 @@ const hk: Dict = {
 
   // 登录页
   "login.title": "登入",
-  "login.desc": "創作者用密碼登入；訪客用 GitHub 一鍵登入",
+  "login.desc": "創作者用密碼登入；訪客用 GitHub / Gitee 一鍵登入",
   "login.github": "GitHub 登入",
+  "login.gitee": "Gitee 登入",
   "login.creator": "創作者",
   "login.passwordLabel": "創作者密碼",
   "login.passwordPh": "請輸入創作者密碼",
@@ -477,11 +480,12 @@ const hk: Dict = {
 
   // 登录错误
   "oauth.github_not_configured": "GitHub 登入未設定（唔見咗環境變數）。",
+  "oauth.gitee_not_configured": "Gitee 登入未設定（唔見咗環境變數）。",
   "oauth.oauth_state": "登入校驗失敗，請重試。",
-  "oauth.oauth_token": "攞 GitHub 授權失敗，請重試。",
-  "oauth.oauth_user": "攞 GitHub 用戶資訊失敗，請重試。",
+  "oauth.oauth_token": "攞授權失敗，請重試。",
+  "oauth.oauth_user": "攞用戶資訊失敗，請重試。",
   "oauth.oauth_fail":
-    "GitHub 授權接口訪問異常，通常係本地網絡連唔到 GitHub。請檢查網絡或者設定之後再試。",
+    "授權接口訪問異常，通常係本地網絡連唔到。請檢查網絡或者設定之後再試。",
 };
 
 const en: Dict = {
@@ -674,7 +678,7 @@ const en: Dict = {
   "commentPh": "Write a comment…",
   "commentSubmit": "Post Comment",
   "commentLoginPre": "Please",
-  "commentLogin": "log in with GitHub",
+  "commentLogin": "log in with Gitee",
   "commentLoginPost": "to comment.",
   "commentEmpty": "No comments yet. Be the first!",
 
@@ -684,8 +688,9 @@ const en: Dict = {
   "preview.placeholder": "Preview will show here...",
 
   "login.title": "Sign In",
-  "login.desc": "Creators sign in with password; visitors with GitHub.",
+  "login.desc": "Creators sign in with password; visitors with GitHub / Gitee.",
   "login.github": "Sign in with GitHub",
+  "login.gitee": "Sign in with Gitee",
   "login.creator": "Creator",
   "login.passwordLabel": "Creator Password",
   "login.passwordPh": "Enter creator password",
@@ -703,11 +708,12 @@ const en: Dict = {
   "lang.en": "EN",
 
   "oauth.github_not_configured": "GitHub login is not configured (missing env vars).",
+  "oauth.gitee_not_configured": "Gitee login is not configured (missing env vars).",
   "oauth.oauth_state": "Login verification failed, please retry.",
-  "oauth.oauth_token": "Failed to get GitHub authorization, please retry.",
-  "oauth.oauth_user": "Failed to get GitHub user info, please retry.",
+  "oauth.oauth_token": "Failed to get authorization, please retry.",
+  "oauth.oauth_user": "Failed to get user info, please retry.",
   "oauth.oauth_fail":
-    "GitHub authorization API error, usually because the local network cannot reach GitHub. Check your network or config and retry.",
+    "Authorization API error, usually because the local network cannot reach the OAuth provider. Check your network or config and retry.",
 };
 
 export const localeDict: Record<Locale, Dict> = { zh, hk, en };

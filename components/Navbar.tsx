@@ -177,7 +177,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* 仅登录后显示退出；未登录则显示 GitHub 登录入口 */}
+          {/* 仅登录后显示退出；未登录则显示登录入口 */}
           {creator ? (
             <button
               onClick={handleLogout}
@@ -213,12 +213,20 @@ export default function Navbar() {
               </button>
             </div>
           ) : (
-            <a
-              href="/api/auth/github"
-              className="bg-gray-900 text-white px-4 py-1.5 rounded-md text-sm hover:opacity-90 transition-opacity"
-            >
-              {t("nav.login")}
-            </a>
+            <div className="flex items-center gap-2">
+              <a
+                href="/api/auth/github"
+                className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity"
+              >
+                GitHub
+              </a>
+              <a
+                href="/api/auth/gitee"
+                className="bg-red-600 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity"
+              >
+                Gitee
+              </a>
+            </div>
           )}
         </div>
       </nav>
