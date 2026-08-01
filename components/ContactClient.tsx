@@ -10,7 +10,6 @@ export default function ContactClient() {
   const [nick, setNick] = useState("");
   const [contact, setContact] = useState("");
   const [content, setContent] = useState("");
-  const [syncEmail, setSyncEmail] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   // 弹窗
@@ -29,14 +28,13 @@ export default function ContactClient() {
       const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, contact, content, syncEmail }),
+        body: JSON.stringify({ nick, contact, content, syncEmail: true }),
       });
       if (!r.ok) throw new Error("提交失败");
       const data = await r.json().catch(() => ({})) as { mail?: { sent: boolean; reason?: string } };
       setNick("");
       setContact("");
       setContent("");
-      setSyncEmail(true);
       setMailStatus(data.mail || { sent: false });
       setShowModal(true);
     } catch {
@@ -94,16 +92,6 @@ export default function ContactClient() {
             className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-y"
           />
         </div>
-
-        <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={syncEmail}
-            onChange={(e) => setSyncEmail(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-          />
-          {t("contact.syncEmail")}
-        </label>
 
         <button
           type="submit"
