@@ -497,3 +497,39 @@ nav a:hover,
   animation: none !important;
   box-shadow: none !important;
 }
+
+/* ============================================================
+   暗色模式 - 资源工具图标规范
+   ============================================================
+   图标规格：
+   - 容器尺寸：40×40px (w-10 h-10)
+   - 图标尺寸：22×22px (BrandIcon / react-icons)
+   - Favicon：20×20px (w-5 h-5)
+   - 格式：SVG（品牌）、PNG（favicon 32px Google API）
+   - 圆角：8px (rounded-lg)
+   - 安全间距：图标相对容器居中，容器 margin 不变
+   - 最小显示尺寸：请勿缩小图标至 16px 以下
+   - 颜色：使用品牌官方色值 (hex from simple-icons)
+   - 禁止：✅ 禁止用 CSS filter 改变品牌色
+           ✅ 禁止将官方品牌图标改为单色灰度
+           ✅ 禁止修改 SVG viewBox 比例
+   ============================================================ */
+.dark .resource-card,
+.dark .card,
+.dark .tool-card,
+.dark a.block.p-4.bg-white.border,
+.dark a.block.bg-white.rounded-lg.shadow,
+.dark a.block.bg-white.rounded-xl.shadow {
+  background-color: rgb(31 41 55 / 0.8);
+  border-color: rgb(55 65 81);
+}
+.dark .card:hover,
+.dark .resource-card:hover,
+.dark .tool-card:hover {
+  border-color: #4f8cff;
+}
+
+/* 暗色模式下减弱动效的卡片边框回退 */
+.reduce-motion .dark a.block.p-4.bg-white.border {
+  border-color: rgb(55 65 81) !important;
+}

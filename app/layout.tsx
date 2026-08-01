@@ -28,8 +28,24 @@ export default function RootLayout({
 }) {
   const locale = getLocale();
   return (
-    <html lang={locale === "en" ? "en" : locale === "hk" ? "zh-HK" : "zh-CN"}>
-      <body>
+    <html lang={locale === "en" ? "en" : locale === "hk" ? "zh-HK" : "zh-CN"} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var d = localStorage.getItem('theme');
+                  if (d === 'dark' || (!d && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                  }
+                } catch(e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="bg-bg dark:bg-gray-950 text-gray-800 dark:text-gray-200 transition-colors">
         <ProgressBar />
         <LanguageProvider>
           <MotionProvider>
