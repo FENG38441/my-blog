@@ -227,9 +227,6 @@ export default function Navbar() {
                         <div className="text-sm font-semibold text-gray-900">
                           {visitor.login}
                         </div>
-                        <span className="text-xs text-gray-500">
-                          {visitor.provider === "gitee" ? "Gitee" : "GitHub"}
-                        </span>
                       </div>
                     </div>
                     {visitor.email && (
