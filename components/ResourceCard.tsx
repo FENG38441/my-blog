@@ -40,7 +40,6 @@ import {
   FaFileCode,
   FaCameraRetro,
   FaMagic,
-  FaLinkedin,
 } from "react-icons/fa";
 import {
   FaShieldHalved,
@@ -55,7 +54,7 @@ import {
   FaMessage,
 } from "react-icons/fa6";
 import type { IconType } from "react-icons";
-import { BrandIcon } from "./BrandIcon";
+import { BrandIcon, getBrandIcon, isBrandIcon } from "./BrandIcon";
 
 interface ResourceCardProps {
   name: string;
@@ -117,79 +116,14 @@ const genericIconMap: Record<string, { component: IconType; color: string }> = {
   FaPodcast: { component: FaPodcast, color: "#EC4899" },
   FaBroadcastTower: { component: FaBroadcastTower, color: "#F97316" },
   FaHashtag: { component: FaHashtag, color: "#1D9BF0" },
-  FaLinkedin: { component: FaLinkedin, color: "#0A66C2" },
-};
-
-const brandIcons: Record<string, { color: string; brandColor: string }> = {
-  SiGoogle: { color: "#4285F4", brandColor: "#4285F4" },
-  SiGooglescholar: { color: "#4285F4", brandColor: "#4285F4" },
-  SiGooglegemini: { color: "#8E75B2", brandColor: "#8E75B2" },
-  SiDuckduckgo: { color: "#DE5833", brandColor: "#DE5833" },
-  SiBrave: { color: "#FB542B", brandColor: "#FB542B" },
-  SiGmail: { color: "#EA4335", brandColor: "#EA4335" },
-  SiYoutube: { color: "#FF0000", brandColor: "#FF0000" },
-  SiInstagram: { color: "#E1306C", brandColor: "#E1306C" },
-  SiFacebook: { color: "#1877F2", brandColor: "#1877F2" },
-  SiX: { color: "#000000", brandColor: "#000000" },
-  SiTelegram: { color: "#229ED9", brandColor: "#229ED9" },
-  SiGithub: { color: "#181717", brandColor: "#181717" },
-  SiPinterest: { color: "#E60023", brandColor: "#E60023" },
-  SiThreads: { color: "#000000", brandColor: "#000000" },
-  SiDiscord: { color: "#5865F2", brandColor: "#5865F2" },
-  SiSpotify: { color: "#1DB954", brandColor: "#1DB954" },
-  SiReddit: { color: "#FF4500", brandColor: "#FF4500" },
-  SiTiktok: { color: "#000000", brandColor: "#000000" },
-  SiApple: { color: "#000000", brandColor: "#000000" },
-  SiDocker: { color: "#2496ED", brandColor: "#2496ED" },
-  SiNotion: { color: "#000000", brandColor: "#000000" },
-  SiFigma: { color: "#F24E1E", brandColor: "#F24E1E" },
-  SiSketch: { color: "#F7B500", brandColor: "#F7B500" },
-  SiWordpress: { color: "#21759B", brandColor: "#21759B" },
-  SiShopify: { color: "#96BF48", brandColor: "#96BF48" },
-  SiStripe: { color: "#635BFF", brandColor: "#635BFF" },
-  SiPaypal: { color: "#00457C", brandColor: "#00457C" },
-  SiVisa: { color: "#1A1F71", brandColor: "#1A1F71" },
-  SiMastercard: { color: "#EB001B", brandColor: "#EB001B" },
-  SiWechat: { color: "#07C160", brandColor: "#07C160" },
-  SiSinaweibo: { color: "#E6162D", brandColor: "#E6162D" },
-  SiBilibili: { color: "#00A1D6", brandColor: "#00A1D6" },
-  SiXiaohongshu: { color: "#FF2442", brandColor: "#FF2442" },
-  SiKuaishou: { color: "#FF6600", brandColor: "#FF6600" },
-  SiDouban: { color: "#2D963D", brandColor: "#2D963D" },
-  SiBaidu: { color: "#2932E1", brandColor: "#2932E1" },
-  SiGitee: { color: "#FF6600", brandColor: "#FF6600" },
-  SiDeepseek: { color: "#2E5BFF", brandColor: "#2E5BFF" },
-  SiQwen: { color: "#1E80FF", brandColor: "#1E80FF" },
-  SiAlibabacloud: { color: "#FF6A00", brandColor: "#FF6A00" },
-  SiBytedance: { color: "#3253DC", brandColor: "#3253DC" },
-  SiZhihu: { color: "#0084FF", brandColor: "#0084FF" },
-  SiDify: { color: "#6366F1", brandColor: "#6366F1" },
-  SiMinimax: { color: "#8B5CF6", brandColor: "#8B5CF6" },
-  SiJuejin: { color: "#1E80FF", brandColor: "#1E80FF" },
-  SiMihoyo: { color: "#4A90E2", brandColor: "#4A90E2" },
-  SiNvidia: { color: "#76B900", brandColor: "#76B900" },
-  SiHuawei: { color: "#CF0A2C", brandColor: "#CF0A2C" },
-  SiXiaomi: { color: "#FF6700", brandColor: "#FF6700" },
-  SiOppo: { color: "#1C1C1E", brandColor: "#1C1C1E" },
-  SiVivo: { color: "#415FFF", brandColor: "#415FFF" },
-  SiMeituan: { color: "#FFD100", brandColor: "#FFD100" },
-  SiTaobao: { color: "#FF6A00", brandColor: "#FF6A00" },
-  SiIntel: { color: "#0071C5", brandColor: "#0071C5" },
-  SiQualcomm: { color: "#3253DC", brandColor: "#3253DC" },
-  SiZoom: { color: "#2D8CFF", brandColor: "#2D8CFF" },
-  SiCsdn: { color: "#FC5531", brandColor: "#FC5531" },
-  SiInfoq: { color: "#F59E0B", brandColor: "#F59E0B" },
-  SiNike: { color: "#111111", brandColor: "#111111" },
-  SiCloudflare: { color: "#F38020", brandColor: "#F38020" },
-  SiResend: { color: "#000000", brandColor: "#000000" },
 };
 
 function resolveIconEntry(iconName?: string): IconEntry | null {
   if (!iconName) return null;
 
-  if (brandIcons[iconName]) {
-    const b = brandIcons[iconName];
-    return { type: "brand", key: iconName, color: b.color, brandColor: b.brandColor };
+  if (isBrandIcon(iconName)) {
+    const data = getBrandIcon(iconName)!;
+    return { type: "brand", key: iconName, color: `#${data.hex}`, brandColor: `#${data.hex}` };
   }
 
   const g = genericIconMap[iconName];
@@ -208,7 +142,7 @@ const brandFallbackMap: Record<string, IconEntry> = {
   twitter: resolveIconEntry("SiX")!,
   instagram: resolveIconEntry("SiInstagram")!,
   facebook: resolveIconEntry("SiFacebook")!,
-  linkedin: resolveIconEntry("FaLinkedin")!,
+  linkedin: resolveIconEntry("SiLinkedin")!,
   telegram: resolveIconEntry("SiTelegram")!,
   threads: resolveIconEntry("SiThreads")!,
   pinterest: resolveIconEntry("SiPinterest")!,
@@ -224,26 +158,27 @@ const brandFallbackMap: Record<string, IconEntry> = {
   tongyi: resolveIconEntry("SiAlibabacloud")!,
   doubao: resolveIconEntry("SiBytedance")!,
   qwen: resolveIconEntry("SiQwen")!,
-  tencent: resolveIconEntry("FaCloud")!,
-  runwayml: resolveIconEntry("FaFilm")!,
+  tencent: resolveIconEntry("SiTencent")!,
+  runwayml: resolveIconEntry("SiRunwayml")!,
   minimaxi: resolveIconEntry("SiMinimax")!,
-  chatgpt: resolveIconEntry("FaRobot")!,
-  openai: resolveIconEntry("FaRobot")!,
+  chatgpt: resolveIconEntry("SiChatgpt")!,
+  openai: resolveIconEntry("SiChatgpt")!,
   gemini: resolveIconEntry("SiGooglegemini")!,
-  yuanbao: resolveIconEntry("FaCloud")!,
-  "u lifestyle": resolveIconEntry("FaHeart")!,
+  yuanbao: resolveIconEntry("SiTencentcloud")!,
+  "u lifestyle": resolveIconEntry("SiUlifestyle")!,
   xiaohongshu: resolveIconEntry("SiXiaohongshu")!,
   zhihu: resolveIconEntry("SiZhihu")!,
   douban: resolveIconEntry("SiDouban")!,
   reddit: resolveIconEntry("SiReddit")!,
   kuaishou: resolveIconEntry("SiKuaishou")!,
-  douyin: resolveIconEntry("SiTiktok")!,
+  douyin: resolveIconEntry("SiDouyin")!,
+  senseschat: resolveIconEntry("SiSenseschat")!,
   adspower: resolveIconEntry("FaShieldHalved")!,
   easyboss: resolveIconEntry("FaBox")!,
   miaoshou: resolveIconEntry("FaCartShopping")!,
   chanxuan: resolveIconEntry("FaChartLine")!,
   cnb: resolveIconEntry("FaCode")!,
-  cnblogs: resolveIconEntry("FaFileCode")!,
+  cnblogs: resolveIconEntry("SiCnblogs")!,
   dify: resolveIconEntry("SiDify")!,
   juejin: resolveIconEntry("SiJuejin")!,
   gitee: resolveIconEntry("SiGitee")!,
@@ -260,7 +195,7 @@ const brandFallbackMap: Record<string, IconEntry> = {
   qualcomm: resolveIconEntry("SiQualcomm")!,
   cloudflare: resolveIconEntry("SiCloudflare")!,
   wechat: resolveIconEntry("SiWechat")!,
-  weibo: resolveIconEntry("SiSinaweibo")!,
+  weibo: resolveIconEntry("SiWeibo")!,
   bilibili: resolveIconEntry("SiBilibili")!,
 };
 

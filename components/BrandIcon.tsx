@@ -1,156 +1,77 @@
-"use client";
-
-import {
-  siTiktok,
-  siYoutube,
-  siInstagram,
-  siFacebook,
-  siX,
-  siPinterest,
-  siThreads,
-  siTelegram,
-  siGithub,
-  siDiscord,
-  siSpotify,
-  siApple,
-  siDocker,
-  siNotion,
-  siFigma,
-  siSketch,
-  siWordpress,
-  siShopify,
-  siStripe,
-  siPaypal,
-  siVisa,
-  siMastercard,
-  siWechat,
-  siSinaweibo,
-  siBilibili,
-  siXiaohongshu,
-  siKuaishou,
-  siDouban,
-  siBaidu,
-  siGitee,
-  siDeepseek,
-  siQwen,
-  siAlibabacloud,
-  siBytedance,
-  siZhihu,
-  siDify,
-  siMinimax,
-  siJuejin,
-  siMihoyo,
-  siNvidia,
-  siHuawei,
-  siXiaomi,
-  siOppo,
-  siVivo,
-  siMeituan,
-  siTaobao,
-  siIntel,
-  siQualcomm,
-  siZoom,
-  siCsdn,
-  siInfoq,
-  siNike,
-  siCloudflare,
-  siResend,
-  siGoogle,
-  siGooglescholar,
-  siGooglegemini,
-  siDuckduckgo,
-  siBrave,
-  siGmail,
-  siReddit,
-} from "simple-icons";
-import type { IconType } from "react-icons";
+import { simpleIconPaths } from "@/data/simpleIconPaths";
 
 export interface BrandIconData {
   path: string;
   hex: string;
-  title: string;
 }
 
-const brandIconMap: Record<string, BrandIconData> = {
-  SiTiktok: siTiktok,
-  SiYoutube: siYoutube,
-  SiInstagram: siInstagram,
-  SiFacebook: siFacebook,
-  SiX: siX,
-  SiPinterest: siPinterest,
-  SiThreads: siThreads,
-  SiTelegram: siTelegram,
-  SiGithub: siGithub,
-  SiDiscord: siDiscord,
-  SiSpotify: siSpotify,
-  SiApple: siApple,
-  SiDocker: siDocker,
-  SiNotion: siNotion,
-  SiFigma: siFigma,
-  SiSketch: siSketch,
-  SiWordpress: siWordpress,
-  SiShopify: siShopify,
-  SiStripe: siStripe,
-  SiPaypal: siPaypal,
-  SiVisa: siVisa,
-  SiMastercard: siMastercard,
-  SiWechat: siWechat,
-  SiSinaweibo: siSinaweibo,
-  SiBilibili: siBilibili,
-  SiXiaohongshu: siXiaohongshu,
-  SiKuaishou: siKuaishou,
-  SiDouban: siDouban,
-  SiBaidu: siBaidu,
-  SiGitee: siGitee,
-  SiDeepseek: siDeepseek,
-  SiQwen: siQwen,
-  SiAlibabacloud: siAlibabacloud,
-  SiBytedance: siBytedance,
-  SiZhihu: siZhihu,
-  SiDify: siDify,
-  SiMinimax: siMinimax,
-  SiJuejin: siJuejin,
-  SiMihoyo: siMihoyo,
-  SiNvidia: siNvidia,
-  SiHuawei: siHuawei,
-  SiXiaomi: siXiaomi,
-  SiOppo: siOppo,
-  SiVivo: siVivo,
-  SiMeituan: siMeituan,
-  SiTaobao: siTaobao,
-  SiIntel: siIntel,
-  SiQualcomm: siQualcomm,
-  SiZoom: siZoom,
-  SiCsdn: siCsdn,
-  SiInfoq: siInfoq,
-  SiNike: siNike,
-  SiCloudflare: siCloudflare,
-  SiResend: siResend,
-  SiGoogle: siGoogle,
-  SiGooglescholar: siGooglescholar,
-  SiGooglegemini: siGooglegemini,
-  SiDuckduckgo: siDuckduckgo,
-  SiBrave: siBrave,
-  SiGmail: siGmail,
-  SiReddit: siReddit,
+const customIcons: Record<string, BrandIconData> = {
+  SiLinkedin: {
+    hex: "0A66C2",
+    path: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.063 2.063 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
+  },
+  SiChatgpt: {
+    hex: "10A37F",
+    path: "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9166 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2057 5.9894 5.9894 0 0 0 3.9977-2.9166 6.0557 6.0557 0 0 0-.7475-7.0566zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0407l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813V9.6799l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.5 0 0 1-4.4945 4.4761zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5348-3.0137l.142.0852 4.783 2.7582a.771.771 0 0 0 .7802 0l5.8428-3.3685v2.3324a.0757.0757 0 0 1-.0332.0567L8.796 20.99a4.4993 4.4993 0 0 1-5.1968-2.686zM2.3408 7.8956a4.485 4.485 0 0 1 4.4945-4.4761c.7475 0 1.4716.1859 2.1154.5427l-.1419.0805-4.7735 2.7534a.7995.7995 0 0 0-.3975.686v5.5267l-2.0203-1.1686a.071.071 0 0 1-.038-.052zm6.1015 3.8243L5.259 8.351a.7662.7662 0 0 0-.7802 0L2.361 10.4443V8.116a.0662.0662 0 0 1 .0284-.0567l4.7783-2.7582a4.4993 4.4993 0 0 1 6.5774 3.0654l-.1419-.0805L8.805 10.991a.7948.7948 0 0 0-.3627.729zm10.0634-3.8243a4.485 4.485 0 0 1 5.3517 3.0137l-.1419-.0805-4.7783-2.7534a.771.771 0 0 0-.7802 0L12.35 11.442V9.1097a.0662.0662 0 0 1 .0284-.0567zM13.1035 13.54l2.0203-1.1638a.071.071 0 0 1 .0751 0l2.0202 1.1638a.0662.0662 0 0 1 .0332.0567v2.3277l-5.8428 3.3638a.771.771 0 0 1-.7802 0L8.839 15.9293a.0662.0662 0 0 1-.0332-.0567V13.597a.071.071 0 0 1 .0332-.0567l2.0202-1.1638a.0662.0662 0 0 1 .0751 0l2.0203 1.1638a.071.071 0 0 1 .0332.0567v2.2612a.0757.0757 0 0 1-.038.0567l-4.7783 2.7534-.1324.0852a4.4993 4.4993 0 0 1-.6722-8.0463zm4.0077-4.0415l-2.0203 1.1686a.0757.0757 0 0 1-.0751 0l-2.0202-1.1686a.0662.0662 0 0 1-.0332-.0567V6.908l5.8428-3.359a.7757.7757 0 0 1 .7802 0l2.6403 1.5232a.071.071 0 0 1 .0332.0567v2.3324a.0662.0662 0 0 1-.0284.0567l-4.7783 2.7582-.1324-.0805a4.504 4.5 0 0 1 .6704 8.0445l.1324-.0852.0141-.0085a4.4708 4.4708 0 0 0 2.8646-3.7616c0-1.0963-.4023-2.12-1.1306-2.9044l-.0141-.0094v-1.8033a.0662.0662 0 0 0 .038-.0567z",
+  },
+  SiSenseschat: {
+    hex: "6366F1",
+    path: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+  },
+  SiUlifestyle: {
+    hex: "FF2442",
+    path: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z",
+  },
+  SiTencentcloud: {
+    hex: "00A4FF",
+    path: "M12 2L2 7l10 5 10-5-10-5zm0 7.5L4 6.5v5L12 16l8-4.5v-5L12 9.5zM2 17l10 5 10-5-10-5-10 5z",
+  },
+  SiDouyin: {
+    hex: "000000",
+    path: "M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.1z",
+  },
+  SiCnblogs: {
+    hex: "7A0000",
+    path: "M11.513 0C5.138 0 0 4.925 0 11.08c0 6.154 5.138 11.08 11.513 11.08 6.375 0 11.513-4.926 11.513-11.08C23.026 4.925 17.888 0 11.513 0zM9.77 3.2c.523 0 .947.424.947.947a.95.95 0 0 1-.947.947.95.95 0 0 1-.947-.947c0-.523.424-.947.947-.947zm-.722 3.038h1.444v10.418H9.048V6.238zm3.586 0h1.444v10.418h-1.444V6.238zm3.34 2.286c.523 0 .947.424.947.947a.95.95 0 0 1-.947.947.95.95 0 0 1-.947-.947c0-.523.424-.947.947-.947zm0 2.54c.523 0 .947.424.947.947a.95.95 0 0 1-.947.947.95.95 0 0 1-.947-.947c0-.523.424-.947.947-.947zm-3.34 4.154c.523 0 .947.424.947.947a.95.95 0 0 1-.947.947.95.95 0 0 1-.947-.947c0-.523.424-.947.947-.947z",
+  },
+  SiTencent: {
+    hex: "0052D9",
+    path: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 10.5c0 2.49-2.01 4.5-4.5 4.5S8 14.99 8 12.5 10.01 8 12.5 8s4.5 2.01 4.5 4.5z",
+  },
+  SiRunwayml: {
+    hex: "000000",
+    path: "M2 6h6v12H4L2 22h20l-2-4h-4V6h4V2H2v4z",
+  },
+  SiComfyui: {
+    hex: "FF4444",
+    path: "M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.236L19.764 8 12 11.764 4.236 8 12 4.236z",
+  },
+  SiWeibo: {
+    hex: "E6162D",
+    path: "M10.098 20c-4.038 0-7.31-1.997-7.31-5.46 0-1.814.93-3.911 2.532-5.57C7.484 6.925 9.988 5.808 11.48 6.6c.677.358.728 1.256.384 2.514-.176.643.68.33.68.33s-1.226.068-.308.928c.614.574 1.337 1.91 1.337 3.677 0 2.925-2.286 4.944-5.336 4.944-2.948 0-5.338-2.019-5.338-4.57 0-2.493 2.39-4.505 5.338-4.505.68 0 1.364.076 1.99.238-.29-1.872-1.678-3.315-3.215-3.228 0 0 1.42-.57 3.028.61 0 0 .464-.305.58-.83.274-1.252-.22-2.74-.22-2.74 0 0 2.334 1.34 2.833 3.88.284 1.442-.144 2.738-.414 3.57 0 0 .652-.26 1.17-.924.486-.622 3.453-4.386 9.86-3.142 0 0-2.582-3.51-7.868-2.274 0 0-1.866.532-2.042 1.644.646-.234 1.4-.35 2.224-.35 3.05 0 5.336 2.019 5.336 4.505 0 2.552-2.39 4.57-5.338 4.57-1.876 0-3.558-.774-4.56-1.946.17 1.026.76 2.016 1.714 2.744-.98.306-2.03.474-3.158.474z",
+  },
 };
 
 export function getBrandIcon(key: string): BrandIconData | null {
-  return brandIconMap[key] || null;
+  if (customIcons[key]) return customIcons[key];
+  if (simpleIconPaths[key]) return simpleIconPaths[key];
+  return null;
 }
 
-interface BrandIconProps {
+export function isBrandIcon(key: string): boolean {
+  return !!(customIcons[key] || simpleIconPaths[key]);
+}
+
+interface BrandIconComponentProps {
   name: string;
   size?: number;
   color?: string;
 }
 
-export function BrandIcon({ name, size = 22, color }: BrandIconProps) {
-  const data = brandIconMap[name];
+export function BrandIcon({ name, size = 22, color }: BrandIconComponentProps) {
+  const data = getBrandIcon(name);
   if (!data) return null;
-
   const fill = color || `#${data.hex}`;
-
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -158,16 +79,10 @@ export function BrandIcon({ name, size = 22, color }: BrandIconProps) {
       width={size}
       height={size}
       fill={fill}
-      aria-label={data.title}
+      aria-label={name}
       role="img"
     >
       <path d={data.path} />
     </svg>
   );
 }
-
-export function isBrandIcon(name: string): boolean {
-  return name in brandIconMap;
-}
-
-export type { IconType };

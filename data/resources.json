@@ -51,7 +51,7 @@
           "en": "Leading AI chatbot for copywriting and logical Q&A"
         },
         "url": "https://chatgpt.com",
-        "icon": "FaRobot"
+        "icon": "SiChatgpt"
       },
       {
         "name": {
@@ -65,7 +65,7 @@
           "en": "Overseas AI chat tool"
         },
         "url": "https://chat.sensetime.hk/",
-        "icon": "FaEye"
+        "icon": "SiSenseschat"
       }
     ]
   },
@@ -191,7 +191,7 @@
           "en": "Professional social network for career, industry news and biz growth"
         },
         "url": "https://www.linkedin.com",
-        "icon": "FaLinkedin"
+        "icon": "SiLinkedin"
       },
       {
         "name": {
@@ -219,7 +219,7 @@
           "en": "Hong Kong lifestyle media platform for dining, travel and trends"
         },
         "url": "https://www.ulifestyle.com.hk",
-        "icon": "FaHeart"
+        "icon": "SiUlifestyle"
       }
     ]
   },
@@ -527,7 +527,7 @@
           "en": "Tencent's all-in-one AI creation tool"
         },
         "url": "https://yuanbao.tencent.com/chat/naQivTmsDa",
-        "icon": "FaCloud"
+        "icon": "SiTencentcloud"
       },
       {
         "name": {
@@ -681,7 +681,7 @@
           "en": "Domestic program source code sharing site"
         },
         "url": "https://www.cnblogs.com",
-        "icon": "FaFileCode"
+        "icon": "SiCnblogs"
       },
       {
         "name": {
@@ -765,7 +765,7 @@
           "en": "Short video creation and sharing platform for everyday life"
         },
         "url": "https://www.douyin.com",
-        "icon": "FaVideo"
+        "icon": "SiDouyin"
       },
       {
         "name": {
@@ -891,7 +891,7 @@
           "en": "Social media platform for trending news and interaction"
         },
         "url": "https://weibo.com",
-        "icon": "SiSinaweibo"
+        "icon": "SiWeibo"
       },
       {
         "name": {
@@ -1073,7 +1073,7 @@
           "en": "Tencent cloud computing platform for servers, CDN and domains"
         },
         "url": "https://cloud.tencent.com/",
-        "icon": "FaCloud"
+        "icon": "SiTencentcloud"
       },
       {
         "name": {
@@ -1115,7 +1115,7 @@
           "en": "Tencent Cloud EdgeOne edge hosting, AI Agent solution and static site CDN acceleration"
         },
         "url": "https://pages.edgeone.ai/zh/solutions/ai-agent?activity=eo_banner",
-        "icon": "FaCloud"
+        "icon": "SiTencentcloud"
       },
       {
         "name": {
@@ -1129,7 +1129,7 @@
           "en": "ByteDance cloud platform with servers, AI, CDN, domains and cloud-native services"
         },
         "url": "https://www.volcengine.com/",
-        "icon": "FaCloud"
+        "icon": "SiBytedance"
       }
     ]
   }
