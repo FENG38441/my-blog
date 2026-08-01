@@ -61,7 +61,7 @@ export default function Navbar() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle("dark", next);
-    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch(e) {}
+    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch { /* noop */ }
   };  return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 shadow dark:shadow-gray-900/30 transition-colors">
       <nav className="w-[1200px] mx-auto h-16 flex items-center justify-between">
