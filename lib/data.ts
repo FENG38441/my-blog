@@ -101,6 +101,24 @@ export function saveUserWork(type: "video" | "article", data: Video | Article) {
   );
 }
 
+/**
+ * 异步版本：等待 D1 写入完成再返回。
+ * 用于 POST/PUT 等需要"写完立即能读到"的 API 场景，避免 Edge 运行时
+ * 请求结束前 D1 写入尚未落盘导致的读不到问题。
+ */
+export async function saveUserWorkAsync(
+  type: "video" | "article",
+  data: Video | Article
+) {
+  const store = storage.readLocal();
+  if (type === "video") store.works.videos.unshift(data as Video);
+  else store.works.articles.unshift(data as Article);
+  storage.writeLocal(store);
+  await saveUserWorkD1(type, data).catch((e) =>
+    console.warn("[D1] saveUserWork 失败：", e)
+  );
+}
+
 async function saveUserWorkD1(type: WorkType, data: Video | Article) {
   if (!storage.useD1) return;
   const now = new Date().toISOString();
@@ -177,6 +195,32 @@ export function updateUserWork(
   return false;
 }
 
+export async function updateUserWorkAsync(
+  id: string,
+  partial: Partial<Video & Article>
+): Promise<boolean> {
+  const store = storage.readLocal();
+  const v = store.works.videos.find((x) => x.id === id);
+  if (v) {
+    Object.assign(v, partial);
+    storage.writeLocal(store);
+    await updateUserWorkD1(id, partial).catch((e) =>
+      console.warn("[D1] updateUserWork 失败：", e)
+    );
+    return true;
+  }
+  const a = store.works.articles.find((x) => x.id === id);
+  if (a) {
+    Object.assign(a, partial);
+    storage.writeLocal(store);
+    await updateUserWorkD1(id, partial).catch((e) =>
+      console.warn("[D1] updateUserWork 失败：", e)
+    );
+    return true;
+  }
+  return false;
+}
+
 async function updateUserWorkD1(id: string, partial: Partial<Video & Article>) {
   if (!storage.useD1) return;
   const db = storage.db!;
@@ -227,6 +271,24 @@ export function deleteUserWork(id: string): boolean {
   if (changed) {
     storage.writeLocal(store);
     void deleteUserWorkD1(id).catch((e) =>
+      console.warn("[D1] deleteUserWork 失败：", e)
+    );
+    return true;
+  }
+  return false;
+}
+
+export async function deleteUserWorkAsync(id: string): Promise<boolean> {
+  const store = storage.readLocal();
+  const beforeV = store.works.videos.length;
+  store.works.videos = store.works.videos.filter((x) => x.id !== id);
+  const beforeA = store.works.articles.length;
+  store.works.articles = store.works.articles.filter((x) => x.id !== id);
+  const changed =
+    store.works.videos.length !== beforeV || store.works.articles.length !== beforeA;
+  if (changed) {
+    storage.writeLocal(store);
+    await deleteUserWorkD1(id).catch((e) =>
       console.warn("[D1] deleteUserWork 失败：", e)
     );
     return true;

@@ -2,7 +2,7 @@ export const runtime = "edge";
 
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { saveUserWork } from "@/lib/data";
+import { saveUserWorkAsync } from "@/lib/data";
 import { slugify } from "@/lib/slug";
 import { workSchema } from "@/lib/validation";
 
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   const id = `u-${Date.now().toString(36)}`;
 
   if (data.type === "video") {
-    saveUserWork("video", {
+    await saveUserWorkAsync("video", {
       id,
       title: data.title,
       description: data.description,
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     });
   } else {
     const slug = slugify(data.title);
-    saveUserWork("article", {
+    await saveUserWorkAsync("article", {
       id,
       slug,
       title: data.title,
