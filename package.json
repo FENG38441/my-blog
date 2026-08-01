@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "cf:build": "next-on-pages",
+    "cf:build": "npx next-on-pages",
     "cf:preview": "next-on-pages && wrangler pages dev .vercel/output/static",
     "cf:deploy": "next-on-pages && wrangler pages deploy .vercel/output/static",
     "cf:typegen": "wrangler types cloudflare-env.d.ts",
