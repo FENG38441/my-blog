@@ -241,7 +241,7 @@ export default function ResourceCard({
       href={url}
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noopener noreferrer" : undefined}
-      className="block p-4 bg-white dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-primary hover:shadow-md transition-all duration-200 group"
+      className="block p-4 bg-white border border-gray-200 rounded-lg hover:border-primary hover:shadow-md transition-all duration-200 group"
     >
       <div className="flex items-start gap-3">
         <div
@@ -264,24 +264,24 @@ export default function ResourceCard({
                   el.parentElement!.querySelector(".favicon-fallback")?.classList.remove("hidden");
                 }}
               />
-              <span className="favicon-fallback hidden text-sm font-bold uppercase text-gray-500 dark:text-gray-400">
+              <span className="favicon-fallback hidden text-sm font-bold uppercase text-gray-500">
                 {name.slice(0, 1)}
               </span>
             </>
           ) : (
-            <span className="text-sm font-bold uppercase text-gray-500 dark:text-gray-400">
+            <span className="text-sm font-bold uppercase text-gray-500">
               {name.slice(0, 1)}
             </span>
           )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm group-hover:text-primary transition-colors line-clamp-1">
+            <h4 className="font-semibold text-gray-900 text-sm group-hover:text-primary transition-colors line-clamp-1">
               {name}
             </h4>
-            <FaExternalLinkAlt className="text-xs text-gray-400 dark:text-gray-500 mt-1 flex-shrink-0" />
+            <FaExternalLinkAlt className="text-xs text-gray-400 mt-1 flex-shrink-0" />
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-3 leading-relaxed mt-1">
+          <p className="text-xs text-gray-500 line-clamp-3 leading-relaxed mt-1">
             {description}
           </p>
         </div>

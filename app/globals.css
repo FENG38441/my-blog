@@ -514,22 +514,4 @@ nav a:hover,
            ✅ 禁止将官方品牌图标改为单色灰度
            ✅ 禁止修改 SVG viewBox 比例
    ============================================================ */
-.dark .resource-card,
-.dark .card,
-.dark .tool-card,
-.dark a.block.p-4.bg-white.border,
-.dark a.block.bg-white.rounded-lg.shadow,
-.dark a.block.bg-white.rounded-xl.shadow {
-  background-color: rgb(31 41 55 / 0.8);
-  border-color: rgb(55 65 81);
-}
-.dark .card:hover,
-.dark .resource-card:hover,
-.dark .tool-card:hover {
-  border-color: #4f8cff;
-}
 
-/* 暗色模式下减弱动效的卡片边框回退 */
-.reduce-motion .dark a.block.p-4.bg-white.border {
-  border-color: rgb(55 65 81) !important;
-}
