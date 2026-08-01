@@ -71,7 +71,7 @@ const nextConfig = {
       { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
       { key: 'Cross-Origin-Opener-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'Cross-Origin-Resource-Policy', value: 'strict-origin-when-cross-origin' },
-      { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
+      { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
       { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
       { key: 'X-DNS-Prefetch-Control', value: 'off' },
       { key: 'X-WebKit-CSP', value: cspHeader },
