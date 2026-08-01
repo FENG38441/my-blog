@@ -23,6 +23,8 @@ interface Visitor {
   login: string;
   name: string;
   avatar: string;
+  email: string;
+  provider: string;
 }
 
 export default function Navbar() {
@@ -30,6 +32,7 @@ export default function Navbar() {
   const { reduced, toggle } = useMotion();
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const router = useRouter();
@@ -185,16 +188,64 @@ export default function Navbar() {
               {t("nav.logout")}
             </button>
           ) : visitor ? (
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-sm text-gray-700 whitespace-nowrap">
-                {visitor.login}
-              </span>
+            <div className="relative" onMouseLeave={() => setUserMenuOpen(false)}>
               <button
-                onClick={handleLogout}
-                className="hover:text-primary transition-colors text-sm shrink-0"
+                onMouseEnter={() => setUserMenuOpen(true)}
+                className="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors"
               >
-                {t("nav.logout")}
+                {visitor.avatar ? (
+                  <img
+                    src={visitor.avatar}
+                    alt=""
+                    className="w-7 h-7 rounded-full border border-gray-300"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="w-7 h-7 rounded-full bg-gray-300 flex items-center justify-center text-xs font-bold text-white">
+                    {visitor.login.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="text-sm whitespace-nowrap">{visitor.login}</span>
               </button>
+              {userMenuOpen && (
+                <div className="absolute top-full right-0 pt-2 z-50">
+                  <div className="bg-white rounded-lg shadow-md border py-3 w-60">
+                    <div className="flex items-center gap-3 px-4 pb-3 border-b">
+                      {visitor.avatar ? (
+                        <img
+                          src={visitor.avatar}
+                          alt=""
+                          className="w-10 h-10 rounded-full"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <span className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-bold text-white">
+                          {visitor.login.slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900">
+                          {visitor.login}
+                        </div>
+                        <span className="text-xs text-gray-500">
+                          {visitor.provider === "gitee" ? "Gitee" : "GitHub"}
+                        </span>
+                      </div>
+                    </div>
+                    {visitor.email && (
+                      <div className="px-4 py-2 text-xs text-gray-500 border-b">
+                        {visitor.email}
+                      </div>
+                    )}
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    >
+                      {t("nav.logout")}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-2">

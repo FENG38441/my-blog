@@ -72,6 +72,8 @@ export interface VisitorProfile {
   login: string;
   name: string;
   avatar: string;
+  /** Primary email from OAuth provider */
+  email: string;
   /** OAuth provider: "github" | "gitee" */
   provider?: string;
   /** OAuth access token for fetching full profile data on-demand */
@@ -168,9 +170,10 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
     if (payload.exp <= Date.now()) return null;
     return {
       login: payload.login,
-      name: payload.name,
-      avatar: payload.avatar,
-      provider: payload.provider,
+        name: payload.name,
+        avatar: payload.avatar,
+        email: payload.email || "",
+        provider: payload.provider,
         accessToken: payload.accessToken,
         refreshToken: payload.refreshToken,
     };

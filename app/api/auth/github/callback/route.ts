@@ -66,6 +66,7 @@ export async function GET(req: NextRequest) {
       login: user.login,
       name: user.name || user.login,
       avatar: user.avatar_url || "",
+      email: primaryEmail,
       provider: "github",
       accessToken,
       tokenExpiresAt: 0, // GitHub token never expires

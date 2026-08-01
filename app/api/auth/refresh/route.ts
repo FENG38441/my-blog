@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
       login: session.visitor.login,
       name: session.visitor.name,
       avatar: session.visitor.avatar,
+      email: session.visitor.email,
       provider: "gitee",
       accessToken: tokenJson.access_token,
       refreshToken: tokenJson.refresh_token || refreshToken,

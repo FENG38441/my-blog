@@ -78,6 +78,7 @@ export async function GET(req: NextRequest) {
       login: user.login,
       name: user.name || user.login,
       avatar: user.avatar_url || "",
+      email: user.email || "",
       provider: "gitee",
       accessToken,
       refreshToken: refreshToken || "",

@@ -13,6 +13,7 @@ export async function GET(req: NextRequest) {
           login: session.visitor.login,
           name: session.visitor.name,
           avatar: session.visitor.avatar,
+          email: session.visitor.email,
           provider: session.visitor.provider,
         }
       : null,
