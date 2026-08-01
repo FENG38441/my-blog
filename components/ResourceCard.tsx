@@ -39,6 +39,13 @@ import {
   FaComments,
   FaWeibo,
   FaStore,
+  FaPinterest,
+  FaNewspaper,
+  FaEnvelope,
+  FaGitAlt,
+  FaMusic,
+  FaServer,
+  FaClipboardList,
 } from "react-icons/fa";
 import {
   FaGoogle,
@@ -103,6 +110,14 @@ const iconMap: Record<string, { component: IconType; color: string }> = {
   FaWarehouse: { component: FaWarehouse, color: "#14B8A6" },
   FaMobileScreen: { component: FaMobileAlt, color: "#10B981" },
   FaPen: { component: FaPen, color: "#2932E1" },
+  FaPinterest: { component: FaPinterest, color: "#E60023" },
+  FaNewspaper: { component: FaNewspaper, color: "#6B7280" },
+  FaEnvelope: { component: FaEnvelope, color: "#3B82F6" },
+  FaGitAlt: { component: FaGitAlt, color: "#F05032" },
+  FaMusic: { component: FaMusic, color: "#8B5CF6" },
+  FaServer: { component: FaServer, color: "#6B7280" },
+  FaClipboardList: { component: FaClipboardList, color: "#059669" },
+  FaKuaishou: { component: FaVideo, color: "#FF6600" },
 
   // 品牌图标（真实品牌组件）
   FaGoogle: { component: FaGoogle, color: "#4285F4" },
@@ -140,6 +155,15 @@ const brandFallbackMap: Record<string, { component: IconType; color: string }> =
   "telegram": { component: FaTelegram, color: "#229ED9" },
   "threads.com": { component: FaAt, color: "#000000" },
   "threads": { component: FaAt, color: "#000000" },
+  "pinterest.com": { component: FaPinterest, color: "#E60023" },
+  "pinterest": { component: FaPinterest, color: "#E60023" },
+  "ulifestyle": { component: FaNewspaper, color: "#E60012" },
+  "u lifestyle": { component: FaNewspaper, color: "#E60012" },
+  "news": { component: FaNewspaper, color: "#6B7280" },
+  "music": { component: FaMusic, color: "#8B5CF6" },
+  "server": { component: FaServer, color: "#6B7280" },
+  "mail": { component: FaEnvelope, color: "#3B82F6" },
+  "git": { component: FaGitAlt, color: "#F05032" },
   "github.com": { component: FaGithub, color: "#181717" },
   "github": { component: FaGithub, color: "#181717" },
   "weixin": { component: FaWeixin, color: "#07C160" },
@@ -178,7 +202,6 @@ const brandFallbackMap: Record<string, { component: IconType; color: string }> =
   "yuanbao": { component: FaMagic, color: "#12B7F5" },
   "klingai": { component: FaFilm, color: "#EF4444" },
   "senseschat": { component: FaRobot, color: "#10B981" },
-  "u lifestyle": { component: FaCompass, color: "#E60012" },
 };
 
 function getDomain(url: string): string {
