@@ -4,8 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { OAUTH_STATE_COOKIE, VISITOR_COOKIE, signVisitor } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  const CLIENT_ID = process.env.GITHUB_CLIENT_ID || "Ov23li70SguiKWimekBU";
-  const CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET || "176c9c3f0ba64a2be265ad8a176a3df1f658ae07";
+  const CLIENT_ID = process.env.GITHUB_CLIENT_ID!;
+  const CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET!;
 
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state") || "";

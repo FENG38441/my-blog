@@ -22,13 +22,13 @@
   ],
 
   "vars": {
+    "ALLOWED_USERNAMES": "Vvv1940905115,dataspac",
     "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
     "GITEE_CLIENT_ID": "565066cd1a4eec90253bf94103fc53e710e1875a9d893bf7694d65a63a376490",
     "GITEE_CLIENT_SECRET": "a4a80d1b0402822746804f04982a05c1b840238f9b511298a9990f83d07afd8a",
     "NEXT_PUBLIC_USE_CF_STORAGE": "true",
     "MAIL_API_URL": "https://api.resend.com/emails",
     "MAIL_TO": "1940905115@qq.com",
-    "MAIL_FROM": "onboarding@resend.dev",
-    "CREATOR_PW": "Vvv125873Brion"
+    "MAIL_FROM": "onboarding@resend.dev"
   }
 }

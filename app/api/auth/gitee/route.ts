@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomHex, OAUTH_STATE_COOKIE } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  const CLIENT_ID = process.env.GITEE_CLIENT_ID || "565066cd1a4eec90253bf94103fc53e710e1875a9d893bf7694d65a63a376490";
+  const CLIENT_ID = process.env.GITEE_CLIENT_ID!;
   if (!CLIENT_ID) {
     return NextResponse.redirect(new URL("/login?error=gitee_not_configured", req.url));
   }

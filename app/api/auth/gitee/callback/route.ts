@@ -4,8 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { OAUTH_STATE_COOKIE, VISITOR_COOKIE, signVisitor } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  const CLIENT_ID = process.env.GITEE_CLIENT_ID || "565066cd1a4eec90253bf94103fc53e710e1875a9d893bf7694d65a63a376490";
-  const CLIENT_SECRET = process.env.GITEE_CLIENT_SECRET || "a4a80d1b0402822746804f04982a05c1b840238f9b511298a9990f83d07afd8a";
+  const CLIENT_ID = process.env.GITEE_CLIENT_ID!;
+  const CLIENT_SECRET = process.env.GITEE_CLIENT_SECRET!;
   const REDIRECT_URI = `${req.nextUrl.origin}/api/auth/gitee/callback`;
 
   const code = req.nextUrl.searchParams.get("code");

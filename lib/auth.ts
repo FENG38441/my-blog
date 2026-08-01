@@ -6,8 +6,24 @@ function getSecret(): string {
 /** 所有者唯一标识（硬编码） */
 export const OWNER_UID = "creator";
 
-/** 允许访问后台的 GitHub/Gitee 用户名白名单 */
-export const OWNER_USERNAMES = new Set(["Vvv1940905115", "dataspac"]);
+/** 允许访问后台的 GitHub/Gitee 用户名白名单
+ *  从环境变量 ALLOWED_USERNAMES 读取，支持逗号分隔，例如：
+ *  ALLOWED_USERNAMES=Vvv1940905115,dataspac
+ *  若未设置，则回退到默认值（开发环境兼容）
+ */
+export function getOwnerUsernames(): Set<string> {
+  const raw = process.env.ALLOWED_USERNAMES?.trim();
+  if (raw) {
+    return new Set(
+      raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
+  }
+  // 回退默认值（仅在未配置环境变量时使用，生产环境务必设置 ALLOWED_USERNAMES）
+  return new Set(["Vvv1940905115", "dataspac"]);
+}
 
 /** 访客会话 Cookie */
 export const VISITOR_COOKIE = "myblog_visitor";
@@ -134,7 +150,7 @@ export async function getSession(req: Request): Promise<Session> {
   const visitor = await verifyVisitor(visitorCookie);
 
   // 仅当访客用户名在白名单内，才视为拥有者
-  const isWhitelisted = !!visitor && OWNER_USERNAMES.has(visitor.login);
+  const isWhitelisted = !!visitor && getOwnerUsernames().has(visitor.login);
 
   return {
     creator: isWhitelisted,

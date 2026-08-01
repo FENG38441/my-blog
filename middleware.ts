@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyVisitor, VISITOR_COOKIE, OWNER_USERNAMES } from "./lib/auth";
+import { verifyVisitor, VISITOR_COOKIE, getOwnerUsernames } from "./lib/auth";
 
-const ADMIN_ROUTES = ["/mgmt-7f3a-9b2c", "/api/admin"];
+const ADMIN_ROUTES = ["/mgmt-7f3a-9b2c", "/api/admin", "/publish"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -15,8 +15,8 @@ export async function middleware(req: NextRequest) {
   const visitorCookie = req.cookies.get(VISITOR_COOKIE)?.value;
   const visitor = await verifyVisitor(visitorCookie);
 
-  // 必须登录且用户名在白名单内
-  const isOwner = !!visitor && OWNER_USERNAMES.has(visitor.login);
+  // 必须登录且用户名在白名单内（从环境变量读取）
+  const isOwner = !!visitor && getOwnerUsernames().has(visitor.login);
 
   if (!isOwner) {
     if (pathname.startsWith("/api/admin")) {
@@ -30,5 +30,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/mgmt-7f3a-9b2c/:path*", "/api/admin/:path*"],
+  matcher: ["/mgmt-7f3a-9b2c/:path*", "/api/admin/:path*", "/publish/:path*"],
 };
