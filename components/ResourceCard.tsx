@@ -210,6 +210,7 @@ function getDomain(url: string): string {
 }
 
 function resolveResourceIcon(iconName?: string, domain?: string): IconEntry | null {
+  if (iconName === "favicon") return null;
   const direct = resolveIconEntry(iconName);
   if (direct) return direct;
 
