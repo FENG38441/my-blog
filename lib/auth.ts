@@ -148,7 +148,7 @@ function fromBase64Url(b64url: string): string {
 export async function signVisitor(profile: VisitorProfile & { tokenExpiresAt?: number }): Promise<string> {
   const payload: VisitorPayload = {
     ...profile,
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
     tokenExpiresAt: profile.tokenExpiresAt || 0,
   };
   const data = JSON.stringify(payload);

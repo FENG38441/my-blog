@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
     const res = NextResponse.redirect(new URL(from || "/", req.url));
     res.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });
     res.cookies.set(VISITOR_COOKIE, cookie, {
-      httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30,
+      httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7,
     });
 
     return res;

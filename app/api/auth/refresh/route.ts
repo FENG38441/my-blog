@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
 
     res.cookies.set(VISITOR_COOKIE, cookie, {
       httpOnly: true, secure: true, sameSite: "lax", path: "/",
-      maxAge: 60 * 60 * 24 * 30,
+      maxAge: 60 * 60 * 24 * 7,
     });
 
     return res;
