@@ -1,7 +1,6 @@
 export const runtime = "edge";
 
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getCreatorArticlesAsync, getCreatorArticleBySlugAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
@@ -23,9 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getT();
   const article = await getCreatorArticleBySlugAsync(params.slug);
   if (!article) return { title: t("articles.notFound") };
+  const plainText = (article.summary || article.content || "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/[#*`\-\n]/g, " ")
+    .trim();
   return {
     title: article.title,
-    description: article.summary || article.content.slice(0, 120),
+    description: plainText.slice(0, 160),
   };
 }
 
@@ -49,11 +52,11 @@ export default async function ArticlePage({ params }: Props) {
         <h1 className="text-3xl font-bold text-gray-900 mb-6">{article.title}</h1>
       </div>
       <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-100 max-w-4xl mx-auto">
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={coverSrc}
           alt={article.title}
-          fill
-          className="object-cover"
+          className="w-full h-full object-cover"
         />
       </div>
       <div className="mt-8 max-w-4xl mx-auto">
