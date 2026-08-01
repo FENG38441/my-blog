@@ -72,10 +72,18 @@ export interface VisitorProfile {
   login: string;
   name: string;
   avatar: string;
+  /** OAuth provider: "github" | "gitee" */
+  provider?: string;
+  /** OAuth access token for fetching full profile data on-demand */
+  accessToken?: string;
+  /** OAuth refresh token (Gitee) for renewing expired access tokens */
+  refreshToken?: string;
 }
 
 interface VisitorPayload extends VisitorProfile {
   exp: number;
+  /** Unix timestamp (ms) when the access token expires, 0 = never */
+  tokenExpiresAt?: number;
 }
 
 export interface Session {
@@ -137,10 +145,11 @@ function fromBase64Url(b64url: string): string {
 
 /* ---------------- 访客（OAuth） ---------------- */
 
-export async function signVisitor(profile: VisitorProfile): Promise<string> {
+export async function signVisitor(profile: VisitorProfile & { tokenExpiresAt?: number }): Promise<string> {
   const payload: VisitorPayload = {
     ...profile,
     exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
+    tokenExpiresAt: profile.tokenExpiresAt || 0,
   };
   const data = JSON.stringify(payload);
   const sig = await hmacSha256(getSecret(), data);
@@ -157,7 +166,14 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
   try {
     const payload = JSON.parse(fromBase64Url(dataB64)) as VisitorPayload;
     if (payload.exp <= Date.now()) return null;
-    return { login: payload.login, name: payload.name, avatar: payload.avatar };
+    return {
+      login: payload.login,
+      name: payload.name,
+      avatar: payload.avatar,
+      provider: payload.provider,
+        accessToken: payload.accessToken,
+        refreshToken: payload.refreshToken,
+    };
   } catch {
     return null;
   }

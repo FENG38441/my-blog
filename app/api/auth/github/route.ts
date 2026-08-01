@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const params = new URLSearchParams({
     client_id: CLIENT_ID,
     redirect_uri: redirectUri,
-    scope: "read:user",
+    scope: "read:user user:email read:org",
     state,
   });
   const authUrl = `https://github.com/login/oauth/authorize?${params.toString()}`;

@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    // 1. 换取 access_token（Gitee 同时返回 refresh_token）
     const tokenRes = await fetch("https://gitee.com/oauth/token", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -29,24 +30,58 @@ export async function GET(req: NextRequest) {
         redirect_uri: REDIRECT_URI,
       }),
     });
-    const tokenJson = await tokenRes.json() as { access_token?: string; error?: string };
+    const tokenJson = await tokenRes.json() as {
+      access_token?: string; refresh_token?: string;
+      expires_in?: number; error?: string;
+    };
     const accessToken = tokenJson.access_token;
+    const refreshToken = tokenJson.refresh_token;
     if (!accessToken) {
       return NextResponse.redirect(new URL("/login?error=oauth_token", req.url));
     }
 
-    const userRes = await fetch("https://gitee.com/api/v5/user", {
-      headers: { Authorization: `Bearer ${accessToken}`, "User-Agent": "myblog" },
-    });
+    // Gitee token 默认 24 小时过期
+    const expiresIn = tokenJson.expires_in || 86400;
+    const tokenExpiresAt = Date.now() + expiresIn * 1000;
+
+    const headers = {
+      Authorization: `Bearer ${accessToken}`,
+      "User-Agent": "myblog",
+    };
+
+    // 2. 并行获取完整用户公开信息：基本信息 + 邮箱 + 仓库 + 组织
+    const [userRes, emailsRes, reposRes, orgsRes] = await Promise.all([
+      fetch("https://gitee.com/api/v5/user", { headers }),
+      fetch("https://gitee.com/api/v5/emails?access_token=" + accessToken, { headers }),
+      fetch("https://gitee.com/api/v5/user/repos?per_page=10&sort=updated&access_token=" + accessToken, { headers }),
+      fetch("https://gitee.com/api/v5/user/orgs?access_token=" + accessToken, { headers }),
+    ]);
+
     if (!userRes.ok) {
       return NextResponse.redirect(new URL("/login?error=oauth_user", req.url));
     }
-    const user = await userRes.json() as { login: string; name?: string; avatar_url?: string };
 
+    const user = await userRes.json() as {
+      login: string; name?: string; avatar_url?: string;
+      email?: string; bio?: string; company?: string;
+      blog?: string; location?: string;
+      public_repos?: number; public_gists?: number;
+      followers?: number; following?: number;
+      created_at?: string;
+    };
+    const emails = emailsRes.ok ? await emailsRes.json() as Array<{ email: string; state: string; scope: string[] }> : [];
+    const repos = reposRes.ok ? await reposRes.json() as Array<{ full_name: string; description: string; html_url: string; stargazers_count: number; language: string }> : [];
+    const orgs = orgsRes.ok ? await orgsRes.json() as Array<{ login: string; avatar_url: string; description: string }> : [];
+
+    // 3. 签发包含 access_token 的 HMAC 签名 Cookie
     const cookie = await signVisitor({
       login: user.login,
       name: user.name || user.login,
       avatar: user.avatar_url || "",
+      provider: "gitee",
+      accessToken,
+      refreshToken: refreshToken || "",
+      tokenExpiresAt,
     });
 
     const res = NextResponse.redirect(new URL(from || "/", req.url));

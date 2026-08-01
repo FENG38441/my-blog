@@ -187,7 +187,7 @@ export default function Navbar() {
           ) : visitor ? (
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-sm text-gray-700 whitespace-nowrap">
-                {visitor.name}
+                {visitor.login}
               </span>
               <button
                 onClick={handleLogout}

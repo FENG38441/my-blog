@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
     client_id: CLIENT_ID,
     redirect_uri: redirectUri,
     response_type: "code",
+    scope: "user_info emails",
     state,
   });
   const authUrl = `https://gitee.com/oauth/authorize?${params.toString()}`;
