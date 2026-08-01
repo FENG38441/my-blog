@@ -23,7 +23,7 @@
           "en": "Global search engine for overseas materials, assets and technical docs"
         },
         "url": "https://www.google.com",
-        "icon": "SiGoogle"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -37,7 +37,7 @@
           "en": "Google's AI model for chat, image understanding and multimodal generation"
         },
         "url": "https://gemini.google.com",
-        "icon": "SiGooglegemini"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -51,7 +51,7 @@
           "en": "Leading AI chatbot for copywriting and logical Q&A"
         },
         "url": "https://chatgpt.com",
-        "icon": "SiChatgpt"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -65,7 +65,7 @@
           "en": "Overseas AI chat tool"
         },
         "url": "https://chat.sensetime.hk/",
-        "icon": "SiSenseschat"
+        "icon": "favicon"
       }
     ]
   },
@@ -93,7 +93,7 @@
           "en": "Overseas short-video platform for cross-border creation and traffic"
         },
         "url": "https://www.tiktok.com",
-        "icon": "SiTiktok"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -107,7 +107,7 @@
           "en": "Long-video platform for tutorials and reference footage"
         },
         "url": "https://www.youtube.com",
-        "icon": "SiYoutube"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -121,7 +121,7 @@
           "en": "Photo & short-video social platform for brand showcase and inspiration"
         },
         "url": "https://www.instagram.com",
-        "icon": "SiInstagram"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -135,7 +135,7 @@
           "en": "Social platform for DTC traffic, e-commerce and community ops"
         },
         "url": "https://www.facebook.com",
-        "icon": "SiFacebook"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -149,7 +149,7 @@
           "en": "News & social platform for trends and overseas creators"
         },
         "url": "https://x.com",
-        "icon": "SiX"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -163,7 +163,7 @@
           "en": "Image inspiration platform for design assets and creative references"
         },
         "url": "https://www.pinterest.com",
-        "icon": "SiPinterest"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -177,7 +177,7 @@
           "en": "Meta's text-based social platform for short posts and discussions"
         },
         "url": "https://www.threads.com/login",
-        "icon": "SiThreads"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -191,7 +191,7 @@
           "en": "Professional social network for career, industry news and biz growth"
         },
         "url": "https://www.linkedin.com",
-        "icon": "SiLinkedin"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -205,7 +205,7 @@
           "en": "Instant messaging platform for channels, communities and file sharing"
         },
         "url": "https://telegram.org",
-        "icon": "SiTelegram"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -219,7 +219,7 @@
           "en": "Hong Kong lifestyle media platform for dining, travel and trends"
         },
         "url": "https://www.ulifestyle.com.hk",
-        "icon": "SiUlifestyle"
+        "icon": "favicon"
       }
     ]
   },
@@ -359,7 +359,7 @@
           "en": "Open-source AI image tool with custom generation workflows"
         },
         "url": "https://github.com/comfyanonymous/ComfyUI",
-        "icon": "SiComfyui"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -373,7 +373,7 @@
           "en": "Overseas open-source AI project resource repo"
         },
         "url": "https://github.com/ZeroLu/awesome-nanobanana-pro",
-        "icon": "SiGithub"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -429,7 +429,7 @@
           "en": "AI video generation tool for text-to-video and creative shorts"
         },
         "url": "https://app.runwayml.com/video-tools/teams/guest/ai-tools/generate?mode=apps",
-        "icon": "SiRunwayml"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -457,7 +457,7 @@
           "en": "Domestic open-source code hosting for AI art & design projects"
         },
         "url": "https://gitee.com/",
-        "icon": "SiGitee"
+        "icon": "favicon"
       }
     ]
   },
@@ -485,7 +485,7 @@
           "en": "Chinese open-source LLM for chat, copy and code generation"
         },
         "url": "https://www.deepseek.com",
-        "icon": "SiDeepseek"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -499,7 +499,7 @@
           "en": "Alibaba's in-house AI model for chat and copywriting"
         },
         "url": "https://chat.qwen.ai/",
-        "icon": "SiQwen"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -513,7 +513,7 @@
           "en": "Alibaba Cloud Tongyi official portal for workflows and model services"
         },
         "url": "https://tongyi.aliyun.com/",
-        "icon": "SiAlibabacloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -527,7 +527,7 @@
           "en": "Tencent's all-in-one AI creation tool"
         },
         "url": "https://yuanbao.tencent.com/chat/naQivTmsDa",
-        "icon": "SiTencentcloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -541,7 +541,7 @@
           "en": "ByteDance AI tool for chat, images and copywriting"
         },
         "url": "https://www.doubao.com",
-        "icon": "SiBytedance"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -583,7 +583,7 @@
           "en": "AI voice cloning, short-video dubbing and timbre generation"
         },
         "url": "https://www.minimaxi.com/audio",
-        "icon": "SiMinimax"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -681,7 +681,7 @@
           "en": "Domestic program source code sharing site"
         },
         "url": "https://www.cnblogs.com",
-        "icon": "SiCnblogs"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -737,7 +737,7 @@
           "en": "AI audio voice and accompaniment separation tool, one-click vocal extraction"
         },
         "url": "https://www.minimaxi.com/audio/voice-isolator",
-        "icon": "SiMinimax"
+        "icon": "favicon"
       }
     ]
   },
@@ -765,7 +765,7 @@
           "en": "Short video creation and sharing platform for everyday life"
         },
         "url": "https://www.douyin.com",
-        "icon": "SiDouyin"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -835,7 +835,7 @@
           "en": "Lifestyle content community with photo notes and short videos"
         },
         "url": "https://www.xiaohongshu.com",
-        "icon": "SiXiaohongshu"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -849,7 +849,7 @@
           "en": "Short video social platform for live commerce and creators"
         },
         "url": "https://www.kuaishou.com",
-        "icon": "SiKuaishou"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -863,7 +863,7 @@
           "en": "WeChat ecosystem short-video platform for private traffic"
         },
         "url": "https://channels.weixin.qq.com",
-        "icon": "SiWechat"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -877,7 +877,7 @@
           "en": "Domestic bullet-comment video site with anime, tech, lifestyle content"
         },
         "url": "https://www.bilibili.com",
-        "icon": "SiBilibili"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -891,7 +891,7 @@
           "en": "Social media platform for trending news and interaction"
         },
         "url": "https://weibo.com",
-        "icon": "SiWeibo"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -905,7 +905,7 @@
           "en": "Baidu content creation platform for traffic and monetization"
         },
         "url": "https://baijiahao.baidu.com",
-        "icon": "SiBaidu"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1073,7 +1073,7 @@
           "en": "Tencent cloud computing platform for servers, CDN and domains"
         },
         "url": "https://cloud.tencent.com/",
-        "icon": "SiTencentcloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1087,7 +1087,7 @@
           "en": "Cloudflare admin panel for CDN, DNS and domain resolution"
         },
         "url": "https://dash.cloudflare.com/",
-        "icon": "SiCloudflare"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1101,7 +1101,7 @@
           "en": "Email API for developers, transactional email sending platform"
         },
         "url": "https://resend.com/onboarding",
-        "icon": "SiResend"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1115,7 +1115,7 @@
           "en": "Tencent Cloud EdgeOne edge hosting, AI Agent solution and static site CDN acceleration"
         },
         "url": "https://pages.edgeone.ai/zh/solutions/ai-agent?activity=eo_banner",
-        "icon": "SiTencentcloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1129,7 +1129,7 @@
           "en": "ByteDance cloud platform with servers, AI, CDN, domains and cloud-native services"
         },
         "url": "https://www.volcengine.com/",
-        "icon": "SiBytedance"
+        "icon": "favicon"
       }
     ]
   }
