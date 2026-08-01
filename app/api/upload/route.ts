@@ -4,11 +4,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { uploadFile } from "@/lib/storage";
 import { verifyMagicBytes } from "@/lib/file-check";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const MAX_VIDEO = 300 * 1024 * 1024;
 const MAX_IMAGE = 20 * 1024 * 1024;
+const UPLOAD_RATE_STORE = "upload_api";
+const UPLOAD_MAX_REQUESTS = 5;
+const UPLOAD_WINDOW_SECONDS = 60;
 
 export async function POST(req: NextRequest) {
+  const clientIp = getClientIp(req);
+  const rateResult = checkRateLimit(
+    UPLOAD_RATE_STORE,
+    clientIp,
+    UPLOAD_MAX_REQUESTS,
+    UPLOAD_WINDOW_SECONDS
+  );
+
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      { error: "上传过于频繁，请稍后再试" },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateResult.retryAfter ?? UPLOAD_WINDOW_SECONDS),
+        },
+      }
+    );
+  }
+
   const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可上传" }, { status: 401 });

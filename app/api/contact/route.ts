@@ -4,14 +4,39 @@ import { NextRequest, NextResponse } from "next/server";
 import { getMessages, addMessage } from "@/lib/messages";
 import { sendContactMail, type SendResult } from "@/lib/mail";
 import { contactSchema } from "@/lib/validation";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
+
+const RATE_LIMIT_STORE = "contact_api";
+const MAX_REQUESTS = 10;
+const WINDOW_SECONDS = 60;
 
 export async function GET() {
   return NextResponse.json({ messages: await getMessages() });
 }
 
 export async function POST(req: NextRequest) {
+  const clientIp = getClientIp(req);
+  const rateResult = checkRateLimit(RATE_LIMIT_STORE, clientIp, MAX_REQUESTS, WINDOW_SECONDS);
+
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      {
+        error: "请求过于频繁，请稍后再试",
+        retryAfter: rateResult.retryAfter,
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateResult.retryAfter ?? WINDOW_SECONDS),
+          "X-RateLimit-Remaining": "0",
+          "X-RateLimit-Reset": String(Math.ceil(rateResult.resetAt / 1000)),
+        },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();

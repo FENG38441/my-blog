@@ -4,10 +4,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { addMessage } from "@/lib/messages";
 import { replySchema } from "@/lib/validation";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
+const REPLY_RATE_STORE = "reply_api";
+const REPLY_MAX_REQUESTS = 10;
+const REPLY_WINDOW_SECONDS = 60;
+
 export async function POST(req: NextRequest) {
+  const clientIp = getClientIp(req);
+  const rateResult = checkRateLimit(
+    REPLY_RATE_STORE,
+    clientIp,
+    REPLY_MAX_REQUESTS,
+    REPLY_WINDOW_SECONDS
+  );
+
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      { error: "回复过于频繁，请稍后再试" },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateResult.retryAfter ?? REPLY_WINDOW_SECONDS),
+        },
+      }
+    );
+  }
+
   const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可回复" }, { status: 401 });

@@ -1,103 +1,97 @@
 /**
- * 滑动窗口限流器（Edge Runtime 兼容，基于全局 Map）
- *
- * Cloudflare Workers 的 isolate 在空闲后可能被回收，因此不是持久化存储。
- * 对于个人博客场景，这是「足够好」的轻量级方案，无需依赖外部 KV。
+ * 轻量级内存速率限制器
+ * 适用于 Cloudflare Workers / Edge Runtime
+ * 注意：这是 per-instance 的限制，多实例部署下不是全局严格限制
+ * 如需严格全局限制，请使用 Cloudflare Rate Limiting 或 KV 存储
  */
 
-interface WindowEntry {
-  timestamps: number[];
+interface RateLimitEntry {
+  count: number;
+  resetAt: number;
 }
 
-const store = new Map<string, WindowEntry>();
+const stores = new Map<string, Map<string, RateLimitEntry>>();
 
-/** 被动清理过期条目 */
-function prune() {
-  const now = Date.now();
-  for (const [key, entry] of store) {
-    entry.timestamps = entry.timestamps.filter((t) => now - t < 600_000);
-    if (entry.timestamps.length === 0) store.delete(key);
+function getStore(storeName: string): Map<string, RateLimitEntry> {
+  let store = stores.get(storeName);
+  if (!store) {
+    store = new Map();
+    stores.set(storeName, store);
   }
+  return store;
 }
 
-// Workers 中避免顶层 setInterval，改为每次请求时被动清理
-let _lastPrune = 0;
-function maybePrune() {
-  const now = Date.now();
-  if (now - _lastPrune > 60_000) {
-    _lastPrune = now;
-    prune();
-  }
-}
-
-interface RateLimitConfig {
-  /** 时间窗口（毫秒），默认 60 秒 */
-  windowMs?: number;
-  /** 窗口内最大请求数，默认 5 */
-  max?: number;
-}
-
-interface RateLimitResult {
+export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
-  resetMs: number;
-}
-
-function extractIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  // Cloudflare 注入的真实客户端 IP
-  const cf = req.headers.get("cf-connecting-ip");
-  if (cf) return cf;
-  return "unknown";
+  resetAt: number;
+  retryAfter?: number;
 }
 
 /**
- * 登录限流：按 IP + 固定 endpoint key 计数
- *
- * @param req   - 原始请求（用于提取 IP）
- * @param key   - 限流 key（如 "login"）
- * @param config - 窗口 & 上限
+ * 检查请求是否在速率限制内
+ * @param storeName 存储名称（用于不同端点的隔离）
+ * @param key 限制键（通常是 IP 地址或用户 ID）
+ * @param maxRequests 时间窗口内允许的最大请求数
+ * @param windowSec 时间窗口（秒）
  */
 export function checkRateLimit(
-  req: Request,
+  storeName: string,
   key: string,
-  config: RateLimitConfig = {}
+  maxRequests: number,
+  windowSec: number
 ): RateLimitResult {
-  const windowMs = config.windowMs ?? 60_000;
-  const max = config.max ?? 5;
+  const store = getStore(storeName);
   const now = Date.now();
+  const windowMs = windowSec * 1000;
 
-  maybePrune();
-
-  const ip = extractIp(req);
-  const bucketKey = `${key}:${ip}`;
-
-  let entry = store.get(bucketKey);
-  if (!entry) {
-    entry = { timestamps: [] };
-    store.set(bucketKey, entry);
+  // 清理过期条目
+  if (store.size > 1000) {
+    for (const [k, v] of store) {
+      if (v.resetAt <= now) store.delete(k);
+    }
   }
 
-  // 淘汰窗口外的旧记录
-  entry.timestamps = entry.timestamps.filter((t) => now - t < windowMs);
+  let entry = store.get(key);
 
-  if (entry.timestamps.length >= max) {
-    const oldest = entry.timestamps[0];
-    const resetMs = oldest + windowMs - now;
-    return { allowed: false, remaining: 0, resetMs };
+  if (!entry || entry.resetAt <= now) {
+    entry = { count: 1, resetAt: now + windowMs };
+    store.set(key, entry);
+    return { allowed: true, remaining: maxRequests - 1, resetAt: entry.resetAt };
   }
 
-  entry.timestamps.push(now);
+  entry.count++;
+
+  if (entry.count > maxRequests) {
+    const retryAfter = Math.ceil((entry.resetAt - now) / 1000);
+    return {
+      allowed: false,
+      remaining: 0,
+      resetAt: entry.resetAt,
+      retryAfter,
+    };
+  }
+
   return {
     allowed: true,
-    remaining: max - entry.timestamps.length,
-    resetMs: windowMs,
+    remaining: maxRequests - entry.count,
+    resetAt: entry.resetAt,
   };
 }
 
-/** 重置某个 key+ip 的计数（登录成功后调用） */
-export function resetRateLimit(req: Request, key: string): void {
-  const ip = extractIp(req);
-  store.delete(`${key}:${ip}`);
+/**
+ * 从请求中提取客户端 IP
+ */
+export function getClientIp(req: Request): string {
+  // Cloudflare 会设置 cf-connecting-ip 头
+  const cfIp = req.headers.get("cf-connecting-ip");
+  if (cfIp) return cfIp;
+
+  // 备用：X-Forwarded-For
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0].trim();
+  }
+
+  return "127.0.0.1";
 }

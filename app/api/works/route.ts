@@ -5,8 +5,33 @@ import { getSession } from "@/lib/auth";
 import { saveUserWorkAsync } from "@/lib/data";
 import { slugify } from "@/lib/slug";
 import { workSchema } from "@/lib/validation";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+
+const PUBLISH_RATE_STORE = "publish_api";
+const PUBLISH_MAX_REQUESTS = 10;
+const PUBLISH_WINDOW_SECONDS = 300;
 
 export async function POST(req: NextRequest) {
+  const clientIp = getClientIp(req);
+  const rateResult = checkRateLimit(
+    PUBLISH_RATE_STORE,
+    clientIp,
+    PUBLISH_MAX_REQUESTS,
+    PUBLISH_WINDOW_SECONDS
+  );
+
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      { error: "发布过于频繁，请稍后再试" },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateResult.retryAfter ?? PUBLISH_WINDOW_SECONDS),
+        },
+      }
+    );
+  }
+
   const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可发布" }, { status: 401 });

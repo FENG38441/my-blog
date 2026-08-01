@@ -3,6 +3,11 @@ export const runtime = "edge";
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getComments, addComment } from "@/lib/engagement";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+
+const COMMENT_RATE_STORE = "comment_api";
+const COMMENT_MAX_REQUESTS = 5;
+const COMMENT_WINDOW_SECONDS = 60;
 
 export async function GET(
   req: NextRequest,
@@ -15,8 +20,27 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const clientIp = getClientIp(req);
+  const rateResult = checkRateLimit(
+    COMMENT_RATE_STORE,
+    clientIp,
+    COMMENT_MAX_REQUESTS,
+    COMMENT_WINDOW_SECONDS
+  );
+
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      { error: "评论过于频繁，请稍后再试" },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateResult.retryAfter ?? COMMENT_WINDOW_SECONDS),
+        },
+      }
+    );
+  }
+
   const session = await getSession(req);
-  // 仅访客（GitHub 登录）可评论
   if (!session.visitor) {
     return NextResponse.json({ error: "请使用 GitHub 登录后再评论" }, { status: 401 });
   }

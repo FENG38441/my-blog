@@ -1,6 +1,44 @@
-/** 延迟获取 AUTH_SECRET（避免构建时因 env 未设而抛错） */
+/* ---------------- Web Crypto 工具 ---------------- */
+
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/** 生成随机 hex 字符串 */
+export function randomHex(bytes: number = 16): string {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  return bytesToHex(arr);
+}
+
+/* ---------------- 密钥管理 ---------------- */
+
+/**
+ * 获取 AUTH_SECRET 密钥
+ * 生产环境必须通过环境变量/Cloudflare Secrets 设置，否则启动时直接报错
+ * 开发环境允许使用安全的默认值（随机生成，每次启动不同，仅限本地开发）
+ */
 function getSecret(): string {
-  return process.env.AUTH_SECRET || "Kd9s72GhwPmNqR4bTz8vXcA6jLf3yS5aE";
+  const envSecret = process.env.AUTH_SECRET;
+  if (envSecret && envSecret.length >= 32) {
+    return envSecret;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "[FATAL] AUTH_SECRET 环境变量未设置或长度不足（需 >= 32 字符）。" +
+      "请在 Cloudflare Dashboard 或 wrangler secret put 中配置。"
+    );
+  }
+
+  // 开发环境回退：使用进程级随机值（每次重启失效，不会泄露到生产构建）
+  const g = globalThis as unknown as Record<string, string>;
+  if (!g.__authSecret) {
+    g.__authSecret = randomHex(32);
+  }
+  return g.__authSecret;
 }
 
 /** 所有者唯一标识（硬编码） */
@@ -45,13 +83,7 @@ export interface Session {
   visitor: VisitorProfile | null;
 }
 
-/* ---------------- Web Crypto 工具 ---------------- */
-
-function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+/* ---------------- HMAC 与安全工具 ---------------- */
 
 async function hmacSha256(key: string, data: string): Promise<string> {
   const encoder = new TextEncoder();
@@ -77,13 +109,6 @@ function timingSafeEqual(a: string, b: string): boolean {
     result |= a.charCodeAt(i) ^ b.charCodeAt(i);
   }
   return result === 0;
-}
-
-/** 生成随机 hex 字符串 */
-export function randomHex(bytes: number = 16): string {
-  const arr = new Uint8Array(bytes);
-  crypto.getRandomValues(arr);
-  return bytesToHex(arr);
 }
 
 /* ---------------- base64url 编解码 ---------------- */
