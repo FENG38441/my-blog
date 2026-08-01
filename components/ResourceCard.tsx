@@ -112,6 +112,10 @@ import {
   SiInfoq,
   SiGooglescholar,
   SiMihoyo,
+  SiBaidu,
+  SiDouban,
+  SiGooglegemini,
+  SiReddit,
 } from "react-icons/si";
 import type { IconType } from "react-icons";
 
@@ -182,6 +186,7 @@ const iconMap: Record<string, { component: IconType; color: string }> = {
   // 海外搜索 / AI
   SiGoogle: { component: SiGoogle, color: "#4285F4" },
   SiGooglescholar: { component: SiGooglescholar, color: "#4285F4" },
+  SiGooglegemini: { component: SiGooglegemini, color: "#8E75B2" },
   SiDuckduckgo: { component: SiDuckduckgo, color: "#DE5833" },
   SiBrave: { component: SiBrave, color: "#FB542B" },
   SiGmail: { component: SiGmail, color: "#EA4335" },
@@ -197,6 +202,7 @@ const iconMap: Record<string, { component: IconType; color: string }> = {
   SiThreads: { component: SiThreads, color: "#000000" },
   SiDiscord: { component: SiDiscord, color: "#5865F2" },
   SiSpotify: { component: SiSpotify, color: "#1DB954" },
+  SiReddit: { component: SiReddit, color: "#FF4500" },
 
   // 海外平台/工具
   SiTiktok: { component: SiTiktok, color: "#000000" },
@@ -218,8 +224,10 @@ const iconMap: Record<string, { component: IconType; color: string }> = {
   SiBilibili: { component: SiBilibili, color: "#00A1D6" },
   SiXiaohongshu: { component: SiXiaohongshu, color: "#FF2442" },
   SiKuaishou: { component: SiKuaishou, color: "#FF6600" },
+  SiDouban: { component: SiDouban, color: "#2D963D" },
 
   // 国内科技/AI
+  SiBaidu: { component: SiBaidu, color: "#2932E1" },
   SiGitee: { component: SiGitee, color: "#FF6600" },
   SiDeepseek: { component: SiDeepseek, color: "#2E5BFF" },
   SiQwen: { component: SiQwen, color: "#1E80FF" },
@@ -271,7 +279,7 @@ const brandFallbackMap: Record<string, { component: IconType; color: string }> =
   "docker": { component: SiDocker, color: "#2496ED" },
   "alibaba": { component: SiAlibabacloud, color: "#FF6A00" },
   "bytedance": { component: SiBytedance, color: "#3C7EFF" },
-  "baidu": { component: FaSearch, color: "#2932E1" },
+  "baidu": { component: SiBaidu, color: "#2932E1" },
   "deepseek": { component: SiDeepseek, color: "#6366F1" },
   "tongyi": { component: SiAlibabacloud, color: "#FF6A00" },
   "doubao": { component: SiBytedance, color: "#3C7EFF" },
@@ -281,20 +289,20 @@ const brandFallbackMap: Record<string, { component: IconType; color: string }> =
   "minimaxi": { component: SiMinimax, color: "#8B5CF6" },
   "chatgpt": { component: FaRobot, color: "#10A37F" },
   "openai": { component: FaRobot, color: "#10A37F" },
-  "gemini": { component: SiGoogle, color: "#4285F4" },
+  "gemini": { component: SiGooglegemini, color: "#8E75B2" },
   "yuanbao": { component: FaCloud, color: "#006EFF" },
   "u lifestyle": { component: FaHeart, color: "#E60012" },
   "xiaohongshu": { component: SiXiaohongshu, color: "#FF2442" },
   "zhihu": { component: SiZhihu, color: "#0084FF" },
-  "douban": { component: FaBook, color: "#2D963C" },
-  "reddit": { component: FaGraduationCap, color: "#FF4500" },
+  "douban": { component: SiDouban, color: "#2D963D" },
+  "reddit": { component: SiReddit, color: "#FF4500" },
   "kuaishou": { component: SiKuaishou, color: "#FF6600" },
   "douyin": { component: FaVideo, color: "#000000" },
   "adspower": { component: FaShieldHalved, color: "#3B82F6" },
   "easyboss": { component: FaBox, color: "#14B8A6" },
   "miaoshou": { component: FaCartShopping, color: "#14B8A6" },
   "chanxuan": { component: FaChartLine, color: "#059669" },
-  "cnb": { component: SiInfoq, color: "#F59E0B" },
+  "cnb": { component: FaCode, color: "#3B82F6" },
   "cnblogs": { component: FaFileCode, color: "#3B82F6" },
   "dify": { component: SiDify, color: "#6366F1" },
   "juejin": { component: SiJuejin, color: "#1E80FF" },

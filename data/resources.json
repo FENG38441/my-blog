@@ -37,7 +37,7 @@
           "en": "Google's AI model for chat, image understanding and multimodal generation"
         },
         "url": "https://gemini.google.com",
-        "icon": "SiGoogle"
+        "icon": "SiGooglegemini"
       },
       {
         "name": {
@@ -905,7 +905,7 @@
           "en": "Baidu content creation platform for traffic and monetization"
         },
         "url": "https://baijiahao.baidu.com",
-        "icon": "FaFeather"
+        "icon": "SiBaidu"
       },
       {
         "name": {

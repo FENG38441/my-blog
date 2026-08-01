@@ -1,5 +1,5 @@
-import { FaGithub, FaTwitter, FaYoutube, FaVideo, FaServer } from "react-icons/fa";
-import { SiBilibili, SiKuaishou } from "react-icons/si";
+import { FaGithub, FaYoutube, FaVideo, FaServer } from "react-icons/fa";
+import { SiBilibili, SiKuaishou, SiX } from "react-icons/si";
 import { getT } from "@/lib/i18n-server";
 
 export default function Footer() {
@@ -36,7 +36,7 @@ export default function Footer() {
             aria-label={t("footer.x")}
             className="hover:text-primary transition-colors"
           >
-            <FaTwitter />
+            <SiX />
           </a>
           <a
             href="https://www.youtube.com/@%E7%B2%BE%E7%A5%9E%E5%B0%8F%E5%A5%A5"
