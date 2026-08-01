@@ -3,20 +3,13 @@ function getSecret(): string {
   return process.env.AUTH_SECRET || "Kd9s72GhwPmNqR4bTz8vXcA6jLf3yS5aE";
 }
 
-/** 延迟获取创作者密码 */
-function getCreatorPassword(): string {
-  return process.env.CREATOR_PW || process.env.AUTH_PASSWORD || "Vvv125873Brion";
-}
-
-/** 所有者唯一标识（硬编码，仅创作者身份） */
+/** 所有者唯一标识（硬编码） */
 export const OWNER_UID = "creator";
 
 /** 允许访问后台的 GitHub/Gitee 用户名白名单 */
 export const OWNER_USERNAMES = new Set(["Vvv1940905115", "dataspac"]);
 
-/** 创作者会话 Cookie */
-export const SESSION_COOKIE = "myblog_session";
-/** 访客（Gitee OAuth）会话 Cookie */
+/** 访客会话 Cookie */
 export const VISITOR_COOKIE = "myblog_visitor";
 /** OAuth state 防 CSRF Cookie */
 export const OAUTH_STATE_COOKIE = "myblog_oauth_state";
@@ -101,37 +94,7 @@ function fromBase64Url(b64url: string): string {
   return decoder.decode(bytes);
 }
 
-/* ---------------- 创作者（账号密码） ---------------- */
-
-export function verifyPassword(pw: string): boolean {
-  const input = (pw || "").trim();
-  const expected = getCreatorPassword().trim();
-  return input === expected && input.length > 0;
-}
-
-export async function createCreatorToken(): Promise<string> {
-  const body = { exp: Date.now() + 1000 * 60 * 60 * 24 * 7 };
-  const data = JSON.stringify(body);
-  const sig = await hmacSha256(getSecret(), data);
-  return `${toBase64Url(data)}.${sig}`;
-}
-
-export async function verifyCreator(cookie?: string): Promise<boolean> {
-  if (!cookie) return false;
-  const parts = cookie.split(".");
-  if (parts.length !== 2) return false;
-  const [dataB64, sig] = parts;
-  const expectedSig = await hmacSha256(getSecret(), fromBase64Url(dataB64));
-  if (!timingSafeEqual(sig, expectedSig)) return false;
-  try {
-    const payload = JSON.parse(fromBase64Url(dataB64)) as { exp: number };
-    return payload.exp > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-/* ---------------- 访客（Gitee OAuth） ---------------- */
+/* ---------------- 访客（OAuth） ---------------- */
 
 export async function signVisitor(profile: VisitorProfile): Promise<string> {
   const payload: VisitorPayload = {
@@ -167,22 +130,16 @@ export async function getSession(req: Request): Promise<Session> {
     const m = cookie.match(new RegExp(`(?:^|; )${name}=([^;]+)`));
     return m ? decodeURIComponent(m[1]) : undefined;
   };
-  const creatorTokenVal = get(SESSION_COOKIE);
   const visitorCookie = get(VISITOR_COOKIE);
   const visitor = await verifyVisitor(visitorCookie);
-  
+
   // 仅当访客用户名在白名单内，才视为拥有者
   const isWhitelisted = !!visitor && OWNER_USERNAMES.has(visitor.login);
-  
+
   return {
-    creator: isWhitelisted, // 仅白名单用户视为 creator (拥有后台权限)
+    creator: isWhitelisted,
     visitor: visitor,
   };
-}
-
-/** 仅允许创作者；否则返回错误信息（调用方据此返回 401） */
-export function requireCreator(session: Session): boolean {
-  return session.creator;
 }
 
 /** 严格权限校验：仅允许白名单用户访问 */
