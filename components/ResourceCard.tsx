@@ -224,6 +224,38 @@ function resolveResourceIcon(iconName?: string, domain?: string): IconEntry | nu
   return null;
 }
 
+function getFaviconUrl(domain: string, source: number): string {
+  switch (source) {
+    case 0:
+      return `https://icons.duckduckgo.com/ip3/${domain}.ico`;
+    case 1:
+      return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+    default:
+      return "";
+  }
+}
+
+function handleFaviconError(
+  e: React.SyntheticEvent<HTMLImageElement>,
+  domain: string,
+  name: string,
+) {
+  const img = e.target as HTMLImageElement;
+  const currentSrc = img.dataset.faviconSource;
+  const nextSource = currentSrc ? parseInt(currentSrc) + 1 : 1;
+
+  if (nextSource <= 1) {
+    img.src = getFaviconUrl(domain, nextSource);
+    img.dataset.faviconSource = String(nextSource);
+  } else {
+    img.style.display = "none";
+    const fallback = img.parentElement!.querySelector(".favicon-fallback");
+    if (fallback) {
+      (fallback as HTMLElement).style.display = "";
+    }
+  }
+}
+
 export default function ResourceCard({
   name,
   description,
@@ -255,14 +287,11 @@ export default function ResourceCard({
           ) : domain ? (
             <>
               <img
-                src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+                src={getFaviconUrl(domain, 0)}
                 alt=""
                 className="w-5 h-5 rounded"
-                onError={(e) => {
-                  const el = e.target as HTMLImageElement;
-                  el.style.display = "none";
-                  el.parentElement!.querySelector(".favicon-fallback")?.classList.remove("hidden");
-                }}
+                data-favicon-source="0"
+                onError={(e) => handleFaviconError(e, domain, name)}
               />
               <span className="favicon-fallback hidden text-sm font-bold uppercase text-gray-500">
                 {name.slice(0, 1)}
