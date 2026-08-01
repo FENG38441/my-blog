@@ -119,35 +119,28 @@ type D1DatabaseLike = {
   prepare(sql: string): D1StatementLike;
 };
 
-let _cachedD1: D1DatabaseLike | null | undefined = undefined;
+const CF_CTX_SYMBOL = Symbol.for("__cloudflare-request-context__");
+
+function getCloudflareEnv(): Record<string, unknown> | null {
+  if (process.env.NEXT_PUBLIC_USE_CF_STORAGE !== "true") return null;
+  try {
+    const g = globalThis as typeof globalThis & {
+      [CF_CTX_SYMBOL]?: { env?: Record<string, unknown> };
+    };
+    return g[CF_CTX_SYMBOL]?.env ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * 尝试从 next-on-pages 请求上下文中取 DB binding。
  * - 无请求上下文 / 无绑定 / 未启用开关 → 返回 null
- * - 懒加载：只在第一次调用时尝试 require next-on-pages，避免打包进客户端
  */
 export function tryGetD1(): D1DatabaseLike | null {
-  if (_cachedD1 !== undefined) return _cachedD1;
-  if (process.env.NEXT_PUBLIC_USE_CF_STORAGE !== "true") {
-    return (_cachedD1 = null);
-  }
-  try {
-    // eval("require") 仅用于 @cloudflare/next-on-pages：
-    // 阻止 webpack 将该 CLI 依赖打入 Edge 路由 handler
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const rq = eval("require") as NodeRequire;
-    const absPath = rq.resolve(
-      "@cloudflare/next-on-pages/dist/api/index.js"
-    );
-    const mod = rq(absPath) as {
-      getRequestContext?: () => { env?: { DB?: D1DatabaseLike } };
-    };
-    const ctx = mod.getRequestContext?.();
-    const db = ctx?.env?.DB ?? null;
-    return (_cachedD1 = db ?? null);
-  } catch (e) {
-    return (_cachedD1 = null);
-  }
+  const env = getCloudflareEnv();
+  if (!env) return null;
+  return (env.DB as D1DatabaseLike) ?? null;
 }
 
 /* ---------------- 本地 JSON 回退层 ---------------- */

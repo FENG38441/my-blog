@@ -1,14 +1,34 @@
 /**
  * 对象存储抽象层（Cloudflare R2 优先，本地 public/uploads 回退）
  * -------------------------------------------------------------
- * - 生产：NEXT_PUBLIC_USE_CF_STORAGE === "true" 且有 UPLOADS R2 绑定：
- *   put 走 R2.put，get 走 R2.get，URL 统一用 /r2/:key 站内代理路径（避免跨域 / 公网域名配置）
+ * - 生产（Pages Edge）：通过 globalThis 上 next-on-pages 设置的
+ *   Symbol.for("__cloudflare-request-context__") 直接拿到请求上下文，
+ *   再访问 env.UPLOADS R2 绑定。避免 eval("require") 在生产构建中模块解析失败。
  * - 本地 next dev：文件仍写 public/uploads，URL /uploads/:key
- *
- * 打包注意：R2 绑定通过运行时 require("@cloudflare/next-on-pages") 获取，
- * 使用 eval("require") 语法以阻止 webpack 在 Edge 路由 handler 中静态打包
- * 该依赖（防止 wrangler / miniflare 等 CLI 依赖被错误卷入）。
  */
+
+/* ---------------- Cloudflare 请求上下文（Edge） ---------------- */
+
+const CF_CTX_SYMBOL = Symbol.for("__cloudflare-request-context__");
+
+type CfRequestContext = {
+  env?: Record<string, unknown>;
+  cf?: unknown;
+  ctx?: unknown;
+};
+
+function getCloudflareEnv(): Record<string, unknown> | null {
+  if (process.env.NEXT_PUBLIC_USE_CF_STORAGE !== "true") return null;
+  try {
+    const g = globalThis as typeof globalThis & {
+      [CF_CTX_SYMBOL]?: CfRequestContext;
+    };
+    const ctx = g[CF_CTX_SYMBOL];
+    return (ctx?.env as Record<string, unknown>) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /* ---------------- 路径工具（Edge 兼容） ---------------- */
 
@@ -41,7 +61,7 @@ function getNodeFS(): typeof import("fs") | null {
 type R2BucketLike = {
   put(
     key: string,
-    value: Uint8Array,
+    value: Uint8Array | ArrayBuffer | ReadableStream | string | null,
     options?: { httpMetadata?: { contentType?: string } }
   ): Promise<unknown>;
   get(key: string): Promise<{
@@ -51,30 +71,11 @@ type R2BucketLike = {
   } | null>;
 };
 
-let _cachedR2: R2BucketLike | null | undefined = undefined;
-
 function tryGetR2(): R2BucketLike | null {
-  if (_cachedR2 !== undefined) return _cachedR2;
-  if (process.env.NEXT_PUBLIC_USE_CF_STORAGE !== "true") {
-    return (_cachedR2 = null);
-  }
-  try {
-    // eval("require") 仅用于 @cloudflare/next-on-pages：
-    // 阻止 webpack 将该 CLI 依赖打入 Edge 路由 handler
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const rq = eval("require") as NodeRequire;
-    const absPath = rq.resolve(
-      "@cloudflare/next-on-pages/dist/api/index.js"
-    );
-    const mod = rq(absPath) as {
-      getRequestContext?: () => { env?: { UPLOADS?: R2BucketLike } };
-    };
-    const ctx = mod.getRequestContext?.();
-    const bucket = ctx?.env?.UPLOADS ?? null;
-    return (_cachedR2 = bucket ?? null);
-  } catch {
-    return (_cachedR2 = null);
-  }
+  const env = getCloudflareEnv();
+  if (!env) return null;
+  const bucket = env.UPLOADS as R2BucketLike | undefined;
+  return bucket ?? null;
 }
 
 const R2_PREFIX = "/r2/";
