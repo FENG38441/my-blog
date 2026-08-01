@@ -210,7 +210,18 @@ function getDomain(url: string): string {
 }
 
 function resolveResourceIcon(iconName?: string, domain?: string): IconEntry | null {
-  if (iconName === "favicon") return null;
+  // favicon 类型优先匹配本地品牌图标，减少外部请求
+  if (iconName === "favicon") {
+    if (domain) {
+      for (const [key, entry] of Object.entries(brandFallbackMap)) {
+        if (domain.includes(key)) {
+          return entry;
+        }
+      }
+    }
+    return null; // 无本地匹配，走远程 favicon 兜底
+  }
+
   const direct = resolveIconEntry(iconName);
   if (direct) return direct;
 
