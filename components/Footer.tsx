@@ -1,5 +1,5 @@
-import { FaGithub, FaYoutube, FaVideo, FaServer } from "react-icons/fa";
-import { SiBilibili, SiKuaishou, SiX } from "react-icons/si";
+import { FaServer } from "react-icons/fa";
+import { BrandIcon } from "./BrandIcon";
 import { getT } from "@/lib/i18n-server";
 
 export default function Footer() {
@@ -18,7 +18,7 @@ export default function Footer() {
             aria-label={t("footer.github")}
             className="hover:text-primary transition-colors"
           >
-            <FaGithub />
+            <BrandIcon name="SiGithub" size={20} />
           </a>
           <a
             href="https://b23.tv/RVv3IM6"
@@ -27,7 +27,7 @@ export default function Footer() {
             aria-label={t("footer.bilibili")}
             className="hover:text-primary transition-colors"
           >
-            <SiBilibili />
+            <BrandIcon name="SiBilibili" size={20} />
           </a>
           <a
             href="https://x.com/li26441"
@@ -36,7 +36,7 @@ export default function Footer() {
             aria-label={t("footer.x")}
             className="hover:text-primary transition-colors"
           >
-            <SiX />
+            <BrandIcon name="SiX" size={20} />
           </a>
           <a
             href="https://www.youtube.com/@%E7%B2%BE%E7%A5%9E%E5%B0%8F%E5%A5%A5"
@@ -45,7 +45,7 @@ export default function Footer() {
             aria-label={t("footer.youtube")}
             className="hover:text-primary transition-colors"
           >
-            <FaYoutube />
+            <BrandIcon name="SiYoutube" size={20} />
           </a>
           <a
             href="https://www.douyin.com/user/self"
@@ -54,7 +54,7 @@ export default function Footer() {
             aria-label={t("footer.douyin")}
             className="hover:text-primary transition-colors"
           >
-            <FaVideo />
+            <BrandIcon name="SiTiktok" size={20} />
           </a>
           <a
             href="https://www.kuaishou.com/profile/3xu5dpk5yyt3ska?source=NewReco"
@@ -63,7 +63,7 @@ export default function Footer() {
             aria-label={t("footer.kuaishou")}
             className="hover:text-primary transition-colors"
           >
-            <SiKuaishou />
+            <BrandIcon name="SiKuaishou" size={20} />
           </a>
           <a
             href="https://www.runninghub.cn/user-center/1895762853607706625"
