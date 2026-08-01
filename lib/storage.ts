@@ -93,24 +93,27 @@ export interface UploadResult {
 
 /**
  * 上传文件，返回可直接入库的 URL 路径。
- * @param file  浏览器提交的 File 对象
+ * @param data  文件二进制数据（Uint8Array）
+ * @param filename  原始文件名（用于推断扩展名）
+ * @param contentType  MIME 类型
  * @param limits.sizeMax 字节上限
  */
 export async function uploadFile(
-  file: File,
+  data: Uint8Array,
+  filename: string,
+  contentType: string,
   limits: { sizeMax: number }
 ): Promise<UploadResult> {
-  if (file.size > limits.sizeMax) {
+  if (data.length > limits.sizeMax) {
     throw new Error("FILE_TOO_LARGE");
   }
-  const ext = getFileExt(file.name) || inferExtByType(file.type);
+  const ext = getFileExt(filename) || inferExtByType(contentType);
   const key = `${globalThis.crypto.randomUUID()}${ext}`;
-  const bytes = new Uint8Array(await file.arrayBuffer());
 
   const r2 = tryGetR2();
   if (r2) {
-    await r2.put(key, bytes, {
-      httpMetadata: { contentType: file.type || "application/octet-stream" },
+    await r2.put(key, data, {
+      httpMetadata: { contentType: contentType || "application/octet-stream" },
     });
     return { key, url: getUploadPublicUrl(key, true), storage: "r2" };
   }
@@ -119,7 +122,7 @@ export async function uploadFile(
   if (!fs) throw new Error("File system not available");
   const dir = joinPath(process.cwd(), "public", "uploads");
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(joinPath(dir, key), Buffer.from(bytes));
+  fs.writeFileSync(joinPath(dir, key), Buffer.from(data));
   return { key, url: getUploadPublicUrl(key, false), storage: "local" };
 }
 

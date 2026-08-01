@@ -50,8 +50,8 @@ export async function POST(req: NextRequest) {
   // （例如声明 image/png 但实际是 image/jpeg → 拒绝）
 
   try {
-    // uploadFile 会重新读 file.arrayBuffer()，这里直接用已读取的 bytes 内存对象避免重复读取
-    const result = await uploadFile(file, {
+    // 直接传入已读取的 bytes、文件名和类型，避免 Edge 运行时二次读取 File body 失败
+    const result = await uploadFile(bytes, file.name, file.type, {
       sizeMax: isVideo ? MAX_VIDEO : MAX_IMAGE,
     });
     return NextResponse.json({
