@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
@@ -186,28 +185,13 @@ export default function Navbar() {
               {t("nav.logout")}
             </button>
           ) : visitor ? (
-            <div className="flex items-center gap-3">
-              <Link href="/" className="flex items-center gap-2 group">
-                {visitor.avatar ? (
-                  <Image
-                    src={visitor.avatar}
-                    alt={visitor.name}
-                    width={28}
-                    height={28}
-                    className="rounded-full"
-                  />
-                ) : (
-                  <span className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs">
-                    {visitor.name.slice(0, 1)}
-                  </span>
-                )}
-                <span className="text-sm text-gray-700 group-hover:text-primary">
-                  {visitor.name}
-                </span>
-              </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-sm text-gray-700 whitespace-nowrap">
+                {visitor.name}
+              </span>
               <button
                 onClick={handleLogout}
-                className="hover:text-primary transition-colors text-sm"
+                className="hover:text-primary transition-colors text-sm shrink-0"
               >
                 {t("nav.logout")}
               </button>

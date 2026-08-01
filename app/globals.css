@@ -353,3 +353,147 @@ body {
   transform: none !important;
   filter: none !important;
 }
+
+/* ============================================================
+   全局平滑滚动
+   ============================================================ */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ============================================================
+   卡片悬停动效
+   ============================================================ */
+/* 资源工具卡片 */
+a.block.p-4.bg-white.border,
+.resource-card,
+.card,
+.tool-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+a.block.p-4.bg-white.border:hover,
+.resource-card:hover,
+.card:hover,
+.tool-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px -8px rgba(79, 140, 255, 0.25);
+  border-color: #4f8cff !important;
+}
+
+/* 文章/视频作品卡片 */
+a.block.bg-white.rounded-lg.shadow,
+a.block.bg-white.rounded-xl.shadow,
+a.group.block.bg-white.rounded-lg.shadow {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid transparent;
+}
+
+a.block.bg-white.rounded-lg.shadow:hover,
+a.block.bg-white.rounded-xl.shadow:hover,
+a.group.block.bg-white.rounded-lg.shadow:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px -8px rgba(79, 140, 255, 0.25);
+  border-color: #4f8cff;
+}
+
+/* ============================================================
+   按钮悬停动效
+   ============================================================ */
+button,
+.btn,
+.button {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+button:hover,
+.btn:hover,
+.button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
+}
+
+/* 首页"查看作品"按钮 */
+.hero-cta {
+  background: #fff !important;
+  color: #0f172a !important;
+}
+
+.hero-cta:hover {
+  background: #4f8cff !important;
+  color: #fff !important;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 12px 30px -8px rgba(79, 140, 255, 0.6);
+}
+
+/* ============================================================
+   头像呼吸发光动画
+   ============================================================ */
+.avatar,
+.profile-img {
+  animation: avatarGlow 2.5s ease-in-out infinite;
+}
+
+/* 首页头像保留原有浮动动画，叠加呼吸发光 */
+.hero-avatar {
+  animation: avatarIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+             float 6s ease-in-out 1s infinite,
+             avatarGlow 2.5s ease-in-out 1s infinite;
+}
+
+@keyframes avatarGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 6px rgba(79, 140, 255, 0.15),
+                0 0 20px rgba(79, 140, 255, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(79, 140, 255, 0.08),
+                0 0 32px rgba(79, 140, 255, 0.45);
+  }
+}
+
+/* ============================================================
+   导航链接悬停动效
+   ============================================================ */
+nav a,
+.nav-link {
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+nav a:hover,
+.nav-link:hover {
+  color: #4f8cff !important;
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   减弱动效模式：禁用新增动效
+   ============================================================ */
+.reduce-motion html {
+  scroll-behavior: auto;
+}
+.reduce-motion a.block.p-4.bg-white.border,
+.reduce-motion .resource-card,
+.reduce-motion .card,
+.reduce-motion .tool-card,
+.reduce-motion a.block.bg-white.rounded-lg.shadow,
+.reduce-motion a.block.bg-white.rounded-xl.shadow,
+.reduce-motion a.group.block.bg-white.rounded-lg.shadow,
+.reduce-motion button,
+.reduce-motion .btn,
+.reduce-motion .button,
+.reduce-motion nav a,
+.reduce-motion .nav-link {
+  transition: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.reduce-motion a.block.p-4.bg-white.border {
+  border-color: #e5e7eb !important;
+}
+.reduce-motion .avatar,
+.reduce-motion .profile-img {
+  animation: none !important;
+  box-shadow: none !important;
+}
