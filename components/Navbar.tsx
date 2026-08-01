@@ -97,6 +97,12 @@ export default function Navbar() {
                     <>
                       <div className="border-t my-1" />
                       <Link
+                        href="/mgmt-7f3a-9b2c/works"
+                        className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
+                      >
+                        作品管理
+                      </Link>
+                      <Link
                         href="/publish"
                         className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
                       >

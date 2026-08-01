@@ -14,6 +14,8 @@ export interface Video {
   tags?: string[];
   category: string;
   subCategory: string;
+  owner?: string;
+  status?: "published" | "draft" | "unpublished";
 }
 
 export interface Article {
@@ -27,6 +29,8 @@ export interface Article {
   date: string;
   tags?: string[];
   content: string;
+  owner?: string;
+  status?: "published" | "draft" | "unpublished";
 }
 
 export type WorkItem =
@@ -47,12 +51,29 @@ export interface UserWorks {
  *  D1 查询工具
  * ============================================================ */
 
-async function allWorksFromD1(): Promise<UserWorks> {
+async function allWorksFromD1(
+  filters?: { status?: string; type?: string }
+): Promise<UserWorks> {
   const db = storage.db!;
-  const stmt = db.prepare(
-    "SELECT * FROM works ORDER BY created_at DESC"
-  );
-  const rows = (await stmt.all<WorkRow>()).results;
+  let sql = "SELECT * FROM works";
+  const conditions: string[] = [];
+  const values: string[] = [];
+
+  if (filters?.status) {
+    conditions.push("status = ?");
+    values.push(filters.status);
+  }
+  if (filters?.type) {
+    conditions.push("type = ?");
+    values.push(filters.type);
+  }
+  if (conditions.length) {
+    sql += " WHERE " + conditions.join(" AND ");
+  }
+  sql += " ORDER BY created_at DESC";
+
+  const stmt = db.prepare(sql);
+  const rows = (await stmt.bind(...values).all<WorkRow>()).results;
   const videos: Video[] = [];
   const articles: Article[] = [];
   for (const r of rows) {
@@ -60,6 +81,29 @@ async function allWorksFromD1(): Promise<UserWorks> {
     else articles.push(rowToArticle(r));
   }
   return { videos, articles };
+}
+
+/** 管理员获取所有作品（含草稿/下架），支持筛选 */
+export async function getAllWorksAsync(
+  filters?: { status?: string; type?: string }
+): Promise<WorkItem[]> {
+  if (storage.useD1) {
+    try {
+      const works = await allWorksFromD1(filters);
+      const videos = works.videos.map((v) => ({ ...v, type: "video" as const }));
+      const articles = works.articles.map((a) => ({ ...a, type: "article" as const }));
+      return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+    } catch (e) {
+      console.warn("[D1] works 读取失败：", e);
+    }
+  }
+  // fallback
+  const store = storage.readLocal().works;
+  let videos = store.videos.map((v) => ({ ...v, type: "video" as const }));
+  let articles = store.articles.map((a) => ({ ...a, type: "article" as const }));
+  if (filters?.type === "video") articles = [];
+  if (filters?.type === "article") videos = [];
+  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /* ============================================================
@@ -127,8 +171,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
     const v = data as Video;
     await db
       .prepare(
-        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,created_at,updated_at)
-         VALUES (?1,?2,?3,NULL,?4,?5,?6,?7,'',?8,?9,?10,?11,?12)`
+        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
+         VALUES (?1,?2,?3,NULL,?4,?5,?6,?7,'',?8,?9,?10,?11,?12,?13,?14)`
       )
       .bind(
         v.id,
@@ -141,6 +185,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
         v.category ?? "",
         v.subCategory ?? "",
         JSON.stringify(v.tags ?? []),
+        v.owner ?? "creator",
+        v.status ?? "published",
         v.date || now.slice(0, 10),
         now
       )
@@ -149,8 +195,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
     const a = data as Article;
     await db
       .prepare(
-        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,created_at,updated_at)
-         VALUES (?1,?2,?3,?4,'',?5,'','',?6,?7,?8,?9,?10,?11)`
+        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
+         VALUES (?1,?2,?3,?4,'',?5,'','',?6,?7,?8,?9,?10,?11,?12,?13)`
       )
       .bind(
         a.id,
@@ -162,6 +208,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
         a.category ?? "",
         a.subCategory ?? "",
         JSON.stringify(a.tags ?? []),
+        a.owner ?? "creator",
+        a.status ?? "published",
         a.date || now.slice(0, 10),
         now
       )
@@ -240,6 +288,8 @@ async function updateUserWorkD1(id: string, partial: Partial<Video & Article>) {
     created_at: "date",
     slug: "slug",
     tags_json: "tags",
+    owner_id: "owner",
+    status: "status",
   };
   for (const col of Object.keys(map)) {
     const src = map[col];

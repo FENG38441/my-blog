@@ -61,6 +61,8 @@ export interface WorkRow {
   category: string;
   sub_category: string;
   tags_json: string;
+  owner_id: string;
+  status: string;
   created_at: string;
   updated_at: string;
 }
@@ -78,6 +80,8 @@ export function rowToVideo(r: WorkRow): Video {
     tags: parseTags(r.tags_json),
     category: r.category ?? "",
     subCategory: r.sub_category ?? "",
+    owner: r.owner_id ?? "creator",
+    status: (r.status as "published" | "draft" | "unpublished") ?? "published",
   };
 }
 
@@ -94,6 +98,8 @@ export function rowToArticle(r: WorkRow): Article {
     date: r.created_at.slice(0, 10),
     tags: parseTags(r.tags_json),
     content: r.content ?? "",
+    owner: r.owner_id ?? "creator",
+    status: (r.status as "published" | "draft" | "unpublished") ?? "published",
   };
 }
 

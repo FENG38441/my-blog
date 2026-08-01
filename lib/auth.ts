@@ -8,6 +8,9 @@ function getCreatorPassword(): string {
   return process.env.CREATOR_PW || process.env.AUTH_PASSWORD || "Vvv125873Brion";
 }
 
+/** 所有者唯一标识（硬编码，仅创作者身份） */
+export const OWNER_UID = "creator";
+
 /** 创作者会话 Cookie */
 export const SESSION_COOKIE = "myblog_session";
 /** 访客（Gitee OAuth）会话 Cookie */
@@ -172,4 +175,17 @@ export async function getSession(req: Request): Promise<Session> {
 /** 仅允许创作者；否则返回错误信息（调用方据此返回 401） */
 export function requireCreator(session: Session): boolean {
   return session.creator;
+}
+
+/** 严格权限校验：仅允许所有者（创作者）访问 */
+export function isOwner(session: Session): boolean {
+  return session.creator;
+}
+
+/** 严格权限校验工具：检查是否为所有者 */
+export function requireOwner(session: Session): { allowed: boolean; uid: string | null } {
+  if (session.creator) {
+    return { allowed: true, uid: OWNER_UID };
+  }
+  return { allowed: false, uid: null };
 }
