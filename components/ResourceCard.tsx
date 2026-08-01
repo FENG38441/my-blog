@@ -251,8 +251,25 @@ export default function ResourceCard({
             <BrandIcon name={resolved.key} size={22} color={resolved.brandColor} />
           ) : resolved?.type === "generic" ? (
             <resolved.component size={22} color={resolved.color} />
-          ) : (
+          ) : icon === "favicon" && domain ? (
+            <img
+              src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+              alt=""
+              className="w-5 h-5 rounded"
+              onError={(e) => {
+                const el = e.target as HTMLImageElement;
+                el.style.display = "none";
+                el.parentElement!.querySelector(".favicon-fallback")?.classList.remove("hidden");
+              }}
+            />
+          ) : null}
+          {!resolved && (icon !== "favicon" || !domain) && (
             <span className="text-sm font-bold uppercase text-gray-500">
+              {name.slice(0, 1)}
+            </span>
+          )}
+          {icon === "favicon" && domain && (
+            <span className="favicon-fallback hidden text-sm font-bold uppercase text-gray-500">
               {name.slice(0, 1)}
             </span>
           )}
