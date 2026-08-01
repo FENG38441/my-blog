@@ -31,7 +31,7 @@ export default function CreatorLoginPage() {
         setLoading(false);
         return;
       }
-      router.push("/mgmt-7f3a-9b2c");
+      router.push("/publish");
       router.refresh();
     } catch {
       setError("网络错误");
