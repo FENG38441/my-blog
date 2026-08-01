@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyCreator, SESSION_COOKIE } from "./lib/auth";
+import { verifyVisitor, VISITOR_COOKIE, OWNER_USERNAMES } from "./lib/auth";
 
 const ADMIN_ROUTES = ["/mgmt-7f3a-9b2c", "/api/admin"];
 
@@ -12,21 +12,17 @@ export async function middleware(req: NextRequest) {
 
   if (!isAdminRoute) return NextResponse.next();
 
-  const sessionCookie = req.cookies.get(SESSION_COOKIE)?.value;
+  const visitorCookie = req.cookies.get(VISITOR_COOKIE)?.value;
+  const visitor = await verifyVisitor(visitorCookie);
 
-  if (!sessionCookie) {
+  // 必须登录且用户名在白名单内
+  const isOwner = !!visitor && OWNER_USERNAMES.has(visitor.login);
+
+  if (!isOwner) {
     if (pathname.startsWith("/api/admin")) {
       return NextResponse.json({ error: "无权限" }, { status: 403 });
     }
     // Block page access: redirect to home
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-
-  const valid = await verifyCreator(sessionCookie);
-  if (!valid) {
-    if (pathname.startsWith("/api/admin")) {
-      return NextResponse.json({ error: "无权限" }, { status: 403 });
-    }
     return NextResponse.redirect(new URL("/", req.url));
   }
 

@@ -11,6 +11,9 @@ function getCreatorPassword(): string {
 /** 所有者唯一标识（硬编码，仅创作者身份） */
 export const OWNER_UID = "creator";
 
+/** 允许访问后台的 GitHub/Gitee 用户名白名单 */
+export const OWNER_USERNAMES = new Set(["Vvv1940905115", "dataspac"]);
+
 /** 创作者会话 Cookie */
 export const SESSION_COOKIE = "myblog_session";
 /** 访客（Gitee OAuth）会话 Cookie */
@@ -166,9 +169,14 @@ export async function getSession(req: Request): Promise<Session> {
   };
   const creatorTokenVal = get(SESSION_COOKIE);
   const visitorCookie = get(VISITOR_COOKIE);
+  const visitor = await verifyVisitor(visitorCookie);
+  
+  // 仅当访客用户名在白名单内，才视为拥有者
+  const isWhitelisted = !!visitor && OWNER_USERNAMES.has(visitor.login);
+  
   return {
-    creator: await verifyCreator(creatorTokenVal),
-    visitor: await verifyVisitor(visitorCookie),
+    creator: isWhitelisted, // 仅白名单用户视为 creator (拥有后台权限)
+    visitor: visitor,
   };
 }
 
@@ -177,7 +185,7 @@ export function requireCreator(session: Session): boolean {
   return session.creator;
 }
 
-/** 严格权限校验：仅允许所有者（创作者）访问 */
+/** 严格权限校验：仅允许白名单用户访问 */
 export function isOwner(session: Session): boolean {
   return session.creator;
 }
