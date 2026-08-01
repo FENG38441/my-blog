@@ -1,5 +1,4 @@
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { MDXRemote } from "next-mdx-remote/rsc";
 
 export default function MdxContent({ source }: { source: string }) {
   if (!source || !source.trim()) {
@@ -8,16 +7,7 @@ export default function MdxContent({ source }: { source: string }) {
 
   return (
     <div className="prose-mdx text-gray-700">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          img: ({ src, alt, ...props }) => (
-            <img src={src} alt={alt} loading="lazy" {...props} />
-          ),
-        }}
-      >
-        {source}
-      </ReactMarkdown>
+      <MDXRemote source={source} />
     </div>
   );
 }
