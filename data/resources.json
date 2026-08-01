@@ -23,7 +23,7 @@
           "en": "Global search engine for overseas materials, assets and technical docs"
         },
         "url": "https://www.google.com",
-        "icon": "FaGoogle"
+        "icon": "SiGoogle"
       },
       {
         "name": {
@@ -37,7 +37,7 @@
           "en": "Google's AI model for chat, image understanding and multimodal generation"
         },
         "url": "https://gemini.google.com",
-        "icon": "FaGoogle"
+        "icon": "SiGoogle"
       },
       {
         "name": {
@@ -65,7 +65,7 @@
           "en": "Overseas AI chat tool"
         },
         "url": "https://chat.sensetime.hk/",
-        "icon": "SensetimeIcon"
+        "icon": "FaEye"
       }
     ]
   },
@@ -93,7 +93,7 @@
           "en": "Overseas short-video platform for cross-border creation and traffic"
         },
         "url": "https://www.tiktok.com",
-        "icon": "FaTiktok"
+        "icon": "SiTiktok"
       },
       {
         "name": {
@@ -107,7 +107,7 @@
           "en": "Long-video platform for tutorials and reference footage"
         },
         "url": "https://www.youtube.com",
-        "icon": "FaYoutube"
+        "icon": "SiYoutube"
       },
       {
         "name": {
@@ -121,7 +121,7 @@
           "en": "Photo & short-video social platform for brand showcase and inspiration"
         },
         "url": "https://www.instagram.com",
-        "icon": "FaInstagram"
+        "icon": "SiInstagram"
       },
       {
         "name": {
@@ -135,7 +135,7 @@
           "en": "Social platform for DTC traffic, e-commerce and community ops"
         },
         "url": "https://www.facebook.com",
-        "icon": "FaFacebook"
+        "icon": "SiFacebook"
       },
       {
         "name": {
@@ -149,7 +149,7 @@
           "en": "News & social platform for trends and overseas creators"
         },
         "url": "https://x.com",
-        "icon": "FaXTwitter"
+        "icon": "SiX"
       },
       {
         "name": {
@@ -163,7 +163,7 @@
           "en": "Image inspiration platform for design assets and creative references"
         },
         "url": "https://www.pinterest.com",
-        "icon": "FaPinterest"
+        "icon": "SiPinterest"
       },
       {
         "name": {
@@ -177,7 +177,7 @@
           "en": "Meta's text-based social platform for short posts and discussions"
         },
         "url": "https://www.threads.com/login",
-        "icon": "FaAt"
+        "icon": "SiThreads"
       },
       {
         "name": {
@@ -205,7 +205,7 @@
           "en": "Instant messaging platform for channels, communities and file sharing"
         },
         "url": "https://telegram.org",
-        "icon": "FaTelegram"
+        "icon": "SiTelegram"
       },
       {
         "name": {
@@ -219,7 +219,7 @@
           "en": "Hong Kong lifestyle media platform for dining, travel and trends"
         },
         "url": "https://www.ulifestyle.com.hk",
-        "icon": "ULifestyleIcon"
+        "icon": "FaHeart"
       }
     ]
   },
@@ -261,7 +261,7 @@
           "en": "Southeast Asia cross-border e-commerce shop management ERP"
         },
         "url": "https://www.easyboss.com",
-        "icon": "FaCartShopping"
+        "icon": "FaBox"
       },
       {
         "name": {
@@ -289,7 +289,7 @@
           "en": "All-in-one management for TikTok, Shopee and other shops"
         },
         "url": "https://erp.91miaoshou.com/",
-        "icon": "FaTable"
+        "icon": "FaCartShopping"
       },
       {
         "name": {
@@ -303,7 +303,7 @@
           "en": "Tools for cross-border product sourcing, listing and distribution"
         },
         "url": "https://dztool.shuaishou.com/tool/toolEntry",
-        "icon": "FaBox"
+        "icon": "FaTruckFast"
       },
       {
         "name": {
@@ -331,7 +331,7 @@
           "en": "Virtual phone number platform for online SMS verification"
         },
         "url": "https://5sim.net/zh",
-        "icon": "FaMobileScreen"
+        "icon": "FaMobileScreenButton"
       }
     ]
   },
@@ -359,7 +359,7 @@
           "en": "Open-source AI image tool with custom generation workflows"
         },
         "url": "https://github.com/comfyanonymous/ComfyUI",
-        "icon": "FaPaintBrush"
+        "icon": "FaPalette"
       },
       {
         "name": {
@@ -373,7 +373,7 @@
           "en": "Overseas open-source AI project resource repo"
         },
         "url": "https://github.com/ZeroLu/awesome-nanobanana-pro",
-        "icon": "FaGithub"
+        "icon": "SiGithub"
       },
       {
         "name": {
@@ -401,7 +401,7 @@
           "en": "AI graphic design model platform for automated design assets"
         },
         "url": "https://www.lovart.ai/zh",
-        "icon": "FaPalette"
+        "icon": "FaPenFancy"
       },
       {
         "name": {
@@ -415,7 +415,7 @@
           "en": "Cloud GPU platform for AI image generation"
         },
         "url": "https://www.runninghub.cn",
-        "icon": "FaCloud"
+        "icon": "FaServer"
       },
       {
         "name": {
@@ -429,7 +429,7 @@
           "en": "AI video generation tool for text-to-video and creative shorts"
         },
         "url": "https://app.runwayml.com/video-tools/teams/guest/ai-tools/generate?mode=apps",
-        "icon": "FaVideo"
+        "icon": "FaFilm"
       },
       {
         "name": {
@@ -443,7 +443,7 @@
           "en": "AI art model sharing community with huge Stable Diffusion library"
         },
         "url": "https://civitai.com/models",
-        "icon": "CivitaiIcon"
+        "icon": "FaPalette"
       },
       {
         "name": {
@@ -527,7 +527,7 @@
           "en": "Tencent's all-in-one AI creation tool"
         },
         "url": "https://yuanbao.tencent.com/chat/naQivTmsDa",
-        "icon": "TencentIcon"
+        "icon": "FaCloud"
       },
       {
         "name": {
@@ -583,7 +583,7 @@
           "en": "AI voice cloning, short-video dubbing and timbre generation"
         },
         "url": "https://www.minimaxi.com/audio",
-        "icon": "FaMicrophone"
+        "icon": "SiMinimax"
       },
       {
         "name": {
@@ -597,7 +597,7 @@
           "en": "Bulk AI short-video creation and editing tool"
         },
         "url": "https://aic.oceanengine.com/login",
-        "icon": "FaVideo"
+        "icon": "FaWandMagicSparkles"
       },
       {
         "name": {
@@ -611,7 +611,7 @@
           "en": "AI video translation, auto subtitles and multilingual dubbing"
         },
         "url": "https://soundviewai.com/home",
-        "icon": "FaLanguage"
+        "icon": "FaEarListen"
       },
       {
         "name": {
@@ -639,7 +639,7 @@
           "en": "Popular domestic AI image and video generation tool"
         },
         "url": "https://klingai.com/app",
-        "icon": "FaFilm"
+        "icon": "FaMagic"
       },
       {
         "name": {
@@ -653,7 +653,7 @@
           "en": "Domestic cloud AI image drawing platform"
         },
         "url": "https://rhtv.runninghub.cn/projects/canvas/camp",
-        "icon": "FaPaintBrush"
+        "icon": "FaPaintbrush"
       },
       {
         "name": {
@@ -667,7 +667,7 @@
           "en": "Chinese AI photo retouching and poster design tool"
         },
         "url": "https://www.jiaotuai.cn/",
-        "icon": "FaImage"
+        "icon": "FaCameraRetro"
       },
       {
         "name": {
@@ -681,7 +681,7 @@
           "en": "Domestic program source code sharing site"
         },
         "url": "https://www.cnblogs.com",
-        "icon": "FaCode"
+        "icon": "FaFileCode"
       },
       {
         "name": {
@@ -695,7 +695,7 @@
           "en": "Domestic resource sharing, tool navigation and tech community site"
         },
         "url": "https://cnb.cool/",
-        "icon": "FaCompass"
+        "icon": "FaCode"
       },
       {
         "name": {
@@ -709,7 +709,7 @@
           "en": "AI sound effect download platform with BGM, ambience and vocals"
         },
         "url": "https://finevoice.ai/zh/sound-effects",
-        "icon": "FaMusic"
+        "icon": "FaMicrophone"
       },
       {
         "name": {
@@ -737,7 +737,7 @@
           "en": "AI audio voice and accompaniment separation tool, one-click vocal extraction"
         },
         "url": "https://www.minimaxi.com/audio/voice-isolator",
-        "icon": "FaMicrophone"
+        "icon": "SiMinimax"
       }
     ]
   },
@@ -765,7 +765,7 @@
           "en": "Short video creation and sharing platform for everyday life"
         },
         "url": "https://www.douyin.com",
-        "icon": "DouyinIcon"
+        "icon": "FaVideo"
       },
       {
         "name": {
@@ -779,7 +779,7 @@
           "en": "One-click multi-platform self-media content distribution tool"
         },
         "url": "https://www.yixiaoer.cn/web/login",
-        "icon": "FaShareAlt"
+        "icon": "FaShareNodes"
       },
       {
         "name": {
@@ -821,7 +821,7 @@
           "en": "Temu cross-border seller operation management backend"
         },
         "url": "https://seller.kuajingmaihuo.com/",
-        "icon": "FaUserGear"
+        "icon": "FaTag"
       },
       {
         "name": {
@@ -849,7 +849,7 @@
           "en": "Short video social platform for live commerce and creators"
         },
         "url": "https://www.kuaishou.com",
-        "icon": "FaKuaishou"
+        "icon": "SiKuaishou"
       },
       {
         "name": {
@@ -863,7 +863,7 @@
           "en": "WeChat ecosystem short-video platform for private traffic"
         },
         "url": "https://channels.weixin.qq.com",
-        "icon": "FaWeixin"
+        "icon": "SiWechat"
       },
       {
         "name": {
@@ -891,7 +891,7 @@
           "en": "Social media platform for trending news and interaction"
         },
         "url": "https://weibo.com",
-        "icon": "FaWeibo"
+        "icon": "SiSinaweibo"
       },
       {
         "name": {
@@ -905,7 +905,7 @@
           "en": "Baidu content creation platform for traffic and monetization"
         },
         "url": "https://baijiahao.baidu.com",
-        "icon": "FaPen"
+        "icon": "FaFeather"
       },
       {
         "name": {
@@ -919,7 +919,7 @@
           "en": "Domestic advertising creative film case study and material site"
         },
         "url": "https://www.tvcbook.com",
-        "icon": "FaBookOpen"
+        "icon": "FaFilm"
       },
       {
         "name": {
@@ -1017,7 +1017,7 @@
           "en": "Official personal income tax filing website"
         },
         "url": "https://etax.chinatax.gov.cn",
-        "icon": "FaFileInvoiceDollar"
+        "icon": "FaFileInvoice"
       },
       {
         "name": {
@@ -1031,7 +1031,7 @@
           "en": "Online Guangdong province tax services"
         },
         "url": "https://guangdong.chinatax.gov.cn",
-        "icon": "FaBuilding"
+        "icon": "FaFileInvoice"
       },
       {
         "name": {
@@ -1045,7 +1045,7 @@
           "en": "Tax service guidance and lookup page"
         },
         "url": "https://www.chinatax.gov.cn",
-        "icon": "FaCompass"
+        "icon": "FaFileInvoice"
       }
     ]
   },
@@ -1073,7 +1073,7 @@
           "en": "Tencent cloud computing platform for servers, CDN and domains"
         },
         "url": "https://cloud.tencent.com/",
-        "icon": "TencentCloudIcon"
+        "icon": "FaCloud"
       },
       {
         "name": {
@@ -1101,7 +1101,7 @@
           "en": "Email API for developers, transactional email sending platform"
         },
         "url": "https://resend.com/onboarding",
-        "icon": "FaEnvelope"
+        "icon": "SiResend"
       },
       {
         "name": {
@@ -1115,7 +1115,7 @@
           "en": "Tencent Cloud EdgeOne edge hosting, AI Agent solution and static site CDN acceleration"
         },
         "url": "https://pages.edgeone.ai/zh/solutions/ai-agent?activity=eo_banner",
-        "icon": "FaServer"
+        "icon": "FaCloud"
       },
       {
         "name": {
@@ -1129,7 +1129,7 @@
           "en": "ByteDance cloud platform with servers, AI, CDN, domains and cloud-native services"
         },
         "url": "https://www.volcengine.com/",
-        "icon": "VolcengineIcon"
+        "icon": "FaCloud"
       }
     ]
   }

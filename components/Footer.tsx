@@ -1,8 +1,5 @@
-import { FaGithub, FaTwitter, FaYoutube } from "react-icons/fa";
-import { SiBilibili } from "react-icons/si";
-import DouyinIcon from "@/components/icons/DouyinIcon";
-import KuaishouIcon from "@/components/icons/KuaishouIcon";
-import RunningHubIcon from "@/components/icons/RunningHubIcon";
+import { FaGithub, FaTwitter, FaYoutube, FaVideo, FaServer } from "react-icons/fa";
+import { SiBilibili, SiKuaishou } from "react-icons/si";
 import { getT } from "@/lib/i18n-server";
 
 export default function Footer() {
@@ -57,7 +54,7 @@ export default function Footer() {
             aria-label={t("footer.douyin")}
             className="hover:text-primary transition-colors"
           >
-            <DouyinIcon />
+            <FaVideo />
           </a>
           <a
             href="https://www.kuaishou.com/profile/3xu5dpk5yyt3ska?source=NewReco"
@@ -66,7 +63,7 @@ export default function Footer() {
             aria-label={t("footer.kuaishou")}
             className="hover:text-primary transition-colors"
           >
-            <KuaishouIcon />
+            <SiKuaishou />
           </a>
           <a
             href="https://www.runninghub.cn/user-center/1895762853607706625"
@@ -75,7 +72,7 @@ export default function Footer() {
             aria-label={t("footer.runninghub")}
             className="hover:text-primary transition-colors"
           >
-            <RunningHubIcon className="w-[1em] h-[1em]" />
+            <FaServer className="w-[1em] h-[1em]" />
           </a>
         </div>
       </div>

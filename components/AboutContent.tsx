@@ -1,9 +1,6 @@
 import Image from "next/image";
-import { FaGithub, FaTwitter, FaYoutube } from "react-icons/fa";
-import { SiBilibili } from "react-icons/si";
-import DouyinIcon from "@/components/icons/DouyinIcon";
-import KuaishouIcon from "@/components/icons/KuaishouIcon";
-import RunningHubIcon from "@/components/icons/RunningHubIcon";
+import { FaGithub, FaTwitter, FaYoutube, FaVideo, FaServer } from "react-icons/fa";
+import { SiBilibili, SiKuaishou } from "react-icons/si";
 import { getT } from "@/lib/i18n-server";
 
 const contacts = [
@@ -11,9 +8,9 @@ const contacts = [
   { icon: <SiBilibili className="text-pink-500" />, label: "B站", href: "https://b23.tv/RVv3IM6" },
   { icon: <FaTwitter className="text-sky-500" />, label: "X", href: "https://x.com/li26441" },
   { icon: <FaYoutube className="text-red-600" />, label: "YouTube", href: "https://www.youtube.com/@%E7%B2%BE%E7%A5%9E%E5%B0%8F%E5%A5%B7" },
-  { icon: <DouyinIcon className="text-black" />, label: "抖音", href: "https://www.douyin.com/user/self" },
-  { icon: <KuaishouIcon className="text-orange-500" />, label: "快手", href: "https://www.kuaishou.com/profile/3xu5dpk5yyt3ska?source=NewReco" },
-  { icon: <RunningHubIcon className="w-[1em] h-[1em]" />, label: "RunningHub", href: "https://www.runninghub.cn/user-center/1895762853607706625" },
+  { icon: <FaVideo className="text-black" />, label: "抖音", href: "https://www.douyin.com/user/self" },
+  { icon: <SiKuaishou className="text-orange-500" />, label: "快手", href: "https://www.kuaishou.com/profile/3xu5dpk5yyt3ska?source=NewReco" },
+  { icon: <FaServer className="w-[1em] h-[1em]" />, label: "RunningHub", href: "https://www.runninghub.cn/user-center/1895762853607706625" },
 ];
 
 export default function AboutContent() {
