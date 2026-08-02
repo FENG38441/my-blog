@@ -527,7 +527,7 @@
           "en": "Tencent's all-in-one AI creation tool"
         },
         "url": "https://yuanbao.tencent.com/chat/naQivTmsDa",
-        "icon": "SiTencentcloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -541,7 +541,7 @@
           "en": "ByteDance AI tool for chat, images and copywriting"
         },
         "url": "https://www.doubao.com",
-        "icon": "SiBytedance"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -583,7 +583,7 @@
           "en": "AI voice cloning, short-video dubbing and timbre generation"
         },
         "url": "https://www.minimaxi.com/audio",
-        "icon": "SiMinimax"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -681,7 +681,7 @@
           "en": "Domestic program source code sharing site"
         },
         "url": "https://www.cnblogs.com",
-        "icon": "SiCnblogs"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -737,7 +737,7 @@
           "en": "AI audio voice and accompaniment separation tool, one-click vocal extraction"
         },
         "url": "https://www.minimaxi.com/audio/voice-isolator",
-        "icon": "SiMinimax"
+        "icon": "favicon"
       }
     ]
   },
