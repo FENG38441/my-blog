@@ -67,6 +67,8 @@ export function getOwnerUsernames(): Set<string> {
 export const VISITOR_COOKIE = "myblog_visitor";
 /** OAuth state 防 CSRF Cookie */
 export const OAUTH_STATE_COOKIE = "myblog_oauth_state";
+/** 创作者会话 Cookie（密码登录） */
+export const SESSION_COOKIE = "myblog_session";
 
 export interface VisitorProfile {
   login: string;
@@ -143,6 +145,36 @@ function fromBase64Url(b64url: string): string {
     bytes[i] = binary.charCodeAt(i);
   }
   return decoder.decode(bytes);
+}
+
+/* ---------------- 创作者（密码认证） ---------------- */
+
+const PASSWORD = process.env.AUTH_PASSWORD || "Vvv125873Brion";
+
+export function verifyPassword(pw: string): boolean {
+  return pw === PASSWORD;
+}
+
+export async function createCreatorToken(): Promise<string> {
+  const body = { exp: Date.now() + 1000 * 60 * 60 * 24 * 7 };
+  const data = JSON.stringify(body);
+  const sig = await hmacSha256(getSecret(), data);
+  return `${toBase64Url(data)}.${sig}`;
+}
+
+export async function verifyCreator(token?: string): Promise<boolean> {
+  if (!token) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [dataB64, sig] = parts;
+  const expectedSig = await hmacSha256(getSecret(), fromBase64Url(dataB64));
+  if (!timingSafeEqual(sig, expectedSig)) return false;
+  try {
+    const payload = JSON.parse(fromBase64Url(dataB64)) as { exp: number };
+    return payload.exp > Date.now();
+  } catch {
+    return false;
+  }
 }
 
 /* ---------------- 访客（OAuth） ---------------- */
