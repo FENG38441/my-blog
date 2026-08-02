@@ -51,7 +51,7 @@
           "en": "Leading AI chatbot for copywriting and logical Q&A"
         },
         "url": "https://chatgpt.com",
-        "icon": "SiChatgpt"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -65,7 +65,7 @@
           "en": "Overseas AI chat tool"
         },
         "url": "https://chat.sensetime.hk/",
-        "icon": "SiSenseschat"
+        "icon": "favicon"
       }
     ]
   },
@@ -219,7 +219,7 @@
           "en": "Hong Kong lifestyle media platform for dining, travel and trends"
         },
         "url": "https://www.ulifestyle.com.hk",
-        "icon": "SiUlifestyle"
+        "icon": "favicon"
       }
     ]
   },
