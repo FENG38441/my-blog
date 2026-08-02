@@ -83,12 +83,9 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // 创建访客 Cookie
+    // 创建访客 Cookie（仅存储登录名和平台）
     const cookieValue = await createVisitorCookie({
       login: userData.login,
-      name: userData.name || userData.login,
-      avatar: userData.avatar_url || "",
-      email: userData.email || "",
       provider: "gitee",
     });
 

@@ -82,33 +82,9 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // 如果没有公开 email，从 /user/emails 获取
-    let email = userData.email || "";
-    if (!email) {
-      try {
-        const emailRes = await fetch("https://api.github.com/user/emails", {
-          headers: {
-            Authorization: `Bearer ${tokenData.access_token}`,
-            Accept: "application/json",
-          },
-        });
-        const emails = (await emailRes.json()) as {
-          email: string;
-          primary: boolean;
-        }[];
-        const primary = emails.find((e) => e.primary);
-        if (primary) email = primary.email;
-      } catch {
-        // 获取不到 email 也允许登录
-      }
-    }
-
-    // 创建访客 Cookie
+    // 创建访客 Cookie（仅存储登录名和平台）
     const cookieValue = await createVisitorCookie({
       login: userData.login,
-      name: userData.name || userData.login,
-      avatar: userData.avatar_url || "",
-      email,
       provider: "github",
     });
 

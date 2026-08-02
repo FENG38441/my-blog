@@ -177,8 +177,8 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
     if (payload.exp <= Date.now()) return null;
     return {
       login: payload.login,
-      name: payload.name,
-      avatar: payload.avatar,
+      name: payload.name || "",
+      avatar: payload.avatar || "",
       email: payload.email || "",
       provider: payload.provider,
     };
@@ -192,9 +192,6 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
 export async function createVisitorCookie(profile: VisitorProfile): Promise<string> {
   const body = {
     login: profile.login,
-    name: profile.name,
-    avatar: profile.avatar,
-    email: profile.email || "",
     provider: profile.provider || "",
     exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7天有效期
   };
