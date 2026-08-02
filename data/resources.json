@@ -247,7 +247,7 @@
           "en": "Anti-detect browser for managing multiple overseas accounts"
         },
         "url": "https://www.adspower.com",
-        "icon": "FaShieldHalved"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -261,7 +261,7 @@
           "en": "Southeast Asia cross-border e-commerce shop management ERP"
         },
         "url": "https://www.easyboss.com",
-        "icon": "FaBox"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -275,7 +275,7 @@
           "en": "Product sourcing, bulk listing and order management for cross-border"
         },
         "url": "https://91miaoshou.com/",
-        "icon": "FaCartShopping"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -289,7 +289,7 @@
           "en": "All-in-one management for TikTok, Shopee and other shops"
         },
         "url": "https://erp.91miaoshou.com/",
-        "icon": "FaCartShopping"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -303,7 +303,7 @@
           "en": "Tools for cross-border product sourcing, listing and distribution"
         },
         "url": "https://dztool.shuaishou.com/tool/toolEntry",
-        "icon": "FaTools"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -317,7 +317,7 @@
           "en": "Cross-border ERP for orders, inventory and shop management"
         },
         "url": "https://sc.scm121.com/",
-        "icon": "FaWarehouse"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -331,7 +331,7 @@
           "en": "Virtual phone number platform for online SMS verification"
         },
         "url": "https://5sim.net/zh",
-        "icon": "FaMobileScreenButton"
+        "icon": "favicon"
       }
     ]
   },
@@ -387,7 +387,7 @@
           "en": "Overseas AI creative visual engine for film & video"
         },
         "url": "https://www.tapnow.ai",
-        "icon": "FaWandMagicSparkles"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -401,7 +401,7 @@
           "en": "AI graphic design model platform for automated design assets"
         },
         "url": "https://www.lovart.ai/zh",
-        "icon": "FaPaintbrush"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -415,7 +415,7 @@
           "en": "Cloud GPU platform for AI image generation"
         },
         "url": "https://www.runninghub.cn",
-        "icon": "FaCloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -443,7 +443,7 @@
           "en": "AI art model sharing community with huge Stable Diffusion library"
         },
         "url": "https://civitai.com/models",
-        "icon": "FaCube"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -555,7 +555,7 @@
           "en": "AI voice-over and audio generation tool"
         },
         "url": "https://xyq.jianying.com/login",
-        "icon": "FaMicrophone"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -569,7 +569,7 @@
           "en": "Domestic text-to-image and AI video generation platform"
         },
         "url": "https://jimeng.jianying.com",
-        "icon": "FaMagic"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -597,7 +597,7 @@
           "en": "Bulk AI short-video creation and editing tool"
         },
         "url": "https://aic.oceanengine.com/login",
-        "icon": "FaVideo"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -611,7 +611,7 @@
           "en": "AI video translation, auto subtitles and multilingual dubbing"
         },
         "url": "https://soundviewai.com/home",
-        "icon": "FaGlobe"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -625,7 +625,7 @@
           "en": "Domestic AI video generation platform"
         },
         "url": "https://www.vidu.cn",
-        "icon": "FaFilm"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -639,7 +639,7 @@
           "en": "Popular domestic AI image and video generation tool"
         },
         "url": "https://klingai.com/app",
-        "icon": "FaWandSparkles"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -653,7 +653,7 @@
           "en": "Domestic cloud AI image drawing platform"
         },
         "url": "https://rhtv.runninghub.cn/projects/canvas/camp",
-        "icon": "FaPalette"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -667,7 +667,7 @@
           "en": "Chinese AI photo retouching and poster design tool"
         },
         "url": "https://www.jiaotuai.cn/",
-        "icon": "FaCameraRetro"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -695,7 +695,7 @@
           "en": "Domestic resource sharing, tool navigation and tech community site"
         },
         "url": "https://cnb.cool/",
-        "icon": "FaCode"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -709,7 +709,7 @@
           "en": "AI sound effect download platform with BGM, ambience and vocals"
         },
         "url": "https://finevoice.ai/zh/sound-effects",
-        "icon": "FaMusic"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -723,7 +723,7 @@
           "en": "AI music creation tool for intelligent composition and sound generation"
         },
         "url": "https://www.tunee.ai/zh-HK/sign-in",
-        "icon": "FaMusic"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -779,7 +779,7 @@
           "en": "One-click multi-platform self-media content distribution tool"
         },
         "url": "https://www.yixiaoer.cn/web/login",
-        "icon": "FaShareNodes"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -793,7 +793,7 @@
           "en": "Douyin live commerce product selection and analytics platform"
         },
         "url": "https://www.chanxuan.com/",
-        "icon": "FaChartLine"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -807,7 +807,7 @@
           "en": "Douyin e-commerce merchant backend for products, orders and shops"
         },
         "url": "https://fxg.jinritemai.com/",
-        "icon": "FaStore"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -821,7 +821,7 @@
           "en": "Temu cross-border seller operation management backend"
         },
         "url": "https://seller.kuajingmaihuo.com/",
-        "icon": "FaStore"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -919,7 +919,7 @@
           "en": "Domestic advertising creative film case study and material site"
         },
         "url": "https://www.tvcbook.com",
-        "icon": "FaFilm"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -933,7 +933,7 @@
           "en": "Short video order management and operation tool platform"
         },
         "url": "https://xfdyorder.zzbtool.com/index.html#/index",
-        "icon": "FaClipboardList"
+        "icon": "favicon"
       }
     ]
   },
@@ -961,7 +961,7 @@
           "en": "Adobe AE official community for VFX tutorials and post-production"
         },
         "url": "https://community.adobe.com/t5/after-effects/ct-p/ct-after-effects",
-        "icon": "FaFilm"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -975,7 +975,7 @@
           "en": "Post-production resource site for AE/PR plugins, templates, assets"
         },
         "url": "https://www.lookae.com/",
-        "icon": "FaDownload"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -989,7 +989,7 @@
           "en": "CG resource sharing platform with 3D models, VFX assets and scripts"
         },
         "url": "https://www.cgzy.net/",
-        "icon": "FaCube"
+        "icon": "favicon"
       }
     ]
   },
@@ -1017,7 +1017,7 @@
           "en": "Official personal income tax filing website"
         },
         "url": "https://etax.chinatax.gov.cn",
-        "icon": "FaFileInvoice"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1031,7 +1031,7 @@
           "en": "Online Guangdong province tax services"
         },
         "url": "https://guangdong.chinatax.gov.cn",
-        "icon": "FaFileInvoice"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1045,7 +1045,7 @@
           "en": "Tax service guidance and lookup page"
         },
         "url": "https://www.chinatax.gov.cn",
-        "icon": "FaSearch"
+        "icon": "favicon"
       }
     ]
   },
