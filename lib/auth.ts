@@ -145,13 +145,80 @@ const AUTH_PASSWORD_ENV = process.env.AUTH_PASSWORD;
 //   - 环境变量未设置时，verifyPassword 始终返回 false（任何密码都登录失败）
 //   - /api/login 端点同时有 5 次/10分钟 速率限制，即使漏配也无暴力破解风险
 //   - OAuth（GitHub/Gitee）白名单机制不受密码登录影响，可独立进入后台
-const DEFAULT_PASSWORD = "Vvv125873Brion";
-const PASSWORD_IS_SET = !!AUTH_PASSWORD_ENV;
-const PASSWORD = AUTH_PASSWORD_ENV || DEFAULT_PASSWORD;
+//
+// ⚠️ 安全修复（H-02 高危）：
+//   1. 已移除源码中硬编码的默认密码 DEFAULT_PASSWORD = "Vvv125873Brion"
+//      （防止 .env 漏配时默认密码意外激活，同时避免密码随源码泄露）
+//   2. 明文直接比较 `pw === PASSWORD` 替换为 PBKDF2-HMAC-SHA256 哈希比较：
+//        - 100,000 次迭代（抗 GPU 暴力破解）
+//        - 16 字节 crypto-strong 随机 salt（同密码产生不同哈希）
+//        - 使用 timingSafeEqual 做常量时间比较（防时序攻击）
+//      即使 AUTH_PASSWORD_HASH 环境变量值意外泄露（日志/截屏），也无法
+//      直接反推出原始密码，必须付出可量化的哈希破解成本。
+//
+// 环境变量 AUTH_PASSWORD 存储格式（由运维/部署人员预先生成）：
+//   pbkdf2_sha256${iterations}${salt_b64url}${hash_b64url}
+//
+// 生成示例（在本地运行）：
+//   node -e "(async()=>{const s=crypto.getRandomValues(new Uint8Array(16));\
+//     const i=100000;const h=new Uint8Array(await crypto.subtle.deriveBits(\
+//     {name:'PBKDF2',salt:s,iterations:i,hash:'SHA-256'},\
+//     await crypto.subtle.importKey('raw',new TextEncoder().encode('你的密码'),\
+//     'PBKDF2',false,['deriveBits']),256));\
+//     const b64=a=>btoa(String.fromCharCode(...a)).replace(/=+$/,'')\
+//       .replace(/\\+/g,'-').replace(/\\//g,'_');\
+//     console.log('pbkdf2_sha256$'+i+'$'+b64(s)+'$'+b64(h));})()"
+const PBKDF2_ITERATIONS = 100_000;
+const PASSWORD_HASH_IS_SET = !!AUTH_PASSWORD_ENV;
 
-export function verifyPassword(pw: string): boolean {
-  if (!PASSWORD_IS_SET) return false;
-  return pw === PASSWORD;
+async function b64UrlToBytes(s: string): Promise<Uint8Array> {
+  const padded = s + "=".repeat((4 - (s.length % 4)) % 4);
+  const standard = padded.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(standard);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/**
+ * 使用 PBKDF2-HMAC-SHA256 验证密码。
+ * @param pw 用户提交的明文密码
+ * @param storedHash 存储的哈希字符串，格式 pbkdf2_sha256${iterations}${salt_b64url}${hash_b64url}
+ */
+async function verifyPbkdf2(pw: string, storedHash: string): Promise<boolean> {
+  const parts = storedHash.split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
+  const iterations = parseInt(parts[1], 10);
+  if (!Number.isFinite(iterations) || iterations < PBKDF2_ITERATIONS) return false;
+  const saltRaw = await b64UrlToBytes(parts[2]);
+  const expectedRaw = await b64UrlToBytes(parts[3]);
+  if (expectedRaw.byteLength < 16) return false;
+  // 显式拷贝到新的 ArrayBuffer 上，保证 TS 类型为 Uint8Array (ArrayBuffer buffer)
+  // 避免 lib.dom.d.ts 中 BufferSource 的 .buffer 属性要求为精确 ArrayBuffer 时报错
+  const salt = new Uint8Array(saltRaw);
+  const expectedHash = new Uint8Array(expectedRaw);
+
+  const pwKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(pw),
+    { name: "PBKDF2" },
+    false,
+    ["deriveBits"],
+  );
+  const derivedBits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    pwKey,
+    expectedHash.byteLength * 8,
+  );
+  const derived = new Uint8Array(derivedBits);
+  // 复用现有的 timingSafeEqual（字符串常量时间比较），先转 base64
+  const bytesToB64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
+  return timingSafeEqual(bytesToB64(derived), bytesToB64(expectedHash));
+}
+
+export async function verifyPassword(pw: string): Promise<boolean> {
+  if (!PASSWORD_HASH_IS_SET) return false;
+  return verifyPbkdf2(pw, AUTH_PASSWORD_ENV!);
 }
 
 export async function createCreatorToken(): Promise<string> {

@@ -31,8 +31,12 @@
   // GITEE_CLIENT_SECRET、MAIL_API_KEY、AUTH_PASSWORD）绝对不要写在这里，
   // 去 Cloudflare Dashboard → Pages 项目 → Environment variables 里
   // 用 Encrypt（加密变量）方式设置
+  //
+  // ⚠️ 重要：ALLOWED_USERNAMES 也必须在 Dashboard 的 Environment variables 中设置，
+  // 绝对不能在 wrangler.jsonc 中再次出现（即使是空字符串也行不通）——
+  // wrangler.jsonc 与 Dashboard 对同一变量重复定义会导致 Cloudflare Pages
+  // 构建直接失败（见项目历史教训：Duplicate environment variables cause deployment failures）
   "vars": {
-    "ALLOWED_USERNAMES": "",
     "NEXT_PUBLIC_USE_CF_STORAGE": "true",
     "NODE_ENV": "production"
   }
