@@ -1073,7 +1073,7 @@
           "en": "Tencent cloud computing platform for servers, CDN and domains"
         },
         "url": "https://cloud.tencent.com/",
-        "icon": "SiTencentcloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1087,7 +1087,7 @@
           "en": "Cloudflare admin panel for CDN, DNS and domain resolution"
         },
         "url": "https://dash.cloudflare.com/",
-        "icon": "SiCloudflare"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1101,7 +1101,7 @@
           "en": "Email API for developers, transactional email sending platform"
         },
         "url": "https://resend.com/onboarding",
-        "icon": "SiResend"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1115,7 +1115,7 @@
           "en": "Tencent Cloud EdgeOne edge hosting, AI Agent solution and static site CDN acceleration"
         },
         "url": "https://pages.edgeone.ai/zh/solutions/ai-agent?activity=eo_banner",
-        "icon": "SiTencentcloud"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -1129,7 +1129,7 @@
           "en": "ByteDance cloud platform with servers, AI, CDN, domains and cloud-native services"
         },
         "url": "https://www.volcengine.com/",
-        "icon": "SiBytedance"
+        "icon": "favicon"
       }
     ]
   }

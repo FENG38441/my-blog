@@ -151,7 +151,6 @@ const brandFallbackMap: Record<string, IconEntry> = {
   apple: resolveIconEntry("SiApple")!,
   docker: resolveIconEntry("SiDocker")!,
   alibaba: resolveIconEntry("SiAlibabacloud")!,
-  bytedance: resolveIconEntry("SiBytedance")!,
   deepseek: resolveIconEntry("SiDeepseek")!,
   tongyi: resolveIconEntry("SiAlibabacloud")!,
   qwen: resolveIconEntry("SiQwen")!,
@@ -173,7 +172,6 @@ const brandFallbackMap: Record<string, IconEntry> = {
   nvidia: resolveIconEntry("SiNvidia")!,
   intel: resolveIconEntry("SiIntel")!,
   qualcomm: resolveIconEntry("SiQualcomm")!,
-  cloudflare: resolveIconEntry("SiCloudflare")!,
 };
 
 function getDomain(url: string): string {
