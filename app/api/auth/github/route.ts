@@ -19,7 +19,6 @@ export async function GET(req: NextRequest) {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
-    scope: "user:email",
     state,
   });
 
@@ -30,6 +29,7 @@ export async function GET(req: NextRequest) {
   // 设置 state Cookie 用于回调验证（5分钟有效）
   res.cookies.set("oauth_state", state, {
     httpOnly: true,
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: 300,

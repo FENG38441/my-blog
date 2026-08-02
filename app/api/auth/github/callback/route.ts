@@ -91,6 +91,7 @@ export async function GET(req: NextRequest) {
     const res = NextResponse.redirect(new URL("/", req.url));
     res.cookies.set(VISITOR_COOKIE, cookieValue, {
       httpOnly: true,
+      secure: true,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,

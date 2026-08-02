@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
 
   res.cookies.set("oauth_state", state, {
     httpOnly: true,
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: 300,
