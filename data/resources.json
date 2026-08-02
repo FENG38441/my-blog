@@ -359,7 +359,7 @@
           "en": "Open-source AI image tool with custom generation workflows"
         },
         "url": "https://github.com/comfyanonymous/ComfyUI",
-        "icon": "SiGithub"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -373,7 +373,7 @@
           "en": "Overseas open-source AI project resource repo"
         },
         "url": "https://github.com/ZeroLu/awesome-nanobanana-pro",
-        "icon": "SiGithub"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -429,7 +429,7 @@
           "en": "AI video generation tool for text-to-video and creative shorts"
         },
         "url": "https://app.runwayml.com/video-tools/teams/guest/ai-tools/generate?mode=apps",
-        "icon": "SiRunwayml"
+        "icon": "favicon"
       },
       {
         "name": {
