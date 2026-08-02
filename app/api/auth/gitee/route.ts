@@ -6,7 +6,7 @@ import { randomHex, OAUTH_STATE_COOKIE } from "@/lib/auth";
 export async function GET(req: NextRequest) {
   const CLIENT_ID = process.env.GITEE_CLIENT_ID!;
   if (!CLIENT_ID) {
-    return NextResponse.redirect(new URL("/login?error=gitee_not_configured", req.url));
+    return NextResponse.json({ error: "gitee_not_configured" }, { status: 500 });
   }
 
   const from = req.nextUrl.searchParams.get("from") || "/";
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   });
   const authUrl = `https://gitee.com/oauth/authorize?${params.toString()}`;
 
-  const res = NextResponse.redirect(authUrl);
+  const res = NextResponse.json({ url: authUrl });
   res.cookies.set(OAUTH_STATE_COOKIE, `${state}::${from}`, {
     httpOnly: true,
     secure: true,

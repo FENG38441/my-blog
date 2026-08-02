@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 import { useMotion } from "@/components/MotionProvider";
 import { FaWandMagicSparkles, FaBan } from "react-icons/fa6";
@@ -36,6 +36,7 @@ export default function Navbar() {
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     fetch("/api/me")
@@ -55,6 +56,14 @@ export default function Navbar() {
     setCreator(false);
     setVisitor(null);
     router.refresh();
+  };
+
+  const handleOAuthLogin = async (provider: "github" | "gitee") => {
+    const res = await fetch(`/api/auth/${provider}?from=${encodeURIComponent(pathname)}`);
+    const data = await res.json();
+    if (data.url) {
+      window.location.href = data.url;
+    }
   };
 
   return (
@@ -252,18 +261,18 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <a
-                href="/api/auth/github"
+              <button
+                onClick={() => handleOAuthLogin("github")}
                 className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity"
               >
                 GitHub
-              </a>
-              <a
-                href="/api/auth/gitee"
+              </button>
+              <button
+                onClick={() => handleOAuthLogin("gitee")}
                 className="bg-red-600 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity"
               >
                 Gitee
-              </a>
+              </button>
             </div>
           )}
         </div>

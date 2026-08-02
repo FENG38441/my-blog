@@ -10,6 +10,14 @@ function LoginForm() {
   const from = params.get("from") || "/";
   const oauthError = params.get("error");
 
+  const handleOAuthLogin = async (provider: "github" | "gitee") => {
+    const res = await fetch(`/api/auth/${provider}?from=${encodeURIComponent(from)}`);
+    const data = await res.json();
+    if (data.url) {
+      window.location.href = data.url;
+    }
+  };
+
   return (
     <div className="min-h-[60vh] flex items-center justify-center">
       <div className="w-[380px] bg-white rounded-lg shadow p-8">
@@ -29,7 +37,7 @@ function LoginForm() {
         <div className="space-y-3">
           {/* GitHub OAuth */}
           <button
-            onClick={() => { window.location.href = `/api/auth/github?from=${encodeURIComponent(from)}`; }}
+            onClick={() => handleOAuthLogin("github")}
             className="flex items-center justify-center gap-2 w-full bg-gray-900 text-white py-2.5 rounded-md text-sm font-medium hover:opacity-90"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -40,7 +48,7 @@ function LoginForm() {
 
           {/* Gitee OAuth */}
           <button
-            onClick={() => { window.location.href = `/api/auth/gitee?from=${encodeURIComponent(from)}`; }}
+            onClick={() => handleOAuthLogin("gitee")}
             className="flex items-center justify-center gap-2 w-full bg-red-600 text-white py-2.5 rounded-md text-sm font-medium hover:opacity-90"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

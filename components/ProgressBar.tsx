@@ -56,6 +56,9 @@ export default function ProgressBar() {
       // 跨域链接：放行走浏览器默认行为
       if (dest.origin !== window.location.origin) return;
 
+      // OAuth 登录链接：放行走浏览器原生跳转，保证重定向链路正常工作
+      if (dest.pathname.startsWith("/api/auth")) return;
+
       // 指向当前路径 & 相同 search 的链接不触发，避免原地刷新
       const samePath =
         dest.pathname === window.location.pathname &&
