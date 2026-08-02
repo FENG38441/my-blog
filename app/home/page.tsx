@@ -21,7 +21,7 @@ export default async function HomePage() {
   const latestWorks = allWorks.slice(0, 4);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-16">
       <Hero
         title={t("home.heroTitle")}
         desc={t("home.heroDesc")}
