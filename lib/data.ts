@@ -247,23 +247,29 @@ export async function updateUserWorkAsync(
   id: string,
   partial: Partial<Video & Article>
 ): Promise<boolean> {
+  // D1 环境：直接操作 D1，本地 JSON 仅同步
+  if (storage.useD1) {
+    await updateUserWorkD1(id, partial);
+    // 同步本地 JSON（如果可用）
+    const store = storage.readLocal();
+    const v = store.works.videos.find((x) => x.id === id);
+    if (v) { Object.assign(v, partial); storage.writeLocal(store); return true; }
+    const a = store.works.articles.find((x) => x.id === id);
+    if (a) { Object.assign(a, partial); storage.writeLocal(store); return true; }
+    return true; // D1 已更新，即使本地 JSON 找不到也视为成功
+  }
+  // 本地 JSON 回退
   const store = storage.readLocal();
   const v = store.works.videos.find((x) => x.id === id);
   if (v) {
     Object.assign(v, partial);
     storage.writeLocal(store);
-    await updateUserWorkD1(id, partial).catch((e) =>
-      console.warn("[D1] updateUserWork 失败：", e)
-    );
     return true;
   }
   const a = store.works.articles.find((x) => x.id === id);
   if (a) {
     Object.assign(a, partial);
     storage.writeLocal(store);
-    await updateUserWorkD1(id, partial).catch((e) =>
-      console.warn("[D1] updateUserWork 失败：", e)
-    );
     return true;
   }
   return false;
@@ -329,6 +335,21 @@ export function deleteUserWork(id: string): boolean {
 }
 
 export async function deleteUserWorkAsync(id: string): Promise<boolean> {
+  // D1 环境：直接操作 D1
+  if (storage.useD1) {
+    await deleteUserWorkD1(id);
+    // 同步本地 JSON（如果可用）
+    const store = storage.readLocal();
+    const beforeV = store.works.videos.length;
+    store.works.videos = store.works.videos.filter((x) => x.id !== id);
+    const beforeA = store.works.articles.length;
+    store.works.articles = store.works.articles.filter((x) => x.id !== id);
+    if (store.works.videos.length !== beforeV || store.works.articles.length !== beforeA) {
+      storage.writeLocal(store);
+    }
+    return true; // D1 已删除，视为成功
+  }
+  // 本地 JSON 回退
   const store = storage.readLocal();
   const beforeV = store.works.videos.length;
   store.works.videos = store.works.videos.filter((x) => x.id !== id);
@@ -338,9 +359,6 @@ export async function deleteUserWorkAsync(id: string): Promise<boolean> {
     store.works.videos.length !== beforeV || store.works.articles.length !== beforeA;
   if (changed) {
     storage.writeLocal(store);
-    await deleteUserWorkD1(id).catch((e) =>
-      console.warn("[D1] deleteUserWork 失败：", e)
-    );
     return true;
   }
   return false;
