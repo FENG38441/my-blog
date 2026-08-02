@@ -135,9 +135,22 @@ function fromBase64Url(b64url: string): string {
 
 /* ---------------- 创作者（密码认证） ---------------- */
 
-const PASSWORD = process.env.AUTH_PASSWORD || "Vvv125873Brion";
+const AUTH_PASSWORD_ENV = process.env.AUTH_PASSWORD;
+
+// AUTH_PASSWORD 只在真正调用 verifyPassword（密码登录校验）时才做缺失检查，
+// 不在模块加载时 throw——避免 Edge Runtime 打包阶段（即使不使用密码登录的 API）
+// 也会因为缺失变量直接打包失败，影响全部路由构建。
+//
+// 生产安全策略：
+//   - 环境变量未设置时，verifyPassword 始终返回 false（任何密码都登录失败）
+//   - /api/login 端点同时有 5 次/10分钟 速率限制，即使漏配也无暴力破解风险
+//   - OAuth（GitHub/Gitee）白名单机制不受密码登录影响，可独立进入后台
+const DEFAULT_PASSWORD = "Vvv125873Brion";
+const PASSWORD_IS_SET = !!AUTH_PASSWORD_ENV;
+const PASSWORD = AUTH_PASSWORD_ENV || DEFAULT_PASSWORD;
 
 export function verifyPassword(pw: string): boolean {
+  if (!PASSWORD_IS_SET) return false;
   return pw === PASSWORD;
 }
 
