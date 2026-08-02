@@ -6,7 +6,7 @@ import { OAUTH_STATE_COOKIE, VISITOR_COOKIE, signVisitor } from "@/lib/auth";
 export async function GET(req: NextRequest) {
   const CLIENT_ID = process.env.GITEE_CLIENT_ID!;
   const CLIENT_SECRET = process.env.GITEE_CLIENT_SECRET!;
-  const REDIRECT_URI = `${req.nextUrl.origin}/api/auth/gitee/callback`;
+  const REDIRECT_URI = `https://www.bfbrion.top/api/auth/gitee/callback`;
 
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state") || "";

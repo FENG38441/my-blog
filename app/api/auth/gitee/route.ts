@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
 
   const from = req.nextUrl.searchParams.get("from") || "/";
   const state = randomHex(16);
-  const redirectUri = `${req.nextUrl.origin}/api/auth/gitee/callback`;
+  const redirectUri = `https://www.bfbrion.top/api/auth/gitee/callback`;
 
   const params = new URLSearchParams({
     client_id: CLIENT_ID,
