@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/LanguageProvider";
@@ -125,9 +126,9 @@ export default function EngagementBar({ workId }: { workId: string }) {
       ) : (
         <div className="mb-6 text-sm text-gray-500">
           {t("commentLoginPre")}
-          <a href="/api/auth/github" className="text-primary hover:underline mx-1">GitHub</a>
-          /
-          <a href="/api/auth/gitee" className="text-primary hover:underline mx-1">Gitee</a>
+          <Link href="/login" className="text-primary hover:underline mx-1">
+            {t("nav.login")}
+          </Link>
           {t("commentLoginPost")}
         </div>
       )}

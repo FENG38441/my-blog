@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 import { useMotion } from "@/components/MotionProvider";
 import { FaWandMagicSparkles, FaBan } from "react-icons/fa6";
@@ -36,7 +36,6 @@ export default function Navbar() {
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     fetch("/api/me")
@@ -252,20 +251,12 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <a
-                href={`/api/auth/github?from=${encodeURIComponent(pathname)}`}
-                className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity inline-block"
-              >
-                GitHub
-              </a>
-              <a
-                href={`/api/auth/gitee?from=${encodeURIComponent(pathname)}`}
-                className="bg-red-600 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity inline-block"
-              >
-                Gitee
-              </a>
-            </div>
+            <Link
+              href="/login"
+              className="hover:text-primary transition-colors text-sm font-medium"
+            >
+              {t("nav.login")}
+            </Link>
           )}
         </div>
       </nav>
