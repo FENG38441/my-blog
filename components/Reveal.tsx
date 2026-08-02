@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useMotion } from "@/components/MotionProvider";
 
 interface RevealProps {
   children: React.ReactNode;
@@ -17,13 +16,8 @@ export default function Reveal({
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
-  const { reduced } = useMotion();
 
   useEffect(() => {
-    if (reduced) {
-      setShown(true);
-      return;
-    }
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -37,7 +31,7 @@ export default function Reveal({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [reduced]);
+  }, []);
 
   return (
     <div

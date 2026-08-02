@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
-import { useMotion } from "@/components/MotionProvider";
-import { FaWandMagicSparkles, FaBan } from "react-icons/fa6";
 
 const links = [
   { href: "/home", key: "nav.home" },
@@ -29,7 +27,6 @@ interface Visitor {
 
 export default function Navbar() {
   const { t, locale, setLocale } = useI18n();
-  const { reduced, toggle } = useMotion();
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -131,19 +128,6 @@ export default function Navbar() {
               {t(l.key)}
             </Link>
           ))}
-
-          <button
-            onClick={toggle}
-            aria-pressed={reduced}
-            aria-label={reduced ? "开启动效" : "关闭动效"}
-            className="inline-flex items-center gap-1 border border-gray-300 rounded-md px-2 py-1 text-xs text-gray-600 hover:border-primary hover:text-primary transition-colors"
-          >
-            {reduced ? <FaBan /> : <FaWandMagicSparkles />}
-            <span className="hidden sm:inline">
-              {reduced ? "动效关" : "动效开"}
-            </span>
-          </button>
-
           <div className="relative" onMouseLeave={() => setLangOpen(false)}>
             <button
               onClick={() => setLangOpen((v) => !v)}

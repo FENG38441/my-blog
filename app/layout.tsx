@@ -7,7 +7,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProgressBar from "@/components/ProgressBar";
 import { LanguageProvider } from "@/components/LanguageProvider";
-import { MotionProvider } from "@/components/MotionProvider";
 import { getLocale, getT } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,13 +31,11 @@ export default function RootLayout({
       <body className="bg-bg text-gray-800">
         <ProgressBar />
         <LanguageProvider>
-          <MotionProvider>
-            <Navbar />
-            <main className="w-[1200px] mx-auto pt-24 pb-16 min-h-screen">
-              {children}
-            </main>
-            <Footer />
-          </MotionProvider>
+          <Navbar />
+          <main className="w-[1200px] mx-auto pt-24 pb-16 min-h-screen">
+            {children}
+          </main>
+          <Footer />
         </LanguageProvider>
       </body>
     </html>

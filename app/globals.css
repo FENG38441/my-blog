@@ -336,25 +336,6 @@ body {
 }
 
 /* ============================================================
-   无障碍：尊重系统“减少动态效果” + 手动减弱开关
-   降级时直接呈现终态，不隐藏内容、不停留动画
-   ============================================================ */
-/* 减弱动效完全由 .reduce-motion 类控制（由 MotionProvider 依据
-   系统“减少动态效果”偏好初始化，或用户手动开关），
-   以便用户可一键覆盖系统默认值，让动画真正“播放”起来 */
-.reduce-motion .hero-bg {
-  display: none;
-}
-.reduce-motion .hero *,
-.reduce-motion .reveal {
-  animation: none !important;
-  transition: none !important;
-  opacity: 1 !important;
-  transform: none !important;
-  filter: none !important;
-}
-
-/* ============================================================
    全局平滑滚动
    ============================================================ */
 html {
@@ -466,37 +447,7 @@ nav a:hover,
   transform: translateY(-1px);
 }
 
-/* ============================================================
-   减弱动效模式：禁用新增动效
-   ============================================================ */
-.reduce-motion html {
-  scroll-behavior: auto;
-}
-.reduce-motion a.block.p-4.bg-white.border,
-.reduce-motion .resource-card,
-.reduce-motion .card,
-.reduce-motion .tool-card,
-.reduce-motion a.block.bg-white.rounded-lg.shadow,
-.reduce-motion a.block.bg-white.rounded-xl.shadow,
-.reduce-motion a.group.block.bg-white.rounded-lg.shadow,
-.reduce-motion button,
-.reduce-motion .btn,
-.reduce-motion .button,
-.reduce-motion nav a,
-.reduce-motion .nav-link {
-  transition: none !important;
-  transform: none !important;
-  box-shadow: none !important;
-  border-color: transparent !important;
-}
-.reduce-motion a.block.p-4.bg-white.border {
-  border-color: #e5e7eb !important;
-}
-.reduce-motion .avatar,
-.reduce-motion .profile-img {
-  animation: none !important;
-  box-shadow: none !important;
-}
+
 
 /* ============================================================
    暗色模式 - 资源工具图标规范
