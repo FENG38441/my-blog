@@ -69,7 +69,7 @@ export default function ManageClient({ works }: Props) {
 
   const remove = async (id: string) => {
     if (!confirm(t("manage.confirmDelete"))) return;
-    const res = await fetch(`/api/works/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/works/${id}`, { method: "DELETE" });
     if (res.ok) {
       setList((l) => l.filter((w) => w.id !== id));
     } else {
