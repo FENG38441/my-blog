@@ -65,8 +65,6 @@ export function getOwnerUsernames(): Set<string> {
 
 /** 访客会话 Cookie */
 export const VISITOR_COOKIE = "myblog_visitor";
-/** OAuth state 防 CSRF Cookie */
-export const OAUTH_STATE_COOKIE = "myblog_oauth_state";
 /** 创作者会话 Cookie（密码登录） */
 export const SESSION_COOKIE = "myblog_session";
 
@@ -74,20 +72,8 @@ export interface VisitorProfile {
   login: string;
   name: string;
   avatar: string;
-  /** Primary email from OAuth provider */
   email: string;
-  /** OAuth provider: "github" | "gitee" */
   provider?: string;
-  /** OAuth access token for fetching full profile data on-demand */
-  accessToken?: string;
-  /** OAuth refresh token (Gitee) for renewing expired access tokens */
-  refreshToken?: string;
-}
-
-interface VisitorPayload extends VisitorProfile {
-  exp: number;
-  /** Unix timestamp (ms) when the access token expires, 0 = never */
-  tokenExpiresAt?: number;
 }
 
 export interface Session {
@@ -177,18 +163,7 @@ export async function verifyCreator(token?: string): Promise<boolean> {
   }
 }
 
-/* ---------------- 访客（OAuth） ---------------- */
-
-export async function signVisitor(profile: VisitorProfile & { tokenExpiresAt?: number }): Promise<string> {
-  const payload: VisitorPayload = {
-    ...profile,
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
-    tokenExpiresAt: profile.tokenExpiresAt || 0,
-  };
-  const data = JSON.stringify(payload);
-  const sig = await hmacSha256(getSecret(), data);
-  return `${toBase64Url(data)}.${sig}`;
-}
+/* ---------------- 访客会话 ---------------- */
 
 export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | null> {
   if (!cookie) return null;
@@ -198,16 +173,14 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
   const expectedSig = await hmacSha256(getSecret(), fromBase64Url(dataB64));
   if (!timingSafeEqual(sig, expectedSig)) return null;
   try {
-    const payload = JSON.parse(fromBase64Url(dataB64)) as VisitorPayload;
+    const payload = JSON.parse(fromBase64Url(dataB64)) as VisitorProfile & { exp: number };
     if (payload.exp <= Date.now()) return null;
     return {
       login: payload.login,
-        name: payload.name,
-        avatar: payload.avatar,
-        email: payload.email || "",
-        provider: payload.provider,
-        accessToken: payload.accessToken,
-        refreshToken: payload.refreshToken,
+      name: payload.name,
+      avatar: payload.avatar,
+      email: payload.email || "",
+      provider: payload.provider,
     };
   } catch {
     return null;
