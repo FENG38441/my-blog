@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
     redirect_uri: redirectUri,
     response_type: "code",
     scope: "user_info emails",
+    prompt: "consent",
     state,
   });
 
