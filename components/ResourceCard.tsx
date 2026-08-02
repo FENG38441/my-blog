@@ -135,16 +135,6 @@ function resolveIconEntry(iconName?: string): IconEntry | null {
 }
 
 const brandFallbackMap: Record<string, IconEntry> = {
-  youtube: resolveIconEntry("SiYoutube")!,
-  tiktok: resolveIconEntry("SiTiktok")!,
-  "x.com": resolveIconEntry("SiX")!,
-  twitter: resolveIconEntry("SiX")!,
-  instagram: resolveIconEntry("SiInstagram")!,
-  facebook: resolveIconEntry("SiFacebook")!,
-  linkedin: resolveIconEntry("SiLinkedin")!,
-  telegram: resolveIconEntry("SiTelegram")!,
-  threads: resolveIconEntry("SiThreads")!,
-  pinterest: resolveIconEntry("SiPinterest")!,
   discord: resolveIconEntry("SiDiscord")!,
   spotify: resolveIconEntry("SiSpotify")!,
   apple: resolveIconEntry("SiApple")!,

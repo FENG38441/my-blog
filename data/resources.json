@@ -93,7 +93,7 @@
           "en": "Overseas short-video platform for cross-border creation and traffic"
         },
         "url": "https://www.tiktok.com",
-        "icon": "SiTiktok"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -107,7 +107,7 @@
           "en": "Long-video platform for tutorials and reference footage"
         },
         "url": "https://www.youtube.com",
-        "icon": "SiYoutube"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -121,7 +121,7 @@
           "en": "Photo & short-video social platform for brand showcase and inspiration"
         },
         "url": "https://www.instagram.com",
-        "icon": "SiInstagram"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -135,7 +135,7 @@
           "en": "Social platform for DTC traffic, e-commerce and community ops"
         },
         "url": "https://www.facebook.com",
-        "icon": "SiFacebook"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -149,7 +149,7 @@
           "en": "News & social platform for trends and overseas creators"
         },
         "url": "https://x.com",
-        "icon": "SiX"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -163,7 +163,7 @@
           "en": "Image inspiration platform for design assets and creative references"
         },
         "url": "https://www.pinterest.com",
-        "icon": "SiPinterest"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -177,7 +177,7 @@
           "en": "Meta's text-based social platform for short posts and discussions"
         },
         "url": "https://www.threads.com/login",
-        "icon": "SiThreads"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -191,7 +191,7 @@
           "en": "Professional social network for career, industry news and biz growth"
         },
         "url": "https://www.linkedin.com",
-        "icon": "SiLinkedin"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -205,7 +205,7 @@
           "en": "Instant messaging platform for channels, communities and file sharing"
         },
         "url": "https://telegram.org",
-        "icon": "SiTelegram"
+        "icon": "favicon"
       },
       {
         "name": {
