@@ -250,14 +250,7 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-          ) : (
-            <Link
-              href="/login"
-              className="hover:text-primary transition-colors text-sm font-medium"
-            >
-              {t("nav.login")}
-            </Link>
-          )}
+          ) : null}
         </div>
       </nav>
     </header>

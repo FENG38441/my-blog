@@ -12,9 +12,6 @@ function LoginForm() {
         <h1 className="text-xl font-bold text-gray-900 mb-1 text-center">
           {t("login.title")}
         </h1>
-        <p className="text-xs text-gray-400 text-center">
-          {t("login.desc")}
-        </p>
       </div>
     </div>
   );
