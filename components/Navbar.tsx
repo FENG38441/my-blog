@@ -35,6 +35,7 @@ export default function Navbar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
+  const [loginLoading, setLoginLoading] = useState<string | null>(null);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -59,10 +60,19 @@ export default function Navbar() {
   };
 
   const handleOAuthLogin = async (provider: "github" | "gitee") => {
-    const res = await fetch(`/api/auth/${provider}?from=${encodeURIComponent(pathname)}`);
-    const data = await res.json();
-    if (data.url) {
-      window.location.href = data.url;
+    setLoginLoading(provider);
+    try {
+      const res = await fetch(`/api/auth/${provider}?from=${encodeURIComponent(pathname)}`);
+      const data = await res.json();
+      if (data.url) {
+        window.location.assign(data.url);
+      } else {
+        console.error("OAuth login: no url in response", data);
+        setLoginLoading(null);
+      }
+    } catch (err) {
+      console.error("OAuth login failed:", err);
+      setLoginLoading(null);
     }
   };
 
@@ -263,15 +273,17 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleOAuthLogin("github")}
-                className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity"
+                disabled={!!loginLoading}
+                className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                GitHub
+                {loginLoading === "github" ? "..." : "GitHub"}
               </button>
               <button
                 onClick={() => handleOAuthLogin("gitee")}
-                className="bg-red-600 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity"
+                disabled={!!loginLoading}
+                className="bg-red-600 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                Gitee
+                {loginLoading === "gitee" ? "..." : "Gitee"}
               </button>
             </div>
           )}
