@@ -35,7 +35,6 @@ export default function Navbar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
-  const [loginLoading, setLoginLoading] = useState<string | null>(null);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -57,23 +56,6 @@ export default function Navbar() {
     setCreator(false);
     setVisitor(null);
     router.refresh();
-  };
-
-  const handleOAuthLogin = async (provider: "github" | "gitee") => {
-    setLoginLoading(provider);
-    try {
-      const res = await fetch(`/api/auth/${provider}?from=${encodeURIComponent(pathname)}`);
-      const data = await res.json();
-      if (data.url) {
-        window.location.assign(data.url);
-      } else {
-        console.error("OAuth login: no url in response", data);
-        setLoginLoading(null);
-      }
-    } catch (err) {
-      console.error("OAuth login failed:", err);
-      setLoginLoading(null);
-    }
   };
 
   return (
@@ -271,20 +253,18 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleOAuthLogin("github")}
-                disabled={!!loginLoading}
-                className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
+              <a
+                href={`/api/auth/github?from=${encodeURIComponent(pathname)}`}
+                className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity inline-block"
               >
-                {loginLoading === "github" ? "..." : "GitHub"}
-              </button>
-              <button
-                onClick={() => handleOAuthLogin("gitee")}
-                disabled={!!loginLoading}
-                className="bg-red-600 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
+                GitHub
+              </a>
+              <a
+                href={`/api/auth/gitee?from=${encodeURIComponent(pathname)}`}
+                className="bg-red-600 text-white px-3 py-1.5 rounded-md text-xs hover:opacity-90 transition-opacity inline-block"
               >
-                {loginLoading === "gitee" ? "..." : "Gitee"}
-              </button>
+                Gitee
+              </a>
             </div>
           )}
         </div>
