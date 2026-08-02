@@ -215,7 +215,7 @@ const zh: Dict = {
 
   // 登录页
   "login.title": "登录",
-  "login.desc": "创作者使用密码登录；访客使用 GitHub / Gitee 一键登录",
+  "login.desc": "使用 GitHub / Gitee 一键登录",
   "login.github": "GitHub 登录",
   "login.gitee": "Gitee 登录",
   "login.creator": "创作者",
@@ -459,7 +459,7 @@ const hk: Dict = {
 
   // 登录页
   "login.title": "登入",
-  "login.desc": "創作者用密碼登入；訪客用 GitHub / Gitee 一鍵登入",
+  "login.desc": "用 GitHub / Gitee 一鍵登入",
   "login.github": "GitHub 登入",
   "login.gitee": "Gitee 登入",
   "login.creator": "創作者",
@@ -690,7 +690,7 @@ const en: Dict = {
   "preview.placeholder": "Preview will show here...",
 
   "login.title": "Sign In",
-  "login.desc": "Creators sign in with password; visitors with GitHub / Gitee.",
+  "login.desc": "Sign in with GitHub / Gitee.",
   "login.github": "Sign in with GitHub",
   "login.gitee": "Sign in with Gitee",
   "login.creator": "Creator",

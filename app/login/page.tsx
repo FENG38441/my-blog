@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 
@@ -8,40 +8,10 @@ function LoginForm() {
   const { t } = useI18n();
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
-  const [showPassword, setShowPassword] = useState(false);
-  const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-
   const errorKey = error ? `oauth.${error}` : "";
-  const displayError = errorKey ? t(errorKey) : errorMsg;
 
   const handleOAuthLogin = (provider: "github" | "gitee") => {
     window.location.assign(`/api/auth/${provider}`);
-  };
-
-  const handlePasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!password.trim()) return;
-    setSubmitting(true);
-    setErrorMsg("");
-    try {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      if (res.ok) {
-        window.location.assign("/");
-      } else {
-        const data = await res.json();
-        setErrorMsg(data.error || t("login.fail"));
-      }
-    } catch {
-      setErrorMsg(t("login.networkError"));
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   return (
@@ -55,7 +25,7 @@ function LoginForm() {
         </p>
 
         {/* OAuth 按钮 */}
-        <div className="space-y-3 mb-6">
+        <div className="space-y-3">
           <button
             onClick={() => handleOAuthLogin("github")}
             className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-[#24292e] text-white rounded-lg hover:bg-[#1b1f23] transition-colors text-sm font-medium"
@@ -77,47 +47,9 @@ function LoginForm() {
           </button>
         </div>
 
-        {/* 分割线 */}
-        <div className="flex items-center gap-4 mb-6">
-          <div className="flex-1 border-t border-gray-200" />
-          <span className="text-xs text-gray-400">{t("login.or")}</span>
-          <div className="flex-1 border-t border-gray-200" />
-        </div>
-
-        {/* 创作者密码登录 */}
-        {!showPassword ? (
-          <button
-            onClick={() => setShowPassword(true)}
-            className="w-full py-2.5 px-4 border border-gray-300 text-gray-600 rounded-lg hover:border-gray-400 hover:text-gray-800 transition-colors text-sm"
-          >
-            {t("login.creator")}
-          </button>
-        ) : (
-          <form onSubmit={handlePasswordLogin} className="space-y-3">
-            <label className="block text-xs font-medium text-gray-600">
-              {t("login.passwordLabel")}
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t("login.passwordPh")}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-colors"
-              autoFocus
-            />
-            <button
-              type="submit"
-              disabled={submitting || !password.trim()}
-              className="w-full py-2.5 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors text-sm font-medium"
-            >
-              {submitting ? t("login.submitting") : t("login.submit")}
-            </button>
-          </form>
-        )}
-
         {/* 错误提示 */}
-        {displayError && (
-          <p className="mt-4 text-sm text-red-500 text-center">{displayError}</p>
+        {errorKey && (
+          <p className="mt-6 text-sm text-red-500 text-center">{t(errorKey)}</p>
         )}
       </div>
     </div>
