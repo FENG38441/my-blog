@@ -196,10 +196,6 @@ function resolveResourceIcon(iconName?: string, domain?: string): IconEntry | nu
 function getFaviconUrl(domain: string, source: number): string {
   switch (source) {
     case 0:
-      return `https://icons.duckduckgo.com/ip3/${domain}.ico`;
-    case 1:
-      return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
-    case 2:
       return `https://favicon.im/${domain}`;
     default:
       return "";
@@ -208,22 +204,14 @@ function getFaviconUrl(domain: string, source: number): string {
 
 function handleFaviconError(
   e: React.SyntheticEvent<HTMLImageElement>,
-  domain: string,
-  name: string,
+  _domain: string,
+  _name: string,
 ) {
   const img = e.target as HTMLImageElement;
-  const currentSrc = img.dataset.faviconSource;
-  const nextSource = currentSrc ? parseInt(currentSrc) + 1 : 1;
-
-  if (nextSource <= 2) {
-    img.src = getFaviconUrl(domain, nextSource);
-    img.dataset.faviconSource = String(nextSource);
-  } else {
-    img.style.display = "none";
-    const fallback = img.parentElement!.querySelector(".favicon-fallback");
-    if (fallback) {
-      (fallback as HTMLElement).style.display = "";
-    }
+  img.style.display = "none";
+  const fallback = img.parentElement!.querySelector(".favicon-fallback");
+  if (fallback) {
+    (fallback as HTMLElement).style.display = "";
   }
 }
 
