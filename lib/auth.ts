@@ -187,6 +187,22 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
   }
 }
 
+/* ---------------- 创建访客 Cookie ---------------- */
+
+export async function createVisitorCookie(profile: VisitorProfile): Promise<string> {
+  const body = {
+    login: profile.login,
+    name: profile.name,
+    avatar: profile.avatar,
+    email: profile.email || "",
+    provider: profile.provider || "",
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7天有效期
+  };
+  const data = JSON.stringify(body);
+  const sig = await hmacSha256(getSecret(), data);
+  return `${toBase64Url(data)}.${sig}`;
+}
+
 /* ---------------- 会话 ---------------- */
 
 export async function getSession(req: Request): Promise<Session> {

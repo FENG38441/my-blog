@@ -163,7 +163,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* 仅登录后显示退出；未登录则显示登录入口 */}
+          {/* 登录状态按钮 */}
           {creator ? (
             <button
               onClick={handleLogout}
@@ -234,7 +234,14 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-          ) : null}
+          ) : (
+            <Link
+              href="/login"
+              className="hover:text-primary transition-colors text-sm font-medium"
+            >
+              {t("nav.login")}
+            </Link>
+          )}
         </div>
       </nav>
     </header>
