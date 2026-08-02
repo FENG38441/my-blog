@@ -1,24 +1,18 @@
 {
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "my-blog",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": ["nodejs_compat"],
-
-  // Next.js 先 `npm run build` 再 `npm run cf:build`（或 Cloudflare Pages 里跑两条命令）
-  // 输出目录给 Cloudflare Pages Functions 用
   "pages_build_output_dir": ".vercel/output/static",
 
-  // D1 数据库绑定：Pages 项目 → Settings → Functions → D1 database bindings
-  // Variable name 填 DB，Database 选已创建的 my-blog-db
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "my-blog-db",
-      "database_id": ""
+      "database_id": "c0f42e83-41fa-45cc-ab90-d6e46707e498"
     }
   ],
 
-  // R2 存储桶绑定：Pages 项目 → Settings → Functions → R2 bucket bindings
-  // Variable name 填 UPLOADS，Bucket 选已创建的 my-blog-uploads
   "r2_buckets": [
     {
       "binding": "UPLOADS",
@@ -27,17 +21,17 @@
     }
   ],
 
-  // 普通非敏感变量；⚠️ 敏感变量（AUTH_SECRET、GITHUB_CLIENT_SECRET、
-  // GITEE_CLIENT_SECRET、MAIL_API_KEY、AUTH_PASSWORD）绝对不要写在这里，
-  // 去 Cloudflare Dashboard → Pages 项目 → Environment variables 里
-  // 用 Encrypt（加密变量）方式设置
-  //
-  // ⚠️ 重要：ALLOWED_USERNAMES 也必须在 Dashboard 的 Environment variables 中设置，
-  // 绝对不能在 wrangler.jsonc 中再次出现（即使是空字符串也行不通）——
-  // wrangler.jsonc 与 Dashboard 对同一变量重复定义会导致 Cloudflare Pages
-  // 构建直接失败（见项目历史教训：Duplicate environment variables cause deployment failures）
   "vars": {
+    "ALLOWED_USERNAMES": "Vvv1940905115,dataspac",
+    "AUTH_SECRET": "3ec4651612b6e0f1ba6cff9381e9fa35dd9e624a37b90d74a411e63f9dd0e2a9",
+    "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
+    "GITHUB_CLIENT_SECRET": "61c6a14bc6f514097f12c97707ff02bf9c2541f0",
+    "GITEE_CLIENT_ID": "565066cd1a4eec90253bf94103fc53e710e1875a9d893bf7694d65a63a376490",
+    "GITEE_CLIENT_SECRET": "a4a80d1b0402822746804f04982a05c1b840238f9b511298a9990f83d07afd8a",
     "NEXT_PUBLIC_USE_CF_STORAGE": "true",
+    "MAIL_API_URL": "https://api.resend.com/emails",
+    "MAIL_TO": "1940905115@qq.com",
+    "MAIL_FROM": "onboarding@resend.dev",
     "NODE_ENV": "production"
   }
 }
