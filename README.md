@@ -1,341 +1,562 @@
-# MyBlog - 个人博客
-安全优化：后台路由修改为随机路径 /mgmt-7f3a-9b2c，新增 robots.txt 文件，禁止爬虫抓取站点资源
-资源调整：更新资源工具列表，移除 AI Sounds，新增10个实用工具链接
-文档更新：更新 README 文件，补充完整部署步骤与相关配置教程
-文档重构：重构 README 内容，完善 GitHub 对接 Cloudflare Pages 的整套部署流程
+# 创作者个人博客系统（Next.js + Cloudflare Pages）
 
-基于 **Next.js 14 (App Router) + TypeScript + Tailwind CSS**，部署在 **Cloudflare Pages**，使用 **D1 数据库** + **R2 对象存储** 的全栈个人博客。
-
-> 内容区固定宽度 **1200px** 居中，未做移动端 / 平板响应式适配。
+一个全功能的创作者个人博客，支持**视频/文章发布、GitHub/Gitee OAuth 登录、访客留言、作品点赞评论、资源工具导航**，部署在 Cloudflare Pages（全栈 Edge 运行时）。
 
 ---
 
-## 功能特性
+## 📦 技术栈
 
-- 首页（Hero + 最新作品）、作品列表、视频播放、文章详情
-- 创作者后台：发布作品（视频 / Markdown 文章）、管理作品、留言回复
-- 访客交互：留言对话、GitHub OAuth 登录、点赞、评论
-- 三语支持：简体中文 / 粤语 / English
-- 邮件通知：访客留言同步推送至创作者邮箱（Resend）
-- SEO：每页 `Metadata`，静态 + 动态渲染
-- 安全：后台路由随机化、敏感变量加密存储
-
----
-
-## 技术栈
-
-| 层级 | 技术 |
-|------|------|
-| 框架 | Next.js 14 (App Router, Edge Runtime) |
-| 语言 | TypeScript |
-| 样式 | Tailwind CSS |
-| 部署 | Cloudflare Pages |
-| 数据库 | Cloudflare D1（SQLite） |
-| 存储 | Cloudflare R2（文件上传） |
-| 认证 | 账号密码 + GitHub OAuth |
-| 邮件 | Resend API |
-| 视频 | react-player |
-| 图标 | react-icons |
+| 层级 | 技术 | 说明 |
+|---|---|---|
+| 框架 | Next.js 14 (App Router) | 全栈 React 框架，Edge Runtime 兼容 |
+| 样式 | Tailwind CSS 3 + TypeScript | 类型安全的原子化 CSS |
+| 部署 | Cloudflare Pages | 无服务器边缘函数 |
+| 数据库 | Cloudflare D1 (SQLite) | 作品/ 数据 | 本地开发回退到 data/*.json |
+| 对象存储 | Cloudflare R2 | 视频/图片上传存储 | 本地开发回退到 public/uploads |
+| 登录鉴权 | 自研 Web Crypto HMAC + Cookie | GitHub OAuth + Gitee OAuth | 无第三方 SDK，纯 Web 标准 |
+| 视频播放 | react-player + Range 请求 | 流式分段播放 206 | 支持进度条拖动 |
+| 图标 | simple-icons + 远程 favicon | 81 个官方品牌 Logo |
+| 邮件 | Resend API / MailChannels / SMTP | 留言邮件通知 |
+| 限流 | 内存速率限制器 | 每个 IP 按端点限流 |
 
 ---
 
-## 前置准备
+## 🎯 功能模块
 
-- **GitHub 账号**（代码托管 + OAuth 登录）
-- **Cloudflare 账号**（注册 [dash.cloudflare.com](https://dash.cloudflare.com)）
-- **Wrangler CLI**：`npm install -g wrangler`
+### 1. 作品管理（仅白名单用户）
+- **作品类型**：视频 (video) / 文章 (article)
+- **路由**：
+  - 前端：`/mgmt-7f3a-9b2c/works`（作品管理）、`/publish`（发布新作品）
+  - API：`/api/admin/works`（列表/创建）`、`/api/admin/works/[id]`（更新/删除）
+- 权限：三层防护
+  1. **Middleware 路由守卫** ([middleware.ts](middleware.ts)）— 拦截受保护路径
+  2. **API 白名单二次校验** — 每个 `/api/admin/* 端点独立校验
+  3. **前端 Navbar 隐藏入口** — 非白名单用户看不到「作品管理」菜单
+- **支持字段：标题、分类、子分类、标签（JSON 数组）、封面图、视频 URL、时长、文章正文（Markdown）、状态（published/draft/unpublished）
+
+### 2. OAuth 登录（GitHub + Gitee）
+- **路由**：
+  - 发起授权：`/api/auth/github`、`/api/auth/gitee`
+  - 回调处理：`/api/auth/github/callback`、`/api/auth/gitee/callback`
+  - 会话：`myblog_visitor` Cookie（HMAC-SHA256 签名，7 天有效期）
+- **GitHub OAuth 配置：**
+  - Scope：`read:user user:email`（读取个人信息 + 查看邮箱）
+  - 参数：`prompt: consent` —— 强制每次显示授权页
+- **Gitee OAuth 配置：**
+  - Scope：**不传递**（不传 scope 参数，强制每次显示授权页**
+  - 回调地址（必须精确匹配：`https://www.bfbrion.top/api/auth/gitee/callback`
+- **Cookie 内容：** 仅存储 `login`（用户名）和 `provider`（github/gitee），不存 token，**带 `secure: true`
+
+### 3. 访客留言 + 邮件通知
+- **路由**：`/contact` 页面，`/api/contact` API
+- **邮件方案**三选一（按优先级：
+  - 方案 A：**Resend API**（推荐，Edge 兼容，每月 100 封免费
+  - 方案 B：**MailChannels**（Cloudflare 免费，需 DNS SPF 验证）
+  - 方案 C：**SMTP**（仅本地 Node.js 可用，线上 Edge 不可用）
+
+### 4. 作品点赞 & 评论
+- 点赞：`/api/works/[id]/like
+- 评论：`/api/works/[id]/comments`（需 OAuth 登录）
+
+### 5. 资源工具导航
+- 81 个官方品牌 Logo，覆盖开发/设计/AI/效率/视频平台，懒加载
+
+### 6. 视频播放器
+- IntersectionObserver 懒加载（不进视口不发请求
+- Range 请求 206 Partial Content，支持进度条拖动
+- Poster 封面占位 + 淡入过渡
+- 移动端内联播放 playsInline
 
 ---
 
-## 一、Fork 项目到自己的 GitHub
+## 🚀 快速开始（本地开发）
 
-1. 打开 [Vvv1940905115/my-blog](https://github.com/Vvv1940905115/my-blog)
-2. 点击右上角 **Fork** → 复制到你的 GitHub 账户下
+### 前置要求
 
----
+- Node.js >= 18
+- npm >= 9
+-（可选）Cloudflare 账号 + Wrangler CLI（生产部署需要
 
-## 二、创建 Cloudflare 资源
-
-在命令行执行，先登录 Wrangler：
+### 步骤 1：安装依赖
 
 ```bash
+cd my-blog
+npm install
+```
+
+### 步骤 2：配置环境变量
+
+```bash
+# Windows 复制模板
+copy .env.example .env.local
+
+# macOS/Linux
+cp .env.example .env.local
+```
+
+编辑 `.env.local`，填写配置（详见下方「环境变量详解」）
+
+### 步骤 3：启动本地开发
+
+```bash
+# 纯本地模式（D1/R2，使用 data/*.json + public/uploads
+npm run dev
+
+# 打开浏览器访问
+# http://localhost:3000
+```
+
+> 💡 **本地开发开关**：`NEXT_PUBLIC_USE_CF_STORAGE=false`（数据存在 `data/*.json`，文件存 `public/uploads`
+
+---
+
+## 🔧 环境变量详解
+
+打开 `.env.example` 模板按 5 大类：
+
+### 1. 核心安全（必填
+
+| 变量 | 必填 | 说明 | 示例 |
+|---|---|---|---|
+| `AUTH_SECRET` | ✅ | 会话签名密钥，**长度必须 ≥ 32 字符** | 生产环境缺省直接报错 | 用 node -e "console.log(require('crypto').randomBytes(32).toString('hex') | 生成 |
+| `ALLOWED_USERNAMES` | ✅ | 创作者白名单（逗号分隔 GitHub login 和 Gitee username | `Vvv1940905115,dataspac` |
+
+### 2. GitHub OAuth（可选，不用留空
+
+| 变量 | 说明 |
+|---|---|
+| `GITHUB_CLIENT_ID` | GitHub OAuth App Client ID |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth App Client Secret |
+
+### 3. Gitee OAuth（可选，不用留空
+
+| 变量 | 说明 |
+|---|---|
+| `GITEE_CLIENT_ID` | Gitee OAuth 应用 Client ID |
+| `GITEE_CLIENT_SECRET` | Gitee OAuth 应用 Client Secret |
+
+### 4. 留言邮件通知（可选，可选
+
+**方案 A - Resend API（推荐
+
+| 变量 | 说明 | 示例 |
+|---|---|---|
+| `MAIL_API_URL` | 邮件 API 端点 | `https://api.resend.com/emails` |
+| `MAIL_API_KEY` | Resend API Key | `re_xxxxxxxxxxxxx` |
+| `MAIL_TO` | 收件人邮箱 | `1940905115@qq.com` |
+| `MAIL_FROM` | 发件人（本地调试用 `onboarding@resend.dev` |
+
+**方案 B - MailChannels（免费**
+
+| 变量 | 说明 |
+|---|---|
+| `MAILCHANNELS_ENABLED` | 设为 `true` 启用 |
+| `MAIL_TO` | 收件人邮箱 |
+| `MAIL_FROM` | 发件人（需验证的域名邮箱 |
+
+**方案 C - SMTP（仅本地
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `MAIL_HOST` | `smtp.qq.com` | SMTP 服务器 |
+| `MAIL_PORT` | `465` | SMTP 端口 |
+| `MAIL_SECURE` | `true` | 是否 SSL |
+| `MAIL_USER` | - | 发件邮箱 |
+| `MAIL_PASS` | - | 邮箱授权码（非密码 |
+| `MAIL_TO` | - | 收件人 |
+| `MAIL_FROM` | - | 发件人 |
+
+### 5. 存储开关
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `NEXT_PUBLIC_USE_CF_STORAGE` | `false` | `false`=本地 JSON + public/uploads<br>`true`=Cloudflare D1 + R2 |
+
+---
+
+## ☁️ Cloudflare 配置教程（生产部署）
+
+### 一、准备工作
+
+1. 注册 Cloudflare 账号：https://dash.cloudflare.com/
+2. 绑定你的域名（如需独立域名到 Cloudflare
+3. 安装 wrangler CLI 并登录：
+
+```bash
+npm install -g wrangler
 wrangler login
 ```
 
-### 2.1 创建 D1 数据库
+### 二、创建 D1 数据库
 
 ```bash
+# 1. 创建数据库（记下返回的 database_id
 wrangler d1 create my-blog-db
-```
 
-记录输出中的 `database_id`，稍后填入 `wrangler.jsonc`。
+# 2. 执行迁移文件初始化表结构
+# 本地（--local 是本地调试用）
+wrangler d1 execute my-blog-db --local --file=./migrations/0001_init.sql
+wrangler d1 execute my-blog-db --local --file=./migrations/0002_add_owner_status.sql
 
-### 2.2 初始化数据库表
-
-```bash
-# 生产环境执行建表
+# 生产（--remote）
 wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
+wrangler d1 execute my-blog-db --remote --file=./migrations/0002_add_owner_status.sql
 ```
 
-### 2.3 创建 R2 存储桶
+### 三、创建 R2 存储桶
 
 ```bash
+# 创建存储桶
 wrangler r2 bucket create my-blog-uploads
 ```
 
-### 2.4 创建 Cloudflare Pages 项目
+> R2 免费额度：10 GB 存储，每月 100 万次读取
 
-```bash
-wrangler pages project create my-blog --production-branch main
+### 四、配置 wrangler.jsonc
+
+项目根目录的 [wrangler.jsonc](file:///c:/Users/Brion/Desktop/my-blog/wrangler.jsonc) 填入：
+
+```json
+{
+  "name": "my-blog",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": ".vercel/output/static",
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "my-blog-db",
+      "database_id": "【上面创建 D1 返回的 ID】
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "my-blog-uploads",
+      "preview_bucket_name": "my-blog-uploads"
+    }
+  ],
+
+  "vars": {
+    "ALLOWED_USERNAMES": "Vvv1940905115,dataspac",
+    "NEXT_PUBLIC_USE_CF_STORAGE": "true",
+    "NODE_ENV": "production"
+  }
+}
 ```
 
-记录输出中的默认域名（如 `my-blog-xxx.pages.dev`）。
+> ⚠️ **重要：** `AUTH_SECRET`、`GITHUB_CLIENT_SECRET`、`GITEE_CLIENT_SECRET`、`MAIL_API_KEY` 等**敏感变量不要写在 wrangler.jsonc，在 Cloudflare Dashboard Pages 项目里配置。
 
 ---
 
-## 三、连接 GitHub 到 Cloudflare Pages
+## 🔐 OAuth 应用创建教程
 
-1. 打开 [Cloudflare Dashboard](https://dash.cloudflare.com) → **Workers & Pages**
-2. 点击 `my-blog` 项目 → **Settings → Build & deployments**
-3. 点击 **Connect Git repository** → 授权 GitHub → 选择你 Fork 的仓库
-4. 构建设置：
+### GitHub OAuth App 创建步骤
 
-| 配置项 | 值 |
-|--------|-----|
-| Framework preset | Next.js |
-| Build command | `npx @cloudflare/next-on-pages@1` |
-| Build output directory | `.vercel/output/static` |
-| Root directory | `/` |
-| Production branch | `main` |
+1. 打开：https://github.com/settings/developers → 「OAuth Apps」→「New OAuth App」
 
----
-
-## 四、GitHub OAuth 配置（可选）
-
-> 不配置则访客无法点赞/评论，其余功能不受影响。
-
-1. 打开 [GitHub Developer Settings](https://github.com/settings/developers) → **OAuth Apps** → **New OAuth App**
-2. 填写：
+2. 填写信息：
 
 | 字段 | 值 |
-|------|-----|
-| Application name | `MyBlog` |
-| Homepage URL | `https://my-blog-xxx.pages.dev`（换成你的 Pages 域名） |
-| Authorization callback URL | `https://my-blog-xxx.pages.dev/api/auth/github/callback` |
+|---|---|
+| Application name | 随意，例如「我的博客登录」 |
+| Homepage URL | `https://www.bfbrion.top` |
+| Application description | 可选 |
+| **Authorization callback URL** | `https://www.bfbrion.top/api/auth/github/callback` |
 
-3. 创建后复制 `Client ID`，点击 **Generate a new client secret** 复制 `Client Secret`
+> 本地调试时回调地址可以填 `http://localhost:3000/api/auth/github/callback`
+
+3. 点击「Register application」后，复制 **Client ID**，然后点击「Generate a new client secret」生成 **Client Secret**，填入环境变量。
+
+### Gitee OAuth 应用创建步骤
+
+1. 打开：https://gitee.com/oauth/applications → 「创建应用」
+
+2. 填写信息：
+
+| 字段 | 值 |
+|---|---|
+| 应用名称 | 随意 |
+| 应用描述 | 可选 |
+| 应用主页 | `https://www.bfbrion.top` |
+| 应用回调地址 | **⚠️ `https://www.bfbrion.top/api/auth/gitee/callback` |
+| 权限范围 `user_info` `emails`（默认勾选即可 |
+
+3. 创建后复制 Client ID 和 Client Secret，填入环境变量。
+
+> ⚠️ **Gitee 回调地址必须精确匹配**，不能有多余的斜杠，否则回调时会报「redirect_uri 不匹配」。
 
 ---
 
-## 五、Resend 邮件配置（可选）
+## 📤 部署到 Cloudflare Pages
 
-> 不配置则访客留言不发邮件，仅存入数据库。
+### 方式 A：Dashboard 连接 Git 仓库自动部署（推荐）
 
-1. 注册 [Resend](https://resend.com)
-2. 进入 **API Keys** → 创建 API Key
+1. 打开 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
+
+2. 选择你的 GitHub 仓库，配置：
+
+| 配置项 | 值 |
+|---|---|
+| **Build command** | `npm run build && npm run cf:build` |
+| **Build output directory** | `.vercel/output/static` |
+| **Root directory** | `/` (留空) |
+
+3. 在 **Environment variables (advanced) 添加所有变量：
+
+**非敏感变量（普通变量）：
+
+```
+ALLOWED_USERNAMES=Vvv1940905115,dataspac
+NEXT_PUBLIC_USE_CF_STORAGE=true
+NODE_ENV=production
+GITHUB_CLIENT_ID=【你的 GitHub Client ID】
+GITEE_CLIENT_ID=【你的 Gitee Client ID】
+MAIL_API_URL=https://api.resend.com/emails
+MAIL_TO=1940905115@qq.com
+MAIL_FROM=onboarding@resend.dev
+```
+
+**敏感变量（Encrypt 加密）：
+
+```
+AUTH_SECRET=【32 位以上随机字符串】
+GITHUB_CLIENT_SECRET=【你的 GitHub Client Secret】
+GITEE_CLIENT_SECRET=【你的 Gitee Client Secret】
+MAIL_API_KEY=【你的 Resend API Key（如用 Resend】
+```
+
+4. 点击 **Save and Deploy** 等待首次构建完成。
+
+5. 绑定 D1 和 R2：
+
+进入 Pages 项目 → **Settings** → **Functions**：
+
+- **D1 database bindings** → Add binding：
+  - Variable name：`DB`
+  - D1 database：选 `my-blog-db`
+
+- **R2 bucket bindings** → Add binding：
+  - Variable name：`UPLOADS`
+  - R2 bucket：选 `my-blog-uploads`
+
+绑定后**重新部署**（触发一次重新部署生效。
+
+### 方式 B：命令行手动部署
+
+```bash
+# 1. 构建
+npm run build
+npm run cf:build
+
+# 2. 部署
+npm run cf:deploy
+```
 
 ---
 
-## 六、Cloudflare Pages 环境变量
+## 📝 各端点速率限制
 
-进入 Cloudflare Dashboard → Workers & Pages → `my-blog` → **Settings → Environment variables**：
+| API 端点 | 限制 | 说明 |
+|---|---|---|
+| `POST /api/contact | 10 次/分钟 | 留言提交 |
+| `POST /api/upload | 5 次/分钟 | 文件上传 |
+| `GET /api/admin/* | 30 次/分钟 | 后台管理 API |
+| `POST /api/works/*/like` | 20 次/分钟 | 点赞 |
+| `POST /api/works/*/comments` | 10 次/分钟 | 评论 |
 
-### 纯文本变量（Plain text）
+> 这是 per-instance 内存限流，如需严格全局限流可在 Cloudflare Dashboard 开启 **Rate Limiting 规则。
 
-| 变量名 | 值 |
-|--------|-----|
-| `NEXT_PUBLIC_USE_CF_STORAGE` | `true` |
-| `GITHUB_CLIENT_ID` | 你的 GitHub Client ID |
-| `MAIL_API_URL` | `https://api.resend.com/emails` |
-| `MAIL_TO` | 你的收件邮箱 |
-| `MAIL_FROM` | `onboarding@resend.dev` |
+---
 
-### 加密密钥（Secret）
+## 🎨 路由列表
 
-> **重要**：以下四项必须设为 **Secret** 类型，防止仪表盘和 API 泄露。
+| 路径 | 页面/API | 说明 |
+|---|---|---|
+| `/home` | 页面 | 首页 |
+| `/about` | 页面 | 关于我 |
+| `/works` | 页面 | 作品总览 |
+| `/works/videos` | 页面 | 视频作品列表 |
+| `/works/articles` | 页面 | 文章作品列表 |
+| `/videos/[slug]` | 页面 | 视频播放详情页 |
+| `/works/articles/[slug]` | 页面 | 文章详情页 |
+| `/resources` | 页面 | 资源工具导航 |
+| `/contact` | 页面 | 访客留言 |
+| `/login` | 页面 | OAuth 登录页 |
+| `/profile` | 页面 | 个人资料（需登录） |
+| `/publish` | 页面 | 发布作品（需白名单） |
+| `/mgmt-7f3a-9b2c/works` | 页面 | 作品管理（需白名单） |
+| `/api/works` | API | 公开作品列表 |
+| `/api/works/[id]` | API | 作品详情 |
+| `/api/works/[id]/like` | API | 点赞/取消点赞 |
+| `/api/works/[id]/comments` | API | 评论列表/提交 |
+| `/api/contact` | API | 留言提交 |
+| `/api/contact/reply` | API | 留言回复（白名单） |
+| `/api/upload` | API | 文件上传（白名单） |
+| `/api/admin/works` | API | 作品管理 CRUD（白名单） |
+| `/api/auth/github` | API | GitHub OAuth 授权入口 |
+| `/api/auth/gitee` | API | Gitee OAuth 授权入口 |
+| `/api/login` | API | 会话查询 |
+| `/api/logout` | API | 登出 |
+| `/r2/[key]` | API | R2 文件代理（Range 支持） |
 
-| 变量名 | 值 | 说明 |
-|--------|-----|------|
-| `AUTH_PASSWORD` | 你设置的管理员密码 | 后台登录用，建议 8 位以上 |
-| `AUTH_SECRET` | 随机 32 字节 hex 串 | 会话签名密钥 |
-| `GITHUB_CLIENT_SECRET` | GitHub Client Secret | OAuth 认证 |
-| `MAIL_API_KEY` | Resend API Key | 邮件发送 |
+---
 
-**生成 `AUTH_SECRET`：**
+## ❓ 常见问题 FAQ
 
+### Q1：部署后打开页面报错「AUTH_SECRET 未设置」
+
+**原因**：生产环境 AUTH_SECRET 缺失或长度 < 32 字符。
+
+**解决**：
+1. Cloudflare Dashboard → Pages 项目 → Settings → Environment variables
+2. 添加变量名 `AUTH_SECRET`，值为 32 位以上随机 hex 字符串
+3. 勾选「Encrypt」加密
+4. 重新触发一次重新部署
+
+生成随机密钥命令：
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
----
+### Q2：Gitee 登录回调报错「redirect_uri 不匹配」
 
-## 七、Cloudflare Pages 绑定
+**原因**：Gitee OAuth 应用的回调地址与代码中动态拼接的不一致。
 
-进入 Cloudflare Dashboard → Workers & Pages → `my-blog` → **Settings → Functions → Bindings**：
-
-### D1 数据库
-
-| 变量名 | D1 数据库 |
-|--------|----------|
-| `DB` | `my-blog-db` |
-
-### R2 存储桶
-
-| 变量名 | R2 存储桶 |
-|--------|----------|
-| `UPLOADS` | `my-blog-uploads` |
-
----
-
-## 八、更新 wrangler.jsonc 中的 D1 数据库 ID
-
-打开项目中的 `wrangler.jsonc`，将 `d1_databases` 中的 `database_id` 替换为第二步创建 D1 时输出的 ID：
-
-```jsonc
-"d1_databases": [
-  {
-    "binding": "DB",
-    "database_name": "my-blog-db",
-    "database_id": "替换为你的database_id"
-  }
-]
+**解决**：Gitee 后台回调地址必须精确填写为：
 ```
+https://www.bfbrion.top/api/auth/gitee/callback
+```
+（注意末尾不要加斜杠，域名不要写错。
 
----
+### Q3：上传视频后拖动进度条重新下载整个视频？
 
-## 九、部署
+**原因**：R2 的 Range 请求没走了旧版本不支持 ReadableStream 分段，已在新版本修复，确保部署的版本 ≥ 2026-08-02 之后的代码。
 
-### 自动部署（推荐）
+### Q4：部署后 D1 数据查不到数据？
 
-完成以上配置后，每次 `git push` 到 `main` 分支，Cloudflare Pages 自动构建部署：
+**原因**：D1 绑定未生效或迁移未在远程执行。
 
+**解决**：
 ```bash
-git add .
-git commit -m "初始化部署"
-git push
+# 确认 D1 表是否创建
+wrangler d1 list
+# 执行远程迁移
+wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
+wrangler d1 execute my-blog-db --remote --file=./migrations/0002_add_owner_status.sql
+# 确认 Pages 项目 Functions 里绑定了 Variable name = `DB`
 ```
 
-### 手动触发
+### Q5：R2 上传后访问 404？
 
-Cloudflare Dashboard → `my-blog` → **Deployments** → 点击 **Deploy** 即可手动触发。
+**原因**：
+1. R2 绑定名不是 `UPLOADS`
+2. `NEXT_PUBLIC_USE_CF_STORAGE` 未设为 `true`
 
-### 部署后访问
+### Q6：HTTPS 环境下登录后刷新就退出？
 
-- 默认域名：`https://my-blog-xxx.pages.dev`
-- 首次访问会跳转到 `/home` 首页
+**原因**：Cookie 的 secure 标志在非 HTTPS 下不保存。
+
+**解决**：本地开发用 `http://localhost`（localhost 不受 secure 影响，生产必须是 HTTPS。
+
+### Q7：视频播放很卡？
+
+**优化建议**：
+
+1. **视频文件压缩**（最重要：
+```bash
+ffmpeg -i input.mp4 -c:v libx264 -preset medium -crf 28 ^
+  -c:a aac -b:a 128k -movflags +faststart ^
+  -vf "scale=-2:720" output_720p.mp4
+```
+- `-movflags +faststart` 必加，把 moov atom 移到文件头，浏览器边下边播
+- CRF 28 是画质和体积的平衡点
+- 分辨率建议 720p 或 1080p
+
+2. **R2 绑定自定义域名**（如 cdn.bfbrion.top），视频 URL 直接走 CDN 域名直连 R2，省代理跳 Pages Function 中转
+
+3. **Cloudflare Cache Rules** 缓存规则：
+   针对 `*.mp4`、`*.webm` 设置：
+   - Cache Level: Cache Everything
+   - Edge TTL: 7 天
+   - Browser TTL: 1 天
+
+### Q8：GitHub/Gitee 登录按钮不显示？
+
+**原因**：对应 Client ID 未配置。
+
+**解决**：环境变量中配置了 `GITHUB_CLIENT_ID` 才会显示 GitHub 登录按钮，Gitee 同理。
 
 ---
 
-## 十、绑定自定义域名（可选）
-
-1. 在 Cloudflare 首页 **Add a site** 添加你的域名
-2. 进入 `my-blog` → **Custom domains** → **Set up a custom domain**
-3. 输入域名，DNS 自动配置，等待 SSL 生效即可
-
----
-
-## 十一、开始使用
-
-### 创作者登录
-
-1. 访问 `https://你的域名/login`
-2. 点击「创作者」，输入 `AUTH_PASSWORD` 设置的密码
-3. 登录后导航栏出现「发布作品」和「管理作品」
-
-### 访客登录
-
-1. 访问登录页，点击「GitHub 登录」
-2. 授权后可点赞和评论
-
----
-
-## 十二、项目结构
+## 📁 项目目录结构
 
 ```
-.
-├── app/
-│   ├── home/page.tsx                 # 首页
-│   ├── about/page.tsx                # 关于
-│   ├── contact/page.tsx              # 留言联系
-│   ├── login/page.tsx                # 登录
-│   ├── resources/page.tsx            # 资源工具
-│   ├── publish/page.tsx              # 发布作品（需登录）
-│   ├── mgmt-7f3a-9b2c/page.tsx       # 后台管理（随机路径）
-│   ├── works/                        # 作品列表 + 分类
-│   ├── videos/[slug]/page.tsx        # 视频播放页
-│   ├── r2/[key]/route.ts             # R2 文件代理
-│   └── api/                          # 所有 API 路由
-│       ├── auth/github/              # GitHub OAuth
-│       ├── contact/                  # 留言 CRUD
-│       ├── login/route.ts            # 密码登录
-│       ├── logout/route.ts           # 登出
-│       ├── me/route.ts               # 当前会话
-│       ├── upload/route.ts           # 文件上传
-│       └── works/                    # 作品 CRUD + 点赞/评论
-├── components/                       # React 组件
-├── lib/                              # 服务端工具库
-│   ├── auth.ts                       # HMAC 认证 + Cookie 会话
-│   ├── data.ts                       # D1 / JSON 双模数据读写
-│   ├── db.ts                         # D1 抽象层
-│   ├── engagement.ts                 # 点赞 + 评论
-│   ├── i18n.ts                       # 三语翻译（zh/hk/en）
-│   ├── mail.ts                       # Resend / MailChannels / SMTP
-│   ├── messages.ts                   # 留言管理
-│   ├── slug.ts                       # URL slug 生成
-│   └── storage.ts                    # R2 / 本地文件存储
-├── migrations/0001_init.sql          # D1 建表 SQL
-├── data/                             # 本地 JSON 数据（开发 fallback）
-├── public/robots.txt                 # 爬虫规则
-├── wrangler.jsonc                    # Cloudflare 配置
-├── .env.example                      # 环境变量模板
+my-blog/
+├── app/                          # Next.js App Router
+│   ├── about/                   # 关于我
+│   ├── api/                      # API Routes（Edge Runtime）
+│   │   ├── admin/works/          # 作品管理 API（白名单保护）
+│   │   ├── auth/                 # OAuth 登录（github + gitee）
+│   │   ├── contact/              # 留言 + 回复
+│   │   ├── upload/               # 文件上传
+│   │   └── works/                # 公开作品 API（点赞/评论）
+│   ├── contact/                  # 留言页
+│   ├── home/                     # 首页
+│   ├── login/                    # 登录页
+│   ├── mgmt-7f3a-9b2c/works/     # 作品管理页（白名单）
+│   ├── profile/                  # 个人资料
+│   ├── publish/                  # 发布页
+│   ├── r2/[key]/                # R2 文件代理（Range 支持）
+│   ├── resources/                # 资源工具页
+│   ├── videos/[slug]/            # 视频播放页
+│   ├── works/                    # 作品列表页
+│   ├── globals.css              # 全局样式
+│   └── layout.tsx               # 根布局
+├── components/                   # React 组件
+│   ├── VideoPlayer.tsx          # 视频播放器（懒加载 + Range）
+│   ├── Navbar.tsx               # 导航栏
+│   ├── Footer.tsx               # 页脚
+│   ├── PublishForm.tsx          # 发布表单
+│   ├── ResourceCard.tsx         # 资源卡片（品牌 Logo）
+│   └── ...
+├── lib/                          # 业务逻辑库
+│   ├── auth.ts                  # 认证 & 会话 & 白名单
+│   ├── db.ts                    # D1 + JSON fallback
+│   ├── storage.ts               # R2 + public/uploads fallback
+│   ├── mail.ts                  # 邮件（Resend/MailChannels/SMTP）
+│   ├── rate-limit.ts         # 速率限制
+│   └── ...
+├── migrations/                   # D1 数据库迁移
+│   ├── 0001_init.sql
+│   └── 0002_add_owner_status.sql
+├── data/                         # 本地开发 JSON 数据（NEXT_PUBLIC_USE_CF_STORAGE=false）
+├── public/                       # 静态资源
+├── middleware.ts                 # Middleware 路由守卫
+├── wrangler.jsonc             # Cloudflare 配置
+├── next.config.mjs            # Next.js 配置（安全头 + 重定向）
 └── package.json
 ```
 
 ---
 
-## 十三、数据管理
+## 🔒 安全设计
 
-| 功能 | 存储位置 | 操作方式 |
-|------|---------|---------|
-| 发布作品 | D1 `works` 表 | 后台 `/publish` |
-| 访客留言 | D1 `messages` 表 | `/contact` 提交 + 后台回复 |
-| 文件上传 | R2 `my-blog-uploads` | `/publish` 页面上传 |
-| 点赞/评论 | D1 `likes` + `comments` 表 | 作品详情页操作 |
-| 资源工具 | `data/resources.json` | 直接编辑 JSON 文件 |
-
----
-
-## 十四、安全加固
-
-- 后台路由已随机化（`/mgmt-7f3a-9b2c`），仅登录后导航栏可见
-- `AUTH_PASSWORD`、`AUTH_SECRET`、`GITHUB_CLIENT_SECRET`、`MAIL_API_KEY` 在 Cloudflare 中为加密密钥
-- `robots.txt` 禁止爬虫访问后台路径
-- 所有 API 路由均有创作者/GitHub 登录权限校验
-- 密码验证使用 HMAC-SHA256 + 常量时间比较，防时序攻击
+1. **白名单权限**：`ALLOWED_USERNAMES` 环境变量动态读取，不在业务逻辑里硬编码用户名
+2. **三层防护**：Middleware → API 二次校验 → 前端入口隐藏，缺一不可
+3. **Cookie 安全**：`httpOnly: true`, `secure: true`, `sameSite: lax`，7 天有效期，HMAC-SHA256 防篡改
+4. **OAuth state**：防 CSRF，state 存 Cookie，5 分钟有效期
+5. **文件上传校验**：
+   - 白名单权限检查
+   - 文件大小限制（视频 300MB / 图片 20MB
+   - 魔术字节二次校验（防伪造
+6. **CSP 安全头 + HSTS + X-Frame-Options + COOP/CORP 全套
+7. **速率限制**：按 IP + 按端点
 
 ---
 
-## 常见问题
+## 📜 License
 
-**Q: 如何登录后台？**
-
-A: 访问 `https://你的域名/login`，点「创作者」，输入 `AUTH_PASSWORD` 密码。
-
-**Q: 后台页面 404？**
-
-A: 后台路径为 `/mgmt-7f3a-9b2c`，创作者登录后从导航栏「管理作品」进入。
-
-**Q: 访客点赞/评论提示登录？**
-
-A: 需先配置 GitHub OAuth（见第四章），完成后访客可用 GitHub 登录参与互动。
-
-**Q: 留言没收到邮件？**
-
-A: 确认 `MAIL_API_KEY` 已设为 Secret，且 Resend 中已完成域名验证。
-
-**Q: 如何重置数据库？**
-
-```bash
-wrangler d1 execute my-blog-db --remote --command="DROP TABLE IF EXISTS works, messages, likes, comments"
-wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
-```
+MIT
