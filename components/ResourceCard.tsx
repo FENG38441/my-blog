@@ -152,18 +152,13 @@ const brandFallbackMap: Record<string, IconEntry> = {
   docker: resolveIconEntry("SiDocker")!,
   alibaba: resolveIconEntry("SiAlibabacloud")!,
   bytedance: resolveIconEntry("SiBytedance")!,
-  baidu: resolveIconEntry("SiBaidu")!,
   deepseek: resolveIconEntry("SiDeepseek")!,
   tongyi: resolveIconEntry("SiAlibabacloud")!,
   qwen: resolveIconEntry("SiQwen")!,
   runwayml: resolveIconEntry("SiRunwayml")!,
-  xiaohongshu: resolveIconEntry("SiXiaohongshu")!,
   zhihu: resolveIconEntry("SiZhihu")!,
   douban: resolveIconEntry("SiDouban")!,
   reddit: resolveIconEntry("SiReddit")!,
-  kuaishou: resolveIconEntry("SiKuaishou")!,
-  douyin: resolveIconEntry("SiDouyin")!,
-  chanxuan: resolveIconEntry("FaChartLine")!,
   dify: resolveIconEntry("SiDify")!,
   juejin: resolveIconEntry("SiJuejin")!,
   gitee: resolveIconEntry("SiGitee")!,
@@ -179,9 +174,6 @@ const brandFallbackMap: Record<string, IconEntry> = {
   intel: resolveIconEntry("SiIntel")!,
   qualcomm: resolveIconEntry("SiQualcomm")!,
   cloudflare: resolveIconEntry("SiCloudflare")!,
-  wechat: resolveIconEntry("SiWechat")!,
-  weibo: resolveIconEntry("SiWeibo")!,
-  bilibili: resolveIconEntry("SiBilibili")!,
 };
 
 function getDomain(url: string): string {

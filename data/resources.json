@@ -765,7 +765,7 @@
           "en": "Short video creation and sharing platform for everyday life"
         },
         "url": "https://www.douyin.com",
-        "icon": "SiDouyin"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -835,7 +835,7 @@
           "en": "Lifestyle content community with photo notes and short videos"
         },
         "url": "https://www.xiaohongshu.com",
-        "icon": "SiXiaohongshu"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -849,7 +849,7 @@
           "en": "Short video social platform for live commerce and creators"
         },
         "url": "https://www.kuaishou.com",
-        "icon": "SiKuaishou"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -863,7 +863,7 @@
           "en": "WeChat ecosystem short-video platform for private traffic"
         },
         "url": "https://channels.weixin.qq.com",
-        "icon": "SiWechat"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -877,7 +877,7 @@
           "en": "Domestic bullet-comment video site with anime, tech, lifestyle content"
         },
         "url": "https://www.bilibili.com",
-        "icon": "SiBilibili"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -891,7 +891,7 @@
           "en": "Social media platform for trending news and interaction"
         },
         "url": "https://weibo.com",
-        "icon": "SiWeibo"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -905,7 +905,7 @@
           "en": "Baidu content creation platform for traffic and monetization"
         },
         "url": "https://baijiahao.baidu.com",
-        "icon": "SiBaidu"
+        "icon": "favicon"
       },
       {
         "name": {
