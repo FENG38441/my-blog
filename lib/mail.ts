@@ -186,28 +186,16 @@ async function sendViaNodemailer(
   user: string,
   pass: string,
 ): Promise<boolean> {
-  // nodemailer 仅在 Node.js 运行时可用
-  if (typeof process === "undefined" || !process.versions?.node) {
-    return false;
-  }
-  let nodemailer: typeof import("nodemailer") | null = null;
-  try {
-    // eval("require") 用于 nodemailer：避免 webpack 将该 Node-only 包
-    // 打入 Edge 路由 handler（Edge 运行时用 Resend API 替代）
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    nodemailer = eval("require")("nodemailer");
-  } catch {
-    return false;
-  }
-  if (!nodemailer) return false;
-
-  const host = process.env.MAIL_HOST || "smtp.qq.com";
-  const port = Number(process.env.MAIL_PORT || 465);
-  const secure = (process.env.MAIL_SECURE ?? "true") !== "false";
-  const to = process.env.MAIL_TO || "1940905115@qq.com";
-  const from = process.env.MAIL_FROM || user;
-
-  const transporter = nodemailer.createTransport({ host, port, secure, auth: { user, pass } });
-  await transporter.sendMail({ from, to, subject, text, html });
-  return true;
+  // Cloudflare Pages 使用 Edge Runtime，不支持 Node.js 的 net/tls，因此
+  // sendViaNodemailer 在这里作为纯兼容占位（永远返回 false）。
+  // 如果本地需要 SMTP，可以在独立的 Node.js 脚本里使用 nodemailer，不要把它
+  // 带到 Cloudflare Pages Functions 的构建产物中——否则 next-on-pages 的
+  // 静态分析会尝试 nodemailer -> net/tls，导致 _worker.js 生成失败。
+  console.warn(
+    "[mail] SMTP via nodemailer is intentionally disabled in Cloudflare build " +
+    "(nodemailer needs Node.js net/tls which are unavailable in Workers). " +
+    "Please use MAIL_API_URL+MAIL_API_KEY (方案A) or MAILCHANNELS_ENABLED=true (方案B).",
+  );
+  void subject; void text; void html; void user; void pass;
+  return false;
 }
