@@ -218,14 +218,20 @@ async function verifyPbkdf2(pw: string, storedHash: string): Promise<boolean> {
       false,
       ["deriveBits"],
     );
+    // Slice to plain ArrayBuffer-backed copies to satisfy strict BufferSource typing
+    // (TypeScript lib.dom.d.ts may reject Uint8Array<ArrayBufferLike>).
+    const saltBuffer = new Uint8Array(new ArrayBuffer(salt.byteLength));
+    saltBuffer.set(salt, 0);
+    const expectedBuffer = new Uint8Array(new ArrayBuffer(expectedHash.byteLength));
+    expectedBuffer.set(expectedHash, 0);
     const derivedBits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+      { name: "PBKDF2", salt: saltBuffer, iterations, hash: "SHA-256" },
       pwKey,
-      expectedHash.byteLength * 8,
+      expectedBuffer.byteLength * 8,
     );
     const derived = new Uint8Array(derivedBits);
     const bytesToB64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
-    return timingSafeEqual(bytesToB64(derived), bytesToB64(expectedHash));
+    return timingSafeEqual(bytesToB64(derived), bytesToB64(expectedBuffer));
   } catch {
     return false;
   }
