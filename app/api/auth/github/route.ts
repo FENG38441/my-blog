@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
+    scope: "read:user user:email",
     state,
   });
 
