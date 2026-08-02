@@ -36,8 +36,8 @@ export default function Hero({
           <Image
             src={avatar}
             alt=""
-            width={120}
-            height={120}
+            width={88}
+            height={88}
             className="rounded-full object-cover"
             priority
           />
