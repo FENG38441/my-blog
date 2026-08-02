@@ -457,7 +457,7 @@
           "en": "Domestic open-source code hosting for AI art & design projects"
         },
         "url": "https://gitee.com/",
-        "icon": "SiGitee"
+        "icon": "favicon"
       }
     ]
   },
@@ -485,7 +485,7 @@
           "en": "Chinese open-source LLM for chat, copy and code generation"
         },
         "url": "https://www.deepseek.com",
-        "icon": "SiDeepseek"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -499,7 +499,7 @@
           "en": "Alibaba's in-house AI model for chat and copywriting"
         },
         "url": "https://chat.qwen.ai/",
-        "icon": "SiQwen"
+        "icon": "favicon"
       },
       {
         "name": {
