@@ -139,8 +139,6 @@ const brandFallbackMap: Record<string, IconEntry> = {
   spotify: resolveIconEntry("SiSpotify")!,
   apple: resolveIconEntry("SiApple")!,
   docker: resolveIconEntry("SiDocker")!,
-  alibaba: resolveIconEntry("SiAlibabacloud")!,
-  tongyi: resolveIconEntry("SiAlibabacloud")!,
   zhihu: resolveIconEntry("SiZhihu")!,
   douban: resolveIconEntry("SiDouban")!,
   reddit: resolveIconEntry("SiReddit")!,
@@ -201,6 +199,8 @@ function getFaviconUrl(domain: string, source: number): string {
       return `https://icons.duckduckgo.com/ip3/${domain}.ico`;
     case 1:
       return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+    case 2:
+      return `https://favicon.im/${domain}`;
     default:
       return "";
   }
@@ -215,7 +215,7 @@ function handleFaviconError(
   const currentSrc = img.dataset.faviconSource;
   const nextSource = currentSrc ? parseInt(currentSrc) + 1 : 1;
 
-  if (nextSource <= 1) {
+  if (nextSource <= 2) {
     img.src = getFaviconUrl(domain, nextSource);
     img.dataset.faviconSource = String(nextSource);
   } else {
