@@ -186,28 +186,37 @@ async function sendViaNodemailer(
   user: string,
   pass: string,
 ): Promise<boolean> {
-  // nodemailer 仅在 Node.js 运行时可用
-  if (typeof process === "undefined" || !process.versions?.node) {
-    return false;
-  }
-  let nodemailer: typeof import("nodemailer") | null = null;
-  try {
-    // eval("require") 用于 nodemailer：避免 webpack 将该 Node-only 包
-    // 打入 Edge 路由 handler（Edge 运行时用 Resend API 替代）
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    nodemailer = eval("require")("nodemailer");
-  } catch {
-    return false;
-  }
-  if (!nodemailer) return false;
-
-  const host = process.env.MAIL_HOST || "smtp.qq.com";
-  const port = Number(process.env.MAIL_PORT || 465);
-  const secure = (process.env.MAIL_SECURE ?? "true") !== "false";
   const to = process.env.MAIL_TO || "1940905115@qq.com";
   const from = process.env.MAIL_FROM || user;
+  const host = process.env.MAIL_HOST || "smtp.qq.com";
+  const port = Number(process.env.MAIL_PORT || 465);
+  const secure = process.env.MAIL_SECURE !== "false";
 
-  const transporter = nodemailer.createTransport({ host, port, secure, auth: { user, pass } });
-  await transporter.sendMail({ from, to, subject, text, html });
-  return true;
+  try {
+    // Edge runtime 没有 require/module，动态回退
+    if (typeof require === "undefined") {
+      console.warn("[mail] 当前运行时不支持 nodemailer（Edge Runtime），跳过 SMTP");
+      return false;
+    }
+    // 使用变量拼接避免 webpack 静态分析（Edge Runtime 构建时会尝试解析字符串 require）
+    const NODEMAILER_MOD = "node" + "mailer";
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const nodemailerPkg = require(NODEMAILER_MOD);
+    if (!nodemailerPkg || typeof nodemailerPkg.createTransport !== "function") {
+      console.warn("[mail] nodemailer 未安装，请执行: npm i nodemailer");
+      return false;
+    }
+    const transporter = nodemailerPkg.createTransport({ host, port, secure, auth: { user, pass } });
+    const info = await transporter.sendMail({ from, to, subject, text, html });
+    return Boolean(info && info.messageId);
+  } catch (e) {
+    // Edge Runtime 下 require 会被 webpack 拦截报 MODULE_NOT_FOUND，此处静默
+    const err = e as { code?: string };
+    if (err?.code === "MODULE_NOT_FOUND") {
+      console.warn("[mail] nodemailer 未安装，跳过 SMTP（如需本地 SMTP: npm i nodemailer）");
+      return false;
+    }
+    console.warn("[mail] SMTP 发送异常:", e);
+    return false;
+  }
 }
