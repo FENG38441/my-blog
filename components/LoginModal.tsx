@@ -58,22 +58,22 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
 
         <div className="space-y-3">
           {/* GitHub OAuth */}
-          <a
-            href={`/api/auth/github?from=${encodeURIComponent(from)}`}
+          <button
+            onClick={() => { window.location.href = `/api/auth/github?from=${encodeURIComponent(from)}`; }}
             className="flex items-center justify-center gap-2 w-full bg-gray-900 text-white py-2.5 rounded-md text-sm font-medium hover:opacity-90"
           >
             <GitHubIcon />
             {t("login.github")}
-          </a>
+          </button>
 
           {/* Gitee OAuth */}
-          <a
-            href={`/api/auth/gitee?from=${encodeURIComponent(from)}`}
+          <button
+            onClick={() => { window.location.href = `/api/auth/gitee?from=${encodeURIComponent(from)}`; }}
             className="flex items-center justify-center gap-2 w-full bg-red-600 text-white py-2.5 rounded-md text-sm font-medium hover:opacity-90"
           >
             <GiteeIcon />
             {t("login.gitee")}
-          </a>
+          </button>
         </div>
       </div>
     </div>
