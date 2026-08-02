@@ -59,8 +59,8 @@ export async function POST(
 
   const comment = addComment(params.id, {
     login: session.visitor.login,
-    name: session.visitor.name,
-    avatar: session.visitor.avatar,
+    name: session.visitor.name || session.visitor.login,
+    avatar: session.visitor.avatar || "",
     content,
   });
   return NextResponse.json({ ok: true, comment });

@@ -70,9 +70,9 @@ export const SESSION_COOKIE = "myblog_session";
 
 export interface VisitorProfile {
   login: string;
-  name: string;
-  avatar: string;
-  email: string;
+  name?: string;
+  avatar?: string;
+  email?: string;
   provider?: string;
 }
 
