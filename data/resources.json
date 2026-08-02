@@ -23,7 +23,7 @@
           "en": "Global search engine for overseas materials, assets and technical docs"
         },
         "url": "https://www.google.com",
-        "icon": "SiGoogle"
+        "icon": "favicon"
       },
       {
         "name": {
@@ -37,7 +37,7 @@
           "en": "Google's AI model for chat, image understanding and multimodal generation"
         },
         "url": "https://gemini.google.com",
-        "icon": "SiGooglegemini"
+        "icon": "favicon"
       },
       {
         "name": {

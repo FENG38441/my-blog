@@ -135,7 +135,6 @@ function resolveIconEntry(iconName?: string): IconEntry | null {
 }
 
 const brandFallbackMap: Record<string, IconEntry> = {
-  google: resolveIconEntry("SiGoogle")!,
   youtube: resolveIconEntry("SiYoutube")!,
   tiktok: resolveIconEntry("SiTiktok")!,
   "x.com": resolveIconEntry("SiX")!,
@@ -161,7 +160,6 @@ const brandFallbackMap: Record<string, IconEntry> = {
   tencent: resolveIconEntry("SiTencent")!,
   runwayml: resolveIconEntry("SiRunwayml")!,
   minimaxi: resolveIconEntry("SiMinimax")!,
-  gemini: resolveIconEntry("SiGooglegemini")!,
   yuanbao: resolveIconEntry("SiTencentcloud")!,
   xiaohongshu: resolveIconEntry("SiXiaohongshu")!,
   zhihu: resolveIconEntry("SiZhihu")!,
