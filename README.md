@@ -4,7 +4,7 @@
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
-> 线上演示：🌐 https://www.bfbrion.top （默认分配域名：https://my-blog-1vf.pages.dev）
+> 线上演示：🌐 https://www.bfbrion.top （默认分配域名：https://my-blog-1vf.pages.dev
 
 ---
 
