@@ -196,9 +196,10 @@ function resolveResourceIcon(iconName?: string, domain?: string): IconEntry | nu
 function getFaviconUrl(domain: string, source: number): string {
   switch (source) {
     case 0:
-      return `https://favicon.im/${domain}`;
+      // 不使用第三方 favicon.im（手机浏览器易判定为低质量外链），统一走本地占位
+      return "/images/favicon-placeholder.svg";
     default:
-      return "";
+      return "/images/favicon-placeholder.svg";
   }
 }
 

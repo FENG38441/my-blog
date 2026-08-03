@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- 头像占位图：Brion 的蓝色科技风头像，避免依赖 picsum.photos 外链 -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="50%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <!-- 背景圆 -->
+  <circle cx="100" cy="100" r="98" fill="url(#bg)"/>
+  <!-- 外圈光晕 -->
+  <circle cx="100" cy="100" r="94" fill="none" stroke="url(#ring)" stroke-width="2.5" opacity="0.85"/>
+  <!-- 头部剪影（圆） -->
+  <circle cx="100" cy="82" r="28" fill="#ffffff" opacity="0.95"/>
+  <!-- 身体剪影（半圆） -->
+  <path d="M40,180 C40,142 68,124 100,124 C132,124 160,142 160,180 Z" fill="#ffffff" opacity="0.95"/>
+  <!-- 字母 B 水印（标识是 Brion 自己的头像占位） -->
+  <text x="100" y="194" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="800" fill="#ffffff" opacity="0.85">B</text>
+</svg>

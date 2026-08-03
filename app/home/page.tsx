@@ -11,6 +11,9 @@ import AboutContent from "@/components/AboutContent";
 import { getUserWorksAsync, type WorkItem } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 
+// 统一使用本地占位头像（避免依赖 picsum.photos 外链风控）
+const LOCAL_AVATAR = "/images/avatar.svg";
+
 export default async function HomePage() {
   const t = getT();
   const works = await getUserWorksAsync();
@@ -27,7 +30,7 @@ export default async function HomePage() {
         desc={t("home.heroDesc")}
         cta={t("home.viewWorks")}
         ctaHref="/works"
-        avatar="https://picsum.photos/seed/avatar/200/200"
+        avatar={LOCAL_AVATAR}
       />
 
       <Reveal>

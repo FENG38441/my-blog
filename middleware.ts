@@ -3,14 +3,43 @@ import { verifyVisitor, VISITOR_COOKIE, getOwnerUsernames } from "./lib/auth";
 
 const ADMIN_ROUTES = ["/mgmt-7f3a-9b2c", "/api/admin", "/publish"];
 
+// 主机名 → 规范化跳转（裸域→www）
+const CANONICAL_HOST = "www.bfbrion.top";
+
 export async function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, protocol, host } = req.nextUrl;
+
+  // 1) HTTP → HTTPS 强制跳转 + 裸域 → www 归一化（降低浏览器风险识别）
+  const isLocal = host.startsWith("localhost") || host.startsWith("127.") || /^\d+\.\d+\.\d+\.\d+/.test(host);
+  if (!isLocal) {
+    const needsHostFix = host !== CANONICAL_HOST && !host.includes("localhost");
+    const needsProtoFix = protocol === "http:";
+    if (needsHostFix || needsProtoFix) {
+      const url = req.nextUrl.clone();
+      url.protocol = "https:";
+      url.host = CANONICAL_HOST;
+      return NextResponse.redirect(url, 308);
+    }
+  }
 
   const isAdminRoute = ADMIN_ROUTES.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
 
-  if (!isAdminRoute) return NextResponse.next();
+  if (!isAdminRoute) {
+    // 全站注入安全头（补充 next.config 之外的兜底逻辑）
+    const res = NextResponse.next();
+    if (!isLocal) {
+      res.headers.set(
+        "Strict-Transport-Security",
+        "max-age=63072000; includeSubDomains; preload"
+      );
+      res.headers.set("X-Content-Type-Options", "nosniff");
+      res.headers.set("X-Frame-Options", "SAMEORIGIN");
+      res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    }
+    return res;
+  }
 
   const visitorCookie = req.cookies.get(VISITOR_COOKIE)?.value;
   const visitor = await verifyVisitor(visitorCookie);
@@ -30,5 +59,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/mgmt-7f3a-9b2c/:path*", "/api/admin/:path*", "/publish/:path*"],
+  matcher: [
+    // 全站走一次中间件（强制 HTTPS + 归一化 host）
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|ttf)$).*)",
+  ],
 };

@@ -1,2 +1,11 @@
 User-agent: *
+Allow: /
 Disallow: /mgmt-7f3a-9b2c/
+Disallow: /api/admin/
+Disallow: /publish/
+
+# Sitemap 提示（帮助搜索引擎快速收录，降低风控评级）
+Sitemap: https://www.bfbrion.top/sitemap.xml
+
+# 爬虫延迟（避免被判定为低质量/镜像站点）
+Crawl-delay: 1

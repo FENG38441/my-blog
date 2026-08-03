@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
       id,
       title: data.title,
       description: data.description,
-      coverImage: data.coverImage || `https://picsum.photos/seed/${id}/600/338`,
+      // 使用本地占位封面，避免 picsum 外链导致风控
+      coverImage: data.coverImage || "/images/cover-video.svg",
       videoUrl: data.videoUrl,
       duration: data.duration,
       date: data.date,
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
       id,
       slug,
       title: data.title,
-      coverImage: data.coverImage || `https://picsum.photos/seed/${id}/600/338`,
+      coverImage: data.coverImage || "/images/cover-article.svg",
       category: "文章",
       subCategory: "",
       date: data.date,
