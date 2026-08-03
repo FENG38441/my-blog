@@ -85,39 +85,39 @@ export default function ProfilePage() {
   const p = data.profile;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6 py-2 sm:py-0">
       {/* 头部 */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
         {p.avatar ? (
           <img
             src={p.avatar}
             alt=""
-            className="w-16 h-16 rounded-full border-2 border-gray-200"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-gray-200"
             referrerPolicy="no-referrer"
           />
         ) : (
-          <span className="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center text-xl font-bold text-white">
+          <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-300 flex items-center justify-center text-xl font-bold text-white">
             {p.login.slice(0, 1).toUpperCase()}
           </span>
         )}
         <div>
-          <h1 className="text-xl font-bold text-gray-900">{p.login}</h1>
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900">{p.login}</h1>
           {p.name && p.name !== p.login && (
-            <p className="text-gray-500">{p.name}</p>
+            <p className="text-gray-500 text-sm">{p.name}</p>
           )}
         </div>
       </div>
 
       {/* 基本信息 */}
-      <div className="bg-white rounded-lg border p-6">
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">基本信息</h2>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
+      <div className="bg-white rounded-lg border p-4 sm:p-6">
+        <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">基本信息</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-2 text-sm">
           {p.email && <InfoRow label="邮箱" value={p.email} />}
           {p.bio && <InfoRow label="简介" value={p.bio} />}
           {p.company && <InfoRow label="公司" value={p.company} />}
           {p.location && <InfoRow label="所在地" value={p.location} />}
           {p.blog && (
-            <div className="col-span-2 flex gap-2">
+            <div className="col-span-1 sm:col-span-2 flex gap-2">
               <span className="text-gray-500 shrink-0">网站</span>
               <a
                 href={p.blog.startsWith("http") ? p.blog : `https://${p.blog}`}
@@ -134,7 +134,7 @@ export default function ProfilePage() {
       </div>
 
       {/* 统计 */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <StatCard label="仓库" value={p.publicRepos ?? 0} />
         <StatCard label="Gists" value={p.publicGists ?? 0} />
         <StatCard label="关注者" value={p.followers ?? 0} />
@@ -143,8 +143,8 @@ export default function ProfilePage() {
 
       {/* 组织 */}
       {data.organizations.length > 0 && (
-        <div className="bg-white rounded-lg border p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">
+        <div className="bg-white rounded-lg border p-4 sm:p-6">
+          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
             组织 ({data.organizations.length})
           </h2>
           <div className="space-y-2">
@@ -178,8 +178,8 @@ export default function ProfilePage() {
 
       {/* 仓库 */}
       {data.repos.length > 0 && (
-        <div className="bg-white rounded-lg border p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">
+        <div className="bg-white rounded-lg border p-4 sm:p-6">
+          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
             仓库 ({data.repos.length})
           </h2>
           <div className="space-y-3">
@@ -189,7 +189,7 @@ export default function ProfilePage() {
                   href={repo.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-medium text-primary hover:underline"
+                  className="text-sm font-medium text-primary hover:underline break-all"
                 >
                   {repo.fullName}
                 </a>
@@ -198,7 +198,7 @@ export default function ProfilePage() {
                     {repo.description}
                   </p>
                 )}
-                <div className="flex items-center gap-3 mt-1 text-xs text-gray-400">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-xs text-gray-400">
                   {repo.language && <span>{repo.language}</span>}
                   {repo.stars > 0 && <span>★ {repo.stars}</span>}
                   <span>{fmtDate(repo.updatedAt)}</span>
@@ -211,8 +211,8 @@ export default function ProfilePage() {
 
       {/* Email 列表 */}
       {data.emails.length > 0 && (
-        <div className="bg-white rounded-lg border p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">邮箱</h2>
+        <div className="bg-white rounded-lg border p-4 sm:p-6">
+          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">邮箱</h2>
           <div className="space-y-1 text-sm text-gray-600">
             {data.emails.map((e, i) => (
               <div key={i}>{e.email as string}</div>
@@ -236,8 +236,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="bg-white rounded-lg border p-4 text-center">
-      <div className="text-2xl font-bold text-gray-900">{value}</div>
+    <div className="bg-white rounded-lg border p-3 sm:p-4 text-center">
+      <div className="text-xl sm:text-2xl font-bold text-gray-900">{value}</div>
       <div className="text-xs text-gray-500 mt-1">{label}</div>
     </div>
   );

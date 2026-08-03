@@ -17,8 +17,10 @@ export default async function WorksPage() {
   const works = await getCreatorWorksAsync();
 
   return (
-    <div className="py-10">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">{t("works.title")}</h1>
+    <div className="py-6 sm:py-10">
+      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 sm:mb-8">
+        {t("works.title")}
+      </h1>
       <WorksPageClient works={works} />
     </div>
   );

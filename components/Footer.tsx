@@ -6,17 +6,17 @@ export default function Footer() {
   const t = getT();
   return (
     <footer className="bg-white border-t">
-      <div className="w-[1200px] mx-auto py-8 flex items-center justify-between">
-        <p className="text-sm text-gray-500">
+      <div className="w-full max-w-container mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-0 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0">
+        <p className="text-xs sm:text-sm text-gray-500 text-center sm:text-left order-2 sm:order-1">
           © 2026 MyBlog. All rights reserved.
         </p>
-        <div className="flex items-center gap-5 text-xl text-gray-600">
+        <div className="flex items-center gap-3 sm:gap-5 text-lg sm:text-xl text-gray-600 order-1 sm:order-2 flex-wrap justify-center">
           <a
             href="https://github.com/Vvv1940905115"
             target="_blank"
             rel="noreferrer"
             aria-label={t("footer.github")}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center"
           >
             <BrandIcon name="SiGithub" size={20} />
           </a>
@@ -25,7 +25,7 @@ export default function Footer() {
             target="_blank"
             rel="noreferrer"
             aria-label={t("footer.bilibili")}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center"
           >
             <BrandIcon name="SiBilibili" size={20} />
           </a>
@@ -34,7 +34,7 @@ export default function Footer() {
             target="_blank"
             rel="noreferrer"
             aria-label={t("footer.x")}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center"
           >
             <BrandIcon name="SiX" size={20} />
           </a>
@@ -43,7 +43,7 @@ export default function Footer() {
             target="_blank"
             rel="noreferrer"
             aria-label={t("footer.youtube")}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center"
           >
             <BrandIcon name="SiYoutube" size={20} />
           </a>
@@ -52,7 +52,7 @@ export default function Footer() {
             target="_blank"
             rel="noreferrer"
             aria-label={t("footer.douyin")}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center"
           >
             <BrandIcon name="SiTiktok" size={20} />
           </a>
@@ -61,7 +61,7 @@ export default function Footer() {
             target="_blank"
             rel="noreferrer"
             aria-label={t("footer.kuaishou")}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center"
           >
             <BrandIcon name="SiKuaishou" size={20} />
           </a>
@@ -70,7 +70,7 @@ export default function Footer() {
             target="_blank"
             rel="noreferrer"
             aria-label={t("footer.runninghub")}
-            className="hover:text-primary transition-colors"
+            className="hover:text-primary transition-colors w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center"
           >
             <FaServer className="w-[1em] h-[1em]" />
           </a>

@@ -17,8 +17,10 @@ export default async function ArticlesPage() {
   const articles = (await getCreatorArticlesAsync()).map((a) => ({ ...a, type: "article" as const }));
 
   return (
-    <div className="py-10">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">{t("articles.title")}</h1>
+    <div className="py-6 sm:py-10">
+      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 sm:mb-8">
+        {t("articles.title")}
+      </h1>
       <WorksPageClient works={articles} />
     </div>
   );

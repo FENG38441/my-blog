@@ -10,7 +10,7 @@ type Type = "video" | "article";
 const today = new Date().toISOString().slice(0, 10);
 
 const inputCls =
-  "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary";
+  "w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary min-h-[44px]";
 
 export default function PublishForm() {
   const { t } = useI18n();
@@ -237,14 +237,14 @@ export default function PublishForm() {
     });
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="flex gap-3">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+      <div className="flex gap-2 sm:gap-3">
         {(["video", "article"] as Type[]).map((ty) => (
           <button
             type="button"
             key={ty}
             onClick={() => setType(ty)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-md text-sm font-medium transition-colors min-h-[44px] ${
               type === ty
                 ? "bg-primary text-white"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -267,7 +267,7 @@ export default function PublishForm() {
           />
           <div>
             <label className="block text-sm text-gray-600 mb-1">{t("publish.videoUrlLabel")}</label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 value={form.videoUrl}
                 onChange={(e) => set("videoUrl", e.target.value)}
@@ -278,7 +278,7 @@ export default function PublishForm() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="shrink-0 px-3 py-2 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 disabled:opacity-50"
+                className="shrink-0 px-3 py-2 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 disabled:opacity-50 min-h-[44px]"
               >
                 {uploading ? t("publish.uploading") : t("publish.upload")}
               </button>
@@ -313,7 +313,7 @@ export default function PublishForm() {
                 <button
                   type="button"
                   onClick={captureCurrentFrame}
-                  className="mt-2 text-xs px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  className="mt-2 text-xs px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 min-h-[40px]"
                 >
                   {t("publish.captureFrame")}
                 </button>
@@ -328,7 +328,7 @@ export default function PublishForm() {
                 <img
                   src={form.coverImage}
                   alt={t("publish.previewAlt")}
-                  className="w-48 aspect-video object-cover rounded-md border border-gray-200"
+                  className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200"
                 />
               </div>
             )}
@@ -353,7 +353,7 @@ export default function PublishForm() {
                     type="button"
                     onClick={() => imageInputRef.current?.click()}
                     disabled={imageUploading}
-                    className="px-2 py-1 text-xs text-gray-700 hover:bg-gray-200 rounded disabled:opacity-50"
+                    className="px-2 py-1 text-xs text-gray-700 hover:bg-gray-200 rounded disabled:opacity-50 min-h-[36px]"
                   >
                     {imageUploading ? t("publish.uploading") : t("publish.insertImage")}
                   </button>
@@ -371,7 +371,7 @@ export default function PublishForm() {
                   onChange={(e) => set("content", e.target.value)}
                   placeholder={t("publish.contentPh")}
                   rows={10}
-                  className="w-full flex-1 min-h-[16rem] px-3 py-2 text-sm focus:outline-none resize-y"
+                  className="w-full flex-1 min-h-[16rem] px-3 py-2 text-sm sm:text-base focus:outline-none resize-y"
                 />
               </div>
               <div className="border border-gray-200 rounded-md bg-white min-h-[16rem] max-h-[40rem] overflow-auto">
@@ -395,7 +395,7 @@ export default function PublishForm() {
                     type="button"
                     key={url}
                     onClick={() => set("coverImage", url)}
-                    className={`relative rounded-md overflow-hidden border-2 transition-colors ${
+                    className={`relative rounded-md overflow-hidden border-2 transition-colors min-h-[44px] ${
                       form.coverImage === url
                         ? "border-primary"
                         : "border-transparent hover:border-gray-300"
@@ -420,12 +420,12 @@ export default function PublishForm() {
                 {t("publish.coverEmpty")}
               </p>
             )}
-            <div className="mt-2 flex items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => coverInputRef.current?.click()}
                 disabled={uploading}
-                className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+                className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 min-h-[40px]"
               >
                 {uploading ? t("publish.uploading") : t("publish.uploadCover")}
               </button>
@@ -433,7 +433,7 @@ export default function PublishForm() {
                 <button
                   type="button"
                   onClick={() => set("coverImage", "")}
-                  className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 min-h-[40px]"
                 >
                   {t("publish.removeCover")}
                 </button>
@@ -453,7 +453,7 @@ export default function PublishForm() {
                 <img
                   src={form.coverImage}
                   alt={t("publish.previewAlt")}
-                  className="w-48 aspect-video object-cover rounded-md border border-gray-200"
+                  className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200"
                 />
               </div>
             )}
@@ -467,7 +467,7 @@ export default function PublishForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-primary text-white py-2.5 rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-50"
+        className="w-full bg-primary text-white py-2.5 rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-50 min-h-[48px]"
       >
         {loading ? t("publish.submitting") : t("publish.submit")}
       </button>

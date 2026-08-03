@@ -6,6 +6,8 @@ html,
 body {
   padding: 0;
   margin: 0;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -13,53 +15,95 @@ body {
     "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
   background-color: #f8fafc;
   color: #1f2937;
+  overflow-x: hidden;
+}
+
+/* 移动端安全区域适配 */
+@supports (padding: max(0px)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* 移动端默认点击反馈 */
+@media (max-width: 767px) {
+  a,
+  button {
+    -webkit-tap-highlight-color: rgba(37, 99, 235, 0.15);
+  }
+  /* 移动端禁止 hover 动效导致的卡顿 */
+  a.block.p-4.bg-white.border:hover,
+  .resource-card:hover,
+  .card:hover,
+  .tool-card:hover,
+  a.block.bg-white.rounded-lg.shadow:hover,
+  a.block.bg-white.rounded-xl.shadow:hover,
+  a.group.block.bg-white.rounded-lg.shadow:hover {
+    transform: none;
+    box-shadow: 0 4px 12px -4px rgba(79, 140, 255, 0.2);
+  }
+  button:hover,
+  .btn:hover,
+  .button:hover {
+    transform: none;
+  }
+  nav a:hover,
+  .nav-link:hover {
+    transform: none;
+  }
 }
 
 /* 让 MDX 内容有基础排版 */
+.prose-mdx h1 {
+  font-size: clamp(1.5rem, 4vw, 1.8rem);
+  font-weight: 800;
+  margin: 1.5rem 0 1rem;
+}
 .prose-mdx h2 {
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 3.5vw, 1.5rem);
   font-weight: 700;
   margin: 1.25rem 0 0.75rem;
 }
 .prose-mdx h3 {
-  font-size: 1.2rem;
+  font-size: clamp(1.1rem, 3vw, 1.2rem);
   font-weight: 600;
   margin: 1rem 0 0.5rem;
 }
 .prose-mdx p {
   margin: 0.75rem 0;
-  line-height: 1.75;
+  line-height: 1.8;
+  font-size: clamp(0.95rem, 2.5vw, 1rem);
 }
 .prose-mdx ul {
   list-style: disc;
-  padding-left: 1.5rem;
+  padding-left: 1.25rem;
   margin: 0.75rem 0;
 }
 .prose-mdx li {
   margin: 0.25rem 0;
+  line-height: 1.7;
 }
 .prose-mdx code {
   background: #f1f5f9;
   padding: 0.1rem 0.35rem;
   border-radius: 0.25rem;
-  font-size: 0.875rem;
+  font-size: 0.85em;
+  word-break: break-word;
 }
 .prose-mdx pre {
   background: #f8fafc;
-  padding: 1rem;
+  padding: 0.875rem;
   border-radius: 0.5rem;
   overflow-x: auto;
   margin: 1rem 0;
   border: 1px solid #e2e8f0;
+  -webkit-overflow-scrolling: touch;
 }
 .prose-mdx pre code {
   background: transparent;
   padding: 0;
-}
-.prose-mdx h1 {
-  font-size: 1.8rem;
-  font-weight: 800;
-  margin: 1.5rem 0 1rem;
+  font-size: 0.8rem;
 }
 .prose-mdx h4 {
   font-size: 1.05rem;
@@ -73,15 +117,16 @@ body {
 }
 .prose-mdx ol {
   list-style: decimal;
-  padding-left: 1.5rem;
+  padding-left: 1.25rem;
   margin: 0.75rem 0;
 }
 .prose-mdx blockquote {
   border-left: 4px solid #e2e8f0;
-  padding: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
   color: #64748b;
   margin: 1rem 0;
   background: #f8fafc;
+  border-radius: 0 0.375rem 0.375rem 0;
 }
 .prose-mdx img {
   max-width: 100%;
@@ -91,6 +136,7 @@ body {
 .prose-mdx a {
   color: #2f6df6;
   text-decoration: underline;
+  word-break: break-word;
 }
 .prose-mdx hr {
   border: none;
@@ -104,6 +150,19 @@ body {
   font-style: italic;
 }
 
+/* MDX 移动端调整 */
+@media (max-width: 640px) {
+  .prose-mdx pre {
+    padding: 0.75rem;
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+    border-radius: 0.375rem;
+  }
+  .prose-mdx blockquote {
+    margin-left: -0.25rem;
+  }
+}
+
 /* ============================================================
    首屏 Hero 动画
    ============================================================ */
@@ -111,13 +170,13 @@ body {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 1.5rem;
-  min-height: min(42vh, 400px);
+  border-radius: 1rem;
+  min-height: min(48vh, 360px);
   max-height: 420px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 2rem;
+  padding: 2rem 1.25rem;
   color: #fff;
   background: radial-gradient(
     125% 125% at 50% -10%,
@@ -125,6 +184,13 @@ body {
     #0f172a 55%,
     #0b1220 100%
   );
+}
+@media (min-width: 640px) {
+  .hero {
+    border-radius: 1.5rem;
+    min-height: min(42vh, 400px);
+    padding: 2rem 2rem;
+  }
 }
 
 .hero-bg {
@@ -143,28 +209,33 @@ body {
   will-change: transform;
 }
 .orb-1 {
-  width: 240px;
-  height: 240px;
-  left: -40px;
-  top: -30px;
+  width: 200px;
+  height: 200px;
+  left: -60px;
+  top: -40px;
   background: radial-gradient(circle at 30% 30%, #38bdf8, transparent 70%);
   animation: orbFloat1 14s ease-in-out infinite;
 }
 .orb-2 {
-  width: 280px;
-  height: 280px;
-  right: -50px;
-  top: 10px;
+  width: 220px;
+  height: 220px;
+  right: -60px;
+  top: 0px;
   background: radial-gradient(circle at 70% 30%, #6366f1, transparent 70%);
   animation: orbFloat2 18s ease-in-out infinite;
 }
 .orb-3 {
-  width: 200px;
-  height: 200px;
+  width: 160px;
+  height: 160px;
   left: 42%;
-  bottom: -70px;
+  bottom: -60px;
   background: radial-gradient(circle at 50% 50%, #22d3ee, transparent 70%);
   animation: orbFloat3 16s ease-in-out infinite;
+}
+@media (min-width: 640px) {
+  .orb-1 { width: 240px; height: 240px; left: -40px; top: -30px; }
+  .orb-2 { width: 280px; height: 280px; right: -50px; top: 10px; }
+  .orb-3 { width: 200px; height: 200px; bottom: -70px; }
 }
 
 /* 持续旋转的渐变光环，营造“播放中”的流动感 */
@@ -191,11 +262,14 @@ body {
   inset: 0;
   background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-size: 36px 36px;
   -webkit-mask-image: radial-gradient(80% 80% at 50% 30%, #000 25%, transparent 80%);
   mask-image: radial-gradient(80% 80% at 50% 30%, #000 25%, transparent 80%);
   opacity: 0.5;
   animation: gridDrift 24s linear infinite;
+}
+@media (min-width: 640px) {
+  .hero-grid { background-size: 48px 48px; }
 }
 
 /* 斜向高光扫过 */
@@ -218,7 +292,10 @@ body {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.85rem;
+  gap: 0.65rem;
+}
+@media (min-width: 640px) {
+  .hero-content { gap: 0.85rem; }
 }
 
 .hero-avatar {
@@ -231,10 +308,10 @@ body {
 }
 
 .hero-title {
-  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-size: clamp(1.4rem, 6.5vw, 2.25rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.15;
   background: linear-gradient(90deg, #ffffff, #bae6fd 55%, #a5b4fc);
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -243,14 +320,27 @@ body {
   animation: titleReveal 1s cubic-bezier(0.2, 0.8, 0.2, 1) both,
     shine 6s linear 1s infinite;
 }
+@media (min-width: 640px) {
+  .hero-title {
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    line-height: 1.1;
+  }
+}
 
 .hero-desc {
-  max-width: 38rem;
-  font-size: 1rem;
-  line-height: 1.65;
+  max-width: 28rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: rgba(226, 232, 240, 0.85);
   animation: fadeUp 0.9s ease both;
   animation-delay: 0.35s;
+}
+@media (min-width: 640px) {
+  .hero-desc {
+    max-width: 38rem;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
 }
 
 .hero-cta {
@@ -258,16 +348,24 @@ body {
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.25rem;
-  padding: 0.7rem 1.35rem;
+  padding: 0.65rem 1.1rem;
   border-radius: 0.75rem;
   background: #fff;
   color: #0f172a;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   box-shadow: 0 10px 30px -10px rgba(56, 189, 248, 0.6);
   animation: fadeUp 0.9s ease both;
   animation-delay: 0.5s;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
+  touch-action: manipulation;
+  min-height: 44px;
+}
+@media (min-width: 640px) {
+  .hero-cta {
+    padding: 0.7rem 1.35rem;
+    font-size: 0.95rem;
+  }
 }
 .hero-cta:hover {
   transform: translateY(-2px);
@@ -467,4 +565,44 @@ nav a:hover,
            ✅ 禁止将官方品牌图标改为单色灰度
            ✅ 禁止修改 SVG viewBox 比例
    ============================================================ */
+
+/* ============================================================
+   通用工具类
+   ============================================================ */
+
+/* 隐藏滚动条（横滑 tab 用） */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 移动端通用：按钮与链接最小触控区域 44px（可按需叠加） */
+@media (max-width: 767px) {
+  button,
+  .btn,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"] {
+    min-height: 44px;
+  }
+  textarea,
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="date"],
+  select {
+    min-height: 44px;
+    font-size: 16px; /* iOS Safari 防放大 */
+  }
+}
+
+/* 禁止iOS Safari在横屏时自动放大字体 */
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 

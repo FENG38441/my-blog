@@ -66,29 +66,31 @@ export default function ResourcesPage() {
   const iconMap = categoryIcons[locale] ?? categoryIcons.zh;
 
   return (
-    <div className="py-10">
-      <h1 className="text-3xl font-bold text-gray-900 mb-2">
+    <div className="py-6 sm:py-10">
+      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">
         {t("resources.title")}
       </h1>
-      <p className="text-gray-500 mb-10">{t("resources.desc")}</p>
+      <p className="text-gray-500 mb-6 sm:mb-10 text-sm sm:text-base">
+        {t("resources.desc")}
+      </p>
 
       {sections.map((section) => (
-        <section key={section.category} className="mb-14">
-          <div className="flex items-center gap-3 mb-6 pb-3 border-b border-gray-200">
-            <span className="text-2xl">
+        <section key={section.category} className="mb-10 sm:mb-14">
+          <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6 pb-2 sm:pb-3 border-b border-gray-200">
+            <span className="text-xl sm:text-2xl">
               {iconMap[section.category] || "📌"}
             </span>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
               {section.category}
             </h2>
           </div>
 
           {section.subCategories.map((sub) => (
-            <div key={sub.subCategory} className="mb-8">
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">
+            <div key={sub.subCategory} className="mb-6 sm:mb-8">
+              <h3 className="text-xs sm:text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 sm:mb-4">
                 {sub.subCategory}
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                 {sub.items.map((item) => (
                   <ResourceCard
                     key={item.name}

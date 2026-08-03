@@ -15,12 +15,12 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-[400px] bg-white rounded-xl shadow-lg p-8">
-        <h1 className="text-2xl font-bold text-gray-900 text-center mb-2">
+    <div className="min-h-[70vh] flex items-center justify-center px-2 sm:px-4 py-4">
+      <div className="w-full max-w-[400px] bg-white rounded-lg sm:rounded-xl shadow-lg p-5 sm:p-8">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 text-center mb-2">
           {t("login.title")}
         </h1>
-        <p className="text-sm text-gray-500 text-center mb-8">
+        <p className="text-sm text-gray-500 text-center mb-6 sm:mb-8">
           {t("login.desc")}
         </p>
 
@@ -28,7 +28,7 @@ function LoginForm() {
         <div className="space-y-3">
           <button
             onClick={() => handleOAuthLogin("github")}
-            className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-[#24292e] text-white rounded-lg hover:bg-[#1b1f23] transition-colors text-sm font-medium"
+            className="w-full flex items-center justify-center gap-3 py-2.5 sm:py-3 px-4 bg-[#24292e] text-white rounded-lg hover:bg-[#1b1f23] transition-colors text-sm font-medium min-h-[48px]"
           >
             <img
               src="https://github.com/favicon.ico"
@@ -40,7 +40,7 @@ function LoginForm() {
 
           <button
             onClick={() => handleOAuthLogin("gitee")}
-            className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-[#C71D23] text-white rounded-lg hover:bg-[#A9181D] transition-colors text-sm font-medium"
+            className="w-full flex items-center justify-center gap-3 py-2.5 sm:py-3 px-4 bg-[#C71D23] text-white rounded-lg hover:bg-[#A9181D] transition-colors text-sm font-medium min-h-[48px]"
           >
             <img
               src="https://gitee.com/favicon.ico"

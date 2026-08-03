@@ -21,7 +21,7 @@ export default async function HomePage() {
   const latestWorks = allWorks.slice(0, 4);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8 sm:space-y-10">
       <Hero
         title={t("home.heroTitle")}
         desc={t("home.heroDesc")}
@@ -32,16 +32,16 @@ export default async function HomePage() {
 
       <Reveal>
         <section>
-          <div className="flex items-end justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">{t("home.latestWorks")}</h2>
-            <Link href="/works" className="text-primary text-sm font-medium hover:underline">
+          <div className="flex items-end justify-between mb-4 sm:mb-6 gap-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{t("home.latestWorks")}</h2>
+            <Link href="/works" className="text-primary text-sm font-medium hover:underline whitespace-nowrap shrink-0">
               {t("home.viewAll")}
             </Link>
           </div>
           {latestWorks.length === 0 ? (
             <p className="text-gray-500 text-sm">{t("home.empty")}</p>
           ) : (
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {latestWorks.map((w) =>
                 w.type === "video" ? (
                   <VideoCard key={w.id} video={w} />
@@ -62,7 +62,7 @@ export default async function HomePage() {
 
       <Reveal delay={120}>
         <section>
-          <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 text-center mb-6 sm:mb-8">
             {t("nav.about")}
           </h2>
           <AboutContent />

@@ -1,6 +1,6 @@
 export const runtime = "edge";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "highlight.js/styles/github.css";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -8,6 +8,14 @@ import Footer from "@/components/Footer";
 import ProgressBar from "@/components/ProgressBar";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { getLocale, getT } from "@/lib/i18n-server";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#f8fafc",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = getT();
@@ -32,7 +40,7 @@ export default function RootLayout({
         <ProgressBar />
         <LanguageProvider>
           <Navbar />
-          <main className="w-[1200px] mx-auto pt-24 pb-16 min-h-screen">
+          <main className="w-full max-w-container mx-auto pt-20 sm:pt-24 pb-12 sm:pb-16 min-h-screen px-4 sm:px-6 lg:px-0">
             {children}
           </main>
           <Footer />

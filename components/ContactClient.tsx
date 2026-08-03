@@ -46,12 +46,12 @@ export default function ContactClient() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-gray-900">{t("contact.title")}</h1>
+      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t("contact.title")}</h1>
 
       {/* 留言表单 */}
       <form
         onSubmit={handleSubmit}
-        className="mt-8 bg-white rounded-xl shadow p-6 space-y-5"
+        className="mt-6 sm:mt-8 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6 space-y-4 sm:space-y-5"
       >
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -62,7 +62,7 @@ export default function ContactClient() {
             value={nick}
             onChange={(e) => setNick(e.target.value)}
             placeholder={t("contact.nickPh")}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -76,7 +76,7 @@ export default function ContactClient() {
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             placeholder={t("contact.contactPh")}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -89,14 +89,14 @@ export default function ContactClient() {
             onChange={(e) => setContent(e.target.value)}
             placeholder={t("contact.contentPh")}
             rows={5}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-y"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-y"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="bg-primary text-white px-6 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+          className="w-full sm:w-auto bg-primary text-white px-6 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60 min-h-[44px]"
         >
           {submitting ? t("contact.submitting") : t("contact.submit")}
         </button>
@@ -105,7 +105,7 @@ export default function ContactClient() {
       {/* 提交成功弹窗 */}
       {showModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
-          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm p-6 text-center">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm p-5 sm:p-6 text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
               <svg
                 className="h-6 w-6 text-green-600"
@@ -138,7 +138,7 @@ export default function ContactClient() {
             )}
             <button
               onClick={() => setShowModal(false)}
-              className="mt-6 bg-primary text-white px-8 py-2 rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+              className="mt-6 bg-primary text-white px-8 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity min-h-[44px] w-full sm:w-auto"
             >
               {t("contact.modalOk")}
             </button>

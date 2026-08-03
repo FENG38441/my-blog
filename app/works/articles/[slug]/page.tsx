@@ -44,14 +44,16 @@ export default async function ArticlePage({ params }: Props) {
   const bodySource = article.content.replace(FIRST_IMAGE_RE, "");
 
   return (
-    <article className="py-10">
+    <article className="py-6 sm:py-10">
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-3 text-sm text-gray-500 mb-3">
+        <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">
           <span>{article.date}</span>
         </div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">{article.title}</h1>
+        <h1 className="text-xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight">
+          {article.title}
+        </h1>
       </div>
-      <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-100 max-w-4xl mx-auto">
+      <div className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gray-100 max-w-4xl mx-auto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={coverSrc}
@@ -59,9 +61,9 @@ export default async function ArticlePage({ params }: Props) {
           className="w-full h-full object-cover"
         />
       </div>
-      <div className="mt-8 max-w-4xl mx-auto">
+      <div className="mt-6 sm:mt-8 max-w-4xl mx-auto">
         {(article.tags ?? []).length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-8">
+          <div className="flex flex-wrap gap-2 mb-6 sm:mb-8">
             {(article.tags ?? []).map((tag) => (
               <span
                 key={tag}

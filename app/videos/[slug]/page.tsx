@@ -42,25 +42,33 @@ export default async function VideoDetailPage({
   const related = await getRelatedVideosAsync(video.id, 3);
 
   return (
-    <div>
-      <Link href="/works/videos" className="text-sm text-primary hover:underline">
+    <div className="py-2 sm:py-0">
+      <Link href="/works/videos" className="text-xs sm:text-sm text-primary hover:underline">
         {t("video.back")}
       </Link>
 
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-6">
         <VideoPlayer url={video.videoUrl} />
       </div>
 
-      <div className="mt-6 bg-white rounded-xl shadow p-6">
-        <h1 className="text-2xl font-bold text-gray-900">{video.title}</h1>
-        <p className="text-gray-600 mt-3 leading-relaxed">{video.description}</p>
-        <p className="text-sm text-gray-400 mt-4">{t("video.publishDate", { date: video.date })}</p>
+      <div className="mt-4 sm:mt-6 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">
+        <h1 className="text-lg sm:text-2xl font-bold text-gray-900 leading-snug">
+          {video.title}
+        </h1>
+        <p className="text-gray-600 mt-2 sm:mt-3 leading-relaxed text-sm sm:text-base">
+          {video.description}
+        </p>
+        <p className="text-xs sm:text-sm text-gray-400 mt-3 sm:mt-4">
+          {t("video.publishDate", { date: video.date })}
+        </p>
       </div>
 
       {related.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-xl font-bold text-gray-900 mb-5">{t("video.related")}</h2>
-          <div className="grid grid-cols-3 gap-6">
+        <section className="mt-8 sm:mt-12">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-3 sm:mb-5">
+            {t("video.related")}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {related.map((v) => (
               <VideoCard key={v.id} video={v} />
             ))}

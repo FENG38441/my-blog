@@ -36,9 +36,9 @@ export default function Hero({
           <Image
             src={avatar}
             alt=""
-            width={88}
-            height={88}
-            className="rounded-full object-cover"
+            width={64}
+            height={64}
+            className="rounded-full object-cover w-14 h-14 sm:w-[72px] sm:h-[72px] md:w-[88px] md:h-[88px]"
             priority
           />
         </div>
@@ -49,7 +49,7 @@ export default function Hero({
 
         <Link href={ctaHref} className="hero-cta">
           {cta}
-          <FaArrowRight className="hero-cta-icon" />
+          <FaArrowRight className="hero-cta-icon w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </Link>
       </div>
     </section>

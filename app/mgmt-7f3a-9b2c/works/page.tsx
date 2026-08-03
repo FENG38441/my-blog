@@ -97,14 +97,16 @@ export default function AdminWorksPage() {
 
   if (error === "无权限访问，仅创作者本人可管理作品") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center max-w-md p-8 bg-white rounded-lg shadow">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <div className="text-center max-w-md p-5 sm:p-8 bg-white rounded-lg shadow">
           <div className="text-5xl mb-4">🔒</div>
-          <h1 className="text-2xl font-bold mb-2">访问受限</h1>
-          <p className="text-gray-600 mb-4">您没有权限访问作品管理页面。</p>
+          <h1 className="text-xl sm:text-2xl font-bold mb-2">访问受限</h1>
+          <p className="text-gray-600 mb-4 text-sm sm:text-base">
+            您没有权限访问作品管理页面。
+          </p>
           <button
             onClick={() => router.push("/")}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="px-4 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 min-h-[44px]"
           >
             返回首页
           </button>
@@ -114,14 +116,14 @@ export default function AdminWorksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-gray-50 py-6 sm:py-8 px-3 sm:px-4">
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">作品管理</h1>
+        <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
+          <h1 className="text-xl sm:text-2xl font-bold">作品管理</h1>
           <div className="flex gap-2">
             <button
               onClick={fetchWorks}
-              className="px-3 py-1.5 text-sm border rounded hover:bg-white"
+              className="px-3 py-2 text-sm border rounded hover:bg-white min-h-[40px]"
             >
               刷新
             </button>
@@ -129,9 +131,9 @@ export default function AdminWorksPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex gap-4 mb-6 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">状态:</span>
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-5 sm:mb-6">
+          <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-1 no-scrollbar">
+            <span className="text-sm text-gray-600 shrink-0">状态:</span>
             {[
               { v: "all", l: "全部" },
               { v: "published", l: "已发布" },
@@ -141,7 +143,7 @@ export default function AdminWorksPage() {
               <button
                 key={o.v}
                 onClick={() => setFilterStatus(o.v)}
-                className={`px-3 py-1 text-sm rounded-full ${
+                className={`shrink-0 px-3 py-1.5 text-sm rounded-full min-h-[36px] ${
                   filterStatus === o.v
                     ? "bg-blue-600 text-white"
                     : "bg-white text-gray-700 border"
@@ -151,8 +153,8 @@ export default function AdminWorksPage() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">类型:</span>
+          <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-1 no-scrollbar">
+            <span className="text-sm text-gray-600 shrink-0">类型:</span>
             {[
               { v: "all", l: "全部" },
               { v: "video", l: "视频" },
@@ -161,7 +163,7 @@ export default function AdminWorksPage() {
               <button
                 key={o.v}
                 onClick={() => setFilterType(o.v)}
-                className={`px-3 py-1 text-sm rounded-full ${
+                className={`shrink-0 px-3 py-1.5 text-sm rounded-full min-h-[36px] ${
                   filterType === o.v
                     ? "bg-blue-600 text-white"
                     : "bg-white text-gray-700 border"
@@ -184,7 +186,7 @@ export default function AdminWorksPage() {
 
         {/* Works Grid */}
         {!loading && works.length > 0 && (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
             {works.map((work) => (
               <WorkCard
                 key={work.id}
@@ -224,22 +226,22 @@ export default function AdminWorksPage() {
 
       {/* Delete Confirm */}
       {deletingWork && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-sm">
+        <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+          <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-sm">
             <h3 className="text-lg font-bold mb-2">确认删除</h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-gray-600 mb-4 text-sm sm:text-base">
               确定要删除作品「{deletingWork.title}」吗？此操作不可恢复。
             </p>
             <div className="flex gap-2 justify-end">
               <button
                 onClick={() => setDeletingWork(null)}
-                className="px-4 py-2 border rounded hover:bg-gray-100"
+                className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
               >
                 取消
               </button>
               <button
                 onClick={handleDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                className="px-4 py-2.5 bg-red-600 text-white rounded hover:bg-red-700 min-h-[44px] flex-1 sm:flex-none"
               >
                 确认删除
               </button>
@@ -281,13 +283,13 @@ function WorkCard({
           />
         </div>
       )}
-      <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <div>
+      <div className="p-3 sm:p-4">
+        <div className="flex items-start justify-between mb-2 gap-2">
+          <div className="min-w-0">
             <span className="text-xs text-gray-500 uppercase">{work.type}</span>
             <h3 className="font-semibold line-clamp-2">{work.title}</h3>
           </div>
-          <span className={`text-xs px-2 py-0.5 rounded ${statusInfo.color}`}>
+          <span className={`text-xs px-2 py-0.5 rounded shrink-0 ${statusInfo.color}`}>
             {statusInfo.label}
           </span>
         </div>
@@ -302,46 +304,46 @@ function WorkCard({
           {work.subCategory && ` / ${work.subCategory}`}
         </div>
 
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-1.5 sm:gap-2 flex-wrap">
           <a
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-2 py-1 border rounded hover:bg-gray-50"
+            className="text-xs px-2 py-1.5 border rounded hover:bg-gray-50 min-h-[34px]"
           >
             查看
           </a>
           <button
             onClick={onEdit}
-            className="text-xs px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+            className="text-xs px-2 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 min-h-[34px]"
           >
             编辑
           </button>
           {work.status === "published" ? (
             <button
               onClick={() => onStatusChange("unpublished")}
-              className="text-xs px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600"
+              className="text-xs px-2 py-1.5 bg-yellow-500 text-white rounded hover:bg-yellow-600 min-h-[34px]"
             >
               下架
             </button>
           ) : work.status === "unpublished" ? (
             <button
               onClick={() => onStatusChange("published")}
-              className="text-xs px-2 py-1 bg-green-500 text-white rounded hover:bg-green-600"
+              className="text-xs px-2 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 min-h-[34px]"
             >
               重新发布
             </button>
           ) : (
             <button
               onClick={() => onStatusChange("published")}
-              className="text-xs px-2 py-1 bg-green-500 text-white rounded hover:bg-green-600"
+              className="text-xs px-2 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 min-h-[34px]"
             >
               发布
             </button>
           )}
           <button
             onClick={onDelete}
-            className="text-xs px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600"
+            className="text-xs px-2 py-1.5 bg-red-500 text-white rounded hover:bg-red-600 min-h-[34px]"
           >
             删除
           </button>
@@ -363,8 +365,8 @@ function EditModal({
   const [form, setForm] = useState<Partial<AdminWork>>({ ...work });
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+      <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
         <h3 className="text-lg font-bold mb-4">编辑作品</h3>
 
         <div className="space-y-3">
@@ -374,7 +376,7 @@ function EditModal({
               type="text"
               value={form.title || ""}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border rounded px-3 py-2"
+              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
             />
           </div>
 
@@ -383,7 +385,7 @@ function EditModal({
             <textarea
               value={form.description || ""}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full border rounded px-3 py-2"
+              className="w-full border rounded px-3 py-2 text-sm sm:text-base"
               rows={2}
             />
           </div>
@@ -394,7 +396,7 @@ function EditModal({
               type="text"
               value={form.coverImage || ""}
               onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-              className="w-full border rounded px-3 py-2"
+              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
             />
           </div>
 
@@ -403,7 +405,7 @@ function EditModal({
             <select
               value={form.status || "published"}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="w-full border rounded px-3 py-2"
+              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base bg-white"
             >
               <option value="published">已发布</option>
               <option value="draft">草稿</option>
@@ -418,19 +420,19 @@ function EditModal({
                 type="text"
                 value={form.slug || ""}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className="w-full border rounded px-3 py-2"
+                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
               />
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium mb-1">分类</label>
               <input
                 type="text"
                 value={form.category || ""}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full border rounded px-3 py-2"
+                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
               />
             </div>
             <div>
@@ -439,22 +441,22 @@ function EditModal({
                 type="text"
                 value={form.subCategory || ""}
                 onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
-                className="w-full border rounded px-3 py-2"
+                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
               />
             </div>
           </div>
         </div>
 
-        <div className="flex gap-2 justify-end mt-6">
+        <div className="flex gap-2 justify-end mt-5 sm:mt-6">
           <button
             onClick={onClose}
-            className="px-4 py-2 border rounded hover:bg-gray-100"
+            className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
           >
             取消
           </button>
           <button
             onClick={() => onSave(form)}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="px-4 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 min-h-[44px] flex-1 sm:flex-none"
           >
             保存
           </button>
