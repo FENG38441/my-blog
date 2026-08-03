@@ -18,7 +18,7 @@ export default function AboutContent() {
   return (
     <div className="max-w-3xl mx-auto text-center">
       <Image
-        src="/images/avatar.svg"
+        src="https://picsum.photos/seed/avatar/160/160"
         alt={t("about.contactMail")}
         width={160}
         height={160}
