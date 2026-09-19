@@ -65,3 +65,6 @@ data/*.json
 
 # cloudflare local build cache (wrangler 本地构建缓存)
 /.cf-wrangler/
+
+# WorkBuddy 项目数据（本地记忆/缓存）
+/.workbuddy/
