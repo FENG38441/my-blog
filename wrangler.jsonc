@@ -25,6 +25,13 @@
     }
   ],
 
+  // 自定义域名绑定。写入配置后由 wrangler deploy（Cloudflare 构建器）自动
+  // 创建/维护绑定与边缘证书，避免在 dashboard 手动添加后状态丢失。
+  "routes": [
+    { "pattern": "www.bfbrion.top", "custom_domain": true },
+    { "pattern": "bfbrion.top", "custom_domain": true }
+  ],
+
   // 非敏感配置项。敏感密钥（AUTH_SECRET / GITHUB_CLIENT_SECRET /
   // GITEE_CLIENT_SECRET）一律通过 `wrangler secret put <NAME>` 注入，不要写回本文件。
   // 本地开发密钥放 .dev.vars（已被 .gitignore 忽略）。

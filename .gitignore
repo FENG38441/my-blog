@@ -23,6 +23,11 @@ cloudflare-env.d.ts
 !.env.example
 # wrangler local dev secrets
 /.dev.vars
+# cloudflare builds oauth token (local only)
+/.cf-token.json
+/.cf-body.json
+/.cf-oauth.mjs
+/.wrangler-logs
 # 一次性密钥配置脚本（内嵌旧密钥，禁止入库）
 /setup-secrets.mjs
 # sandbox npm cache
