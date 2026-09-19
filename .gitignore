@@ -27,6 +27,9 @@ cloudflare-env.d.ts
 /.cf-token.json
 /.cf-body.json
 /.cf-oauth.mjs
+# cloudflare api temp responses (contain account/zone ids, local only)
+/.cf-*.json
+cf_*.txt
 /.wrangler-logs
 # 一次性密钥配置脚本（内嵌旧密钥，禁止入库）
 /setup-secrets.mjs

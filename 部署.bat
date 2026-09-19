@@ -7,18 +7,21 @@ echo.
 
 cd /d "%~dp0"
 
-echo [1/4] 添加修改的文件...
-git add components/Navbar.tsx app/globals.css
+echo [1/4] 添加所有修改的文件...
+git add -A
 if %errorlevel% neq 0 (
     echo ❌ git add 失败！
     pause
     exit /b %errorlevel%
 )
-echo ✅ 文件已添加
+echo ✅ 所有文件已添加
 
 echo.
 echo [2/4] 提交代码...
-git commit -m "fix: remove duplicate avatar in navbar; feat: add CSS hover animations"
+set "COMMIT_MSG=%~1"
+if "%COMMIT_MSG%"=="" set "COMMIT_MSG=chore: update site %date%"
+echo 提交信息: %COMMIT_MSG%
+git commit -m "%COMMIT_MSG%"
 if %errorlevel% neq 0 (
     echo ⚠️  可能没有新的更改需要提交，继续推送...
 )
