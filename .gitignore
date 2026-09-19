@@ -27,6 +27,8 @@ cloudflare-env.d.ts
 /.cf-token.json
 /.cf-body.json
 /.cf-oauth.mjs
+# cloudflare 一次性 API 探测/清理脚本（本地用，禁止入库）
+/.cf-*.mjs
 # cloudflare api temp responses (contain account/zone ids, local only)
 /.cf-*.json
 cf_*.txt
