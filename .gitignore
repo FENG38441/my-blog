@@ -62,3 +62,6 @@ data/*.json
 *.pem
 *.key
 *.crt
+
+# cloudflare local build cache (wrangler 本地构建缓存)
+/.cf-wrangler/
