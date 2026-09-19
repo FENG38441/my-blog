@@ -68,10 +68,10 @@ async function getServerSession(): Promise<{
   }
 }
 
+// 默认浅色；仅当用户手动切换过暗色时才启用
 const antiFoucScript = `
 (function(){
-  var t = localStorage.getItem('theme');
-  if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+  if (localStorage.getItem('theme') === 'dark') {
     document.documentElement.classList.add('dark');
   }
 })();
