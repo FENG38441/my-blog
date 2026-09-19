@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { uploadFile } from "@/lib/storage";
 import { verifyMagicBytes } from "@/lib/file-check";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+export const runtime = "edge";
 
 const MAX_VIDEO = 300 * 1024 * 1024;
 const MAX_IMAGE = 20 * 1024 * 1024;

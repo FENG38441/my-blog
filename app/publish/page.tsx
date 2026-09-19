@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSession, isOwner } from "@/lib/auth";
 import PublishForm from "@/components/PublishForm";
 import { getT } from "@/lib/i18n-server";
+export const runtime = "edge";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();

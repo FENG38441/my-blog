@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- markdown 动态图片，next/image 不适用 */
 
+"use client";
+
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";

@@ -27,7 +27,7 @@ function getNodeFS(): typeof import("fs") | null {
   if (typeof process !== "undefined" && process.versions?.node) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      return require("fs");
+      return eval("require")("fs");
     } catch {
       return null;
     }

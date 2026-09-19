@@ -43,6 +43,10 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: "summary",
     },
+    icons: {
+      icon: "/icon.png",
+      apple: "/apple-icon.png",
+    },
     alternates: {
       types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
     },

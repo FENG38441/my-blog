@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import EngagementBar from "@/components/EngagementBar";
 import VideoPlayer from "@/components/VideoPlayer";
 import MdxContent from "@/components/MdxContent";
+export const runtime = "edge";
 
 export default async function DbgPage({
   params,

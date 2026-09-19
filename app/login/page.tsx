@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
+export const runtime = "edge";
 
 function LoginForm() {
   const { t } = useI18n();

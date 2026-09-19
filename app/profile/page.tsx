@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useI18n } from "@/components/LanguageProvider";
+export const runtime = "edge";
 
 interface ProfileData {
   provider: string;

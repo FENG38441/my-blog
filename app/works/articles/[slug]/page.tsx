@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCreatorArticlesAsync, getCreatorArticleBySlugAsync } from "@/lib/data";
+import { getCreatorArticleBySlugAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
+export const runtime = "edge";
 
 // 内容来自 D1，发布后需立即生效，因此不走 ISR 静态缓存。
 // （OpenNext 默认 incrementalCache 为 dummy，ISR 写入缓存会抛错导致详情页 500）
@@ -13,11 +14,6 @@ export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  const articles = await getCreatorArticlesAsync();
-  return articles.map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

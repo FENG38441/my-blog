@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSession, isOwner } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
+export const runtime = "edge";
 
 export async function generateMetadata() {
   const t = await getT();

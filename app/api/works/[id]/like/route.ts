@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { toggleLikeAsync, getLikeInfoAsync } from "@/lib/engagement";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+export const runtime = "edge";
 
 const LIKE_RATE_STORE = "like_api";
 const LIKE_MAX_REQUESTS = 20;
