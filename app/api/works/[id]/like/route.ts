@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { toggleLike, getLikeInfo } from "@/lib/engagement";
+import { toggleLikeAsync, getLikeInfoAsync } from "@/lib/engagement";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const LIKE_RATE_STORE = "like_api";
@@ -19,7 +19,7 @@ export async function GET(
 ) {
   const { id } = await params;
   const session = await getSession(req);
-  const info = getLikeInfo(id, likeIdentity(session));
+  const info = await getLikeInfoAsync(id, likeIdentity(session));
   return NextResponse.json(info);
 }
 
@@ -53,6 +53,6 @@ export async function POST(
   if (!identity) {
     return NextResponse.json({ error: "请先登录后再点赞" }, { status: 401 });
   }
-  const info = toggleLike(id, identity);
+  const info = await toggleLikeAsync(id, identity);
   return NextResponse.json(info);
 }

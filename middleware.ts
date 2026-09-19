@@ -36,7 +36,7 @@ export async function middleware(req: NextRequest) {
   const visitorCookie = req.cookies.get(VISITOR_COOKIE)?.value;
   const visitor = await verifyVisitor(visitorCookie);
 
-  // 必须登录且用户名在白名单内（从环境变量读取）
+  // 仅白名单访客（GitHub/Gitee OAuth）可进入
   const isOwner = !!visitor && getOwnerUsernames().has(visitor.login);
 
   if (!isOwner) {

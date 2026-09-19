@@ -39,7 +39,7 @@ export async function DELETE(
     return NextResponse.json({ error: "未授权" }, { status: 401 });
   }
   const withReplies = req.nextUrl.searchParams.get("withReplies") !== "false";
-  const ok = deleteMessage(id, withReplies);
+  const ok = await deleteMessage(id, withReplies);
   if (!ok) {
     return NextResponse.json({ error: "留言不存在" }, { status: 404 });
   }

@@ -83,7 +83,6 @@
 | GET | `/api/auth/github/callback` | GitHub 回调 | 公开 |
 | GET | `/api/auth/gitee` | 发起 Gitee 授权 | 公开 |
 | GET | `/api/auth/gitee/callback` | Gitee 回调 | 公开 |
-| GET | `/api/login` | 当前会话查询 | 公开 |
 | POST | `/api/logout` | 登出 | 公开 |
 | GET | `/r2/[key]` | R2 文件代理（支持 Range） | 公开 |
 
@@ -632,7 +631,6 @@ my-blog/
 │   │   │   ├── [id]/route.ts
 │   │   │   ├── reply/route.ts
 │   │   │   └── route.ts
-│   │   ├── login/route.ts
 │   │   ├── logout/route.ts
 │   │   ├── me/route.ts
 │   │   ├── upload/route.ts           #     视频/图片上传 → R2

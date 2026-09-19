@@ -125,15 +125,23 @@ type D1DatabaseLike = {
   prepare(sql: string): D1StatementLike;
 };
 
-const CF_CTX_SYMBOL = Symbol.for("__cloudflare-request-context__");
+// Cloudflare 请求上下文在不同运行时下挂在 globalThis 的不同 symbol 上：
+//   - __cloudflare-context__           → OpenNext（Cloudflare Workers，当前部署方式）
+//   - __cloudflare-request-context__   → next-on-pages（Cloudflare Pages，历史方式）
+// 两个都探测，保证迁移前后都能拿到 env 绑定。
+const CF_CTX_SYMBOL = Symbol.for("__cloudflare-context__");
+const CF_PAGES_CTX_SYMBOL = Symbol.for("__cloudflare-request-context__");
+
+type CfContextLike = { env?: Record<string, unknown> };
 
 function getCloudflareEnv(): Record<string, unknown> | null {
   if (process.env.NEXT_PUBLIC_USE_CF_STORAGE !== "true") return null;
   try {
     const g = globalThis as typeof globalThis & {
-      [CF_CTX_SYMBOL]?: { env?: Record<string, unknown> };
+      [CF_CTX_SYMBOL]?: CfContextLike;
+      [CF_PAGES_CTX_SYMBOL]?: CfContextLike;
     };
-    return g[CF_CTX_SYMBOL]?.env ?? null;
+    return g[CF_CTX_SYMBOL]?.env ?? g[CF_PAGES_CTX_SYMBOL]?.env ?? null;
   } catch {
     return null;
   }
@@ -183,24 +191,28 @@ export function readLocal(): LocalStore {
 }
 
 export function writeLocal(store: LocalStore) {
-  if (!ensureNodeModules()) return;
-  const dir = getPath()!.join(getProjectRoot(), "data");
-  if (!(getFs()?.existsSync(dir) ?? false)) getFs()?.mkdirSync(dir, { recursive: true });
-  getFs()!.writeFileSync(
-    getPath()!.join(dir, "user-works.json"),
-    JSON.stringify(store.works, null, 2),
-    "utf-8"
-  );
-  getFs()!.writeFileSync(
-    getPath()!.join(dir, "messages.json"),
-    JSON.stringify(store.messages, null, 2),
-    "utf-8"
-  );
-  getFs()!.writeFileSync(
-    getPath()!.join(dir, "engagement.json"),
-    JSON.stringify(store.engagement, null, 2),
-    "utf-8"
-  );
+  try {
+    if (!ensureNodeModules()) return;
+    const dir = getPath()!.join(getProjectRoot(), "data");
+    if (!(getFs()?.existsSync(dir) ?? false)) getFs()?.mkdirSync(dir, { recursive: true });
+    getFs()!.writeFileSync(
+      getPath()!.join(dir, "user-works.json"),
+      JSON.stringify(store.works, null, 2),
+      "utf-8"
+    );
+    getFs()!.writeFileSync(
+      getPath()!.join(dir, "messages.json"),
+      JSON.stringify(store.messages, null, 2),
+      "utf-8"
+    );
+    getFs()!.writeFileSync(
+      getPath()!.join(dir, "engagement.json"),
+      JSON.stringify(store.engagement, null, 2),
+      "utf-8"
+    );
+  } catch {
+    // workerd 沙箱文件系统不可写：本地 JSON 同步失败时静默忽略，数据以 D1 为准
+  }
 }
 
 export const storage = {

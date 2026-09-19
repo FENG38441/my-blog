@@ -65,7 +65,7 @@ export function getOwnerUsernames(): Set<string> {
 
 /** 访客会话 Cookie */
 export const VISITOR_COOKIE = "myblog_visitor";
-/** 创作者会话 Cookie（密码登录） */
+/** 旧版密码登录会话 Cookie（仅保留用于登出清理） */
 export const SESSION_COOKIE = "myblog_session";
 
 export interface VisitorProfile {
@@ -133,54 +133,6 @@ function fromBase64Url(b64url: string): string {
   return decoder.decode(bytes);
 }
 
-/* ---------------- 创作者（密码认证） ---------------- */
-
-/**
- * 获取创作者登录密码
- * 生产环境必须通过 Cloudflare Secrets 设置（wrangler secret put AUTH_PASSWORD），
- * 未设置时直接报错，杜绝硬编码默认密码泄露风险
- */
-function getPassword(): string {
-  const pw = process.env.AUTH_PASSWORD;
-  if (pw) return pw;
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "[FATAL] AUTH_PASSWORD 环境变量未设置。" +
-      "请通过 wrangler secret put AUTH_PASSWORD 配置。"
-    );
-  }
-
-  // 开发环境回退：仅本地开发可用，不会进入生产构建
-  return "dev-only-password";
-}
-
-export function verifyPassword(pw: string): boolean {
-  return pw === getPassword();
-}
-
-export async function createCreatorToken(): Promise<string> {
-  const body = { exp: Date.now() + 1000 * 60 * 60 * 24 * 7 };
-  const data = JSON.stringify(body);
-  const sig = await hmacSha256(getSecret(), data);
-  return `${toBase64Url(data)}.${sig}`;
-}
-
-export async function verifyCreator(token?: string): Promise<boolean> {
-  if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-  const [dataB64, sig] = parts;
-  const expectedSig = await hmacSha256(getSecret(), fromBase64Url(dataB64));
-  if (!timingSafeEqual(sig, expectedSig)) return false;
-  try {
-    const payload = JSON.parse(fromBase64Url(dataB64)) as { exp: number };
-    return payload.exp > Date.now();
-  } catch {
-    return false;
-  }
-}
-
 /* ---------------- 访客会话 ---------------- */
 
 export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | null> {
@@ -229,7 +181,7 @@ export async function getSession(req: Request): Promise<Session> {
   const visitorCookie = get(VISITOR_COOKIE);
   const visitor = await verifyVisitor(visitorCookie);
 
-  // 仅当访客用户名在白名单内，才视为拥有者
+  // 仅当访客用户名在白名单内，才视为拥有者（唯一创作者登录方式）
   const isWhitelisted = !!visitor && getOwnerUsernames().has(visitor.login);
 
   return {

@@ -25,7 +25,7 @@
     }
   ],
 
-  // 非敏感配置项。敏感密钥（AUTH_SECRET / AUTH_PASSWORD / GITHUB_CLIENT_SECRET /
+  // 非敏感配置项。敏感密钥（AUTH_SECRET / GITHUB_CLIENT_SECRET /
   // GITEE_CLIENT_SECRET）一律通过 `wrangler secret put <NAME>` 注入，不要写回本文件。
   // 本地开发密钥放 .dev.vars（已被 .gitignore 忽略）。
   "vars": {

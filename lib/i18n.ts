@@ -239,8 +239,6 @@ const zh: Dict = {
   "login.github": "GitHub 登录",
   "login.gitee": "Gitee 登录",
   "login.creator": "创作者",
-  "login.passwordLabel": "创作者密码",
-  "login.passwordPh": "请输入创作者密码",
   "login.submit": "登录",
   "login.submitting": "登录中...",
   "login.loading": "跳转中...",
@@ -314,7 +312,6 @@ const zh: Dict = {
   "mgmt.enter": "进入",
   "mgmt.currentAccount": "当前登录账号：",
   "mgmt.channel": "渠道：",
-  "mgmt.channelPassword": "密码登录",
 
   // 作品管理后台
   "adminWorks.title": "作品管理",
@@ -600,8 +597,6 @@ const hk: Dict = {
   "login.github": "GitHub 登入",
   "login.gitee": "Gitee 登入",
   "login.creator": "創作者",
-  "login.passwordLabel": "創作者密碼",
-  "login.passwordPh": "請輸入創作者密碼",
   "login.submit": "登入",
   "login.submitting": "登入緊...",
   "login.loading": "跳轉緊...",
@@ -675,7 +670,6 @@ const hk: Dict = {
   "mgmt.enter": "進入",
   "mgmt.currentAccount": "目前登入帳號：",
   "mgmt.channel": "渠道：",
-  "mgmt.channelPassword": "密碼登入",
 
   // 作品管理後台
   "adminWorks.title": "作品管理",
@@ -949,8 +943,6 @@ const en: Dict = {
   "login.github": "Sign in with GitHub",
   "login.gitee": "Sign in with Gitee",
   "login.creator": "Creator",
-  "login.passwordLabel": "Creator Password",
-  "login.passwordPh": "Enter creator password",
   "login.submit": "Sign In",
   "login.submitting": "Signing in...",
   "login.loading": "Redirecting...",
@@ -1017,7 +1009,6 @@ const en: Dict = {
   "mgmt.enter": "Enter",
   "mgmt.currentAccount": "Current account:",
   "mgmt.channel": "Channel:",
-  "mgmt.channelPassword": "Password login",
 
   "adminWorks.title": "Manage Works",
   "adminWorks.refresh": "Refresh",

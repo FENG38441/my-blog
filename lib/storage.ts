@@ -9,7 +9,12 @@
 
 /* ---------------- Cloudflare 请求上下文（Edge） ---------------- */
 
-const CF_CTX_SYMBOL = Symbol.for("__cloudflare-request-context__");
+// Cloudflare 请求上下文在不同运行时下挂在 globalThis 的不同 symbol 上：
+//   - __cloudflare-context__           → OpenNext（Cloudflare Workers，当前部署方式）
+//   - __cloudflare-request-context__   → next-on-pages（Cloudflare Pages，历史方式）
+// 两个都探测，保证迁移前后都能拿到 env 绑定。
+const CF_CTX_SYMBOL = Symbol.for("__cloudflare-context__");
+const CF_PAGES_CTX_SYMBOL = Symbol.for("__cloudflare-request-context__");
 
 type CfRequestContext = {
   env?: Record<string, unknown>;
@@ -22,8 +27,9 @@ function getCloudflareEnv(): Record<string, unknown> | null {
   try {
     const g = globalThis as typeof globalThis & {
       [CF_CTX_SYMBOL]?: CfRequestContext;
+      [CF_PAGES_CTX_SYMBOL]?: CfRequestContext;
     };
-    const ctx = g[CF_CTX_SYMBOL];
+    const ctx = g[CF_CTX_SYMBOL] ?? g[CF_PAGES_CTX_SYMBOL];
     return (ctx?.env as Record<string, unknown>) ?? null;
   } catch {
     return null;

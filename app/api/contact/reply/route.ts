@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
   const { content, parentId } = parsed.data;
 
-  const msg = addMessage({
+  const msg = await addMessage({
     role: "creator",
     parentId,
     nick: "Brion",

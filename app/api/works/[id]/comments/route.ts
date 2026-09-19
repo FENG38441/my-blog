@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { getComments, addComment } from "@/lib/engagement";
+import { getCommentsAsync, addCommentAsync } from "@/lib/engagement";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const COMMENT_RATE_STORE = "comment_api";
@@ -12,7 +12,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  return NextResponse.json({ comments: getComments(id) });
+  return NextResponse.json({ comments: await getCommentsAsync(id) });
 }
 
 export async function POST(
@@ -57,7 +57,7 @@ export async function POST(
     return NextResponse.json({ error: "评论内容不能为空" }, { status: 400 });
   }
 
-  const comment = addComment(id, {
+  const comment = await addCommentAsync(id, {
     login: session.visitor.login,
     name: session.visitor.name || session.visitor.login,
     avatar: session.visitor.avatar || "",

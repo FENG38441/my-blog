@@ -115,7 +115,7 @@ export default async function CreatorDashboard() {
               ? "GitHub"
               : session.visitor?.provider === "gitee"
                 ? "Gitee"
-                : t("mgmt.channelPassword")}
+                : "-"}
           </span>
         </div>
       </div>

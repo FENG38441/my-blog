@@ -66,11 +66,15 @@ function readAllLocal(): Message[] {
 }
 
 function writeAllLocal(list: Message[]) {
-  const fs = getNodeFS();
-  if (!fs) return;
-  const dir = dirname(FILE);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(FILE, JSON.stringify(list, null, 2), "utf-8");
+  try {
+    const fs = getNodeFS();
+    if (!fs) return;
+    const dir = dirname(FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(FILE, JSON.stringify(list, null, 2), "utf-8");
+  } catch {
+    // workerd 沙箱文件系统不可写：本地 JSON 同步失败时静默忽略，数据以 D1 为准
+  }
 }
 
 /* ---------------- D1 读写 ---------------- */
@@ -117,17 +121,26 @@ export async function getMessages(): Promise<Message[]> {
   return readAllLocal().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-/** 新增一条留言或回复，自动补充 id 与时间戳（双写） */
-export function addMessage(input: Omit<Message, "id" | "createdAt">): Message {
-  const list = readAllLocal();
+/** 新增一条留言或回复，自动补充 id 与时间戳（D1 环境写 D1，本地环境写 JSON） */
+export async function addMessage(
+  input: Omit<Message, "id" | "createdAt">
+): Promise<Message> {
   const msg: Message = {
     id: randomHex(8),
     createdAt: new Date().toISOString(),
     ...input,
   };
+  if (storage.useD1) {
+    try {
+      await addMessageD1(msg);
+    } catch (e) {
+      console.warn("[D1] addMessage 失败：", e);
+    }
+    return msg;
+  }
+  const list = readAllLocal();
   list.push(msg);
   writeAllLocal(list);
-  void addMessageD1(msg).catch((e) => console.warn("[D1] addMessage 失败：", e));
   return msg;
 }
 
@@ -153,8 +166,35 @@ async function addMessageD1(msg: Message) {
     .run();
 }
 
-/** 删除一条留言（本地立即删，D1 异步） */
-export function deleteMessage(id: string, withReplies = true): boolean {
+/** 删除一条留言（D1 环境操作 D1，本地环境操作 JSON） */
+export async function deleteMessage(
+  id: string,
+  withReplies = true
+): Promise<boolean> {
+  if (storage.useD1) {
+    try {
+      const db = storage.db!;
+      const found = (
+        await db
+          .prepare("SELECT id FROM messages WHERE id = ?1")
+          .bind(id)
+          .all<{ id: string }>()
+      ).results;
+      if (!found.length) return false;
+      if (withReplies) {
+        await db
+          .prepare("DELETE FROM messages WHERE id = ?1 OR parent_id = ?1")
+          .bind(id)
+          .run();
+      } else {
+        await db.prepare("DELETE FROM messages WHERE id = ?1").bind(id).run();
+      }
+      return true;
+    } catch (e) {
+      console.warn("[D1] deleteMessage 失败：", e);
+      return false;
+    }
+  }
   const list = readAllLocal();
   const target = list.find((m) => m.id === id);
   if (!target) return false;
@@ -164,21 +204,5 @@ export function deleteMessage(id: string, withReplies = true): boolean {
     return true;
   });
   writeAllLocal(next);
-  void deleteMessageD1(id, withReplies).catch((e) =>
-    console.warn("[D1] deleteMessage 失败：", e)
-  );
   return true;
-}
-
-async function deleteMessageD1(id: string, withReplies: boolean) {
-  if (!storage.useD1) return;
-  const db = storage.db!;
-  if (withReplies) {
-    await db
-      .prepare("DELETE FROM messages WHERE id = ?1 OR parent_id = ?1")
-      .bind(id)
-      .run();
-  } else {
-    await db.prepare("DELETE FROM messages WHERE id = ?1").bind(id).run();
-  }
 }

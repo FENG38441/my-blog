@@ -11,9 +11,7 @@ import { getLocale, getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import {
   VISITOR_COOKIE,
-  SESSION_COOKIE,
   verifyVisitor,
-  verifyCreator,
   getOwnerUsernames,
   type VisitorProfile,
 } from "@/lib/auth";
@@ -59,11 +57,10 @@ async function getServerSession(): Promise<{
     const cookieStore = await cookies();
     const visitorToken = cookieStore.get(VISITOR_COOKIE)?.value;
     const visitor = await verifyVisitor(visitorToken);
-    const creatorToken = cookieStore.get(SESSION_COOKIE)?.value;
-    const creatorValid = await verifyCreator(creatorToken);
+    // 仅白名单访客（GitHub/Gitee OAuth）视为拥有者
     const isWhitelisted = !!visitor && getOwnerUsernames().has(visitor.login);
     return {
-      creator: creatorValid || isWhitelisted,
+      creator: isWhitelisted,
       visitor,
     };
   } catch {

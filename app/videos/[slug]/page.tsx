@@ -8,6 +8,10 @@ import { getVideosAsync, getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
 
+// 内容来自 D1，发布后需立即生效，因此不走 ISR 静态缓存。
+// （OpenNext 默认 incrementalCache 为 dummy，ISR 写入缓存会抛错导致详情页 500）
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   const videos = await getVideosAsync();
   return videos.map((v) => ({ slug: v.id }));
