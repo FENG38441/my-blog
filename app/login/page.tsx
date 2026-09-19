@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 
@@ -30,9 +31,12 @@ function LoginForm() {
             onClick={() => handleOAuthLogin("github")}
             className="w-full flex items-center justify-center gap-3 py-2.5 sm:py-3 px-4 bg-[#24292e] text-white rounded-lg hover:bg-[#1b1f23] transition-colors text-sm font-medium min-h-[48px]"
           >
-            <img
+            <Image
               src="https://github.com/favicon.ico"
               alt="GitHub"
+              width={20}
+              height={20}
+              unoptimized
               className="w-5 h-5"
             />
             {t("login.github")}
@@ -42,9 +46,12 @@ function LoginForm() {
             onClick={() => handleOAuthLogin("gitee")}
             className="w-full flex items-center justify-center gap-3 py-2.5 sm:py-3 px-4 bg-[#C71D23] text-white rounded-lg hover:bg-[#A9181D] transition-colors text-sm font-medium min-h-[48px]"
           >
-            <img
+            <Image
               src="https://gitee.com/favicon.ico"
               alt="Gitee"
+              width={20}
+              height={20}
+              unoptimized
               className="w-5 h-5"
             />
             {t("login.gitee")}

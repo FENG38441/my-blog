@@ -1,9 +1,9 @@
 "use client";
 
-export const runtime = "edge";
-
 import { useEffect, useState, useCallback } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/components/LanguageProvider";
 
 interface AdminWork {
   id: string;
@@ -23,13 +23,27 @@ interface AdminWork {
   owner?: string;
 }
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  published: { label: "已发布", color: "bg-green-100 text-green-800" },
-  draft: { label: "草稿", color: "bg-yellow-100 text-yellow-800" },
-  unpublished: { label: "已下架", color: "bg-gray-100 text-gray-600" },
+const STATUS_COLORS: Record<string, string> = {
+  published: "bg-green-100 text-green-800",
+  draft: "bg-yellow-100 text-yellow-800",
+  unpublished: "bg-gray-100 text-gray-600",
 };
 
+function statusLabel(status: string, t: (k: string) => string): string {
+  const map: Record<string, string> = {
+    published: t("adminWorks.published"),
+    draft: t("adminWorks.draft"),
+    unpublished: t("adminWorks.unpublished"),
+  };
+  return map[status] || status;
+}
+
+function statusColor(status: string): string {
+  return STATUS_COLORS[status] || "bg-gray-100 text-gray-600";
+}
+
 export default function AdminWorksPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const [works, setWorks] = useState<AdminWork[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,18 +62,18 @@ export default function AdminWorksPage() {
       if (filterType !== "all") params.set("type", filterType);
       const res = await fetch(`/api/admin/works?${params}`);
       if (res.status === 403) {
-        setError("无权限访问，仅创作者本人可管理作品");
+        setError("forbidden");
         return;
       }
-      if (!res.ok) throw new Error("获取失败");
+      if (!res.ok) throw new Error(t("adminWorks.fetchFail"));
       const data = await res.json();
       setWorks(data.works || []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "未知错误");
+      setError(e instanceof Error ? e.message : t("adminWorks.unknownError"));
     } finally {
       setLoading(false);
     }
-  }, [filterStatus, filterType]);
+  }, [filterStatus, filterType, t]);
 
   useEffect(() => {
     fetchWorks();
@@ -72,12 +86,12 @@ export default function AdminWorksPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!res.ok) throw new Error("操作失败");
+      if (!res.ok) throw new Error(t("adminWorks.actionFail"));
       setWorks((prev) =>
         prev.map((w) => (w.id === work.id ? { ...w, status: newStatus } : w))
       );
     } catch (e) {
-      alert(e instanceof Error ? e.message : "操作失败");
+      alert(e instanceof Error ? e.message : t("adminWorks.actionFail"));
     }
   };
 
@@ -87,28 +101,28 @@ export default function AdminWorksPage() {
       const res = await fetch(`/api/admin/works/${deletingWork.id}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error("删除失败");
+      if (!res.ok) throw new Error(t("adminWorks.deleteFail"));
       setWorks((prev) => prev.filter((w) => w.id !== deletingWork.id));
       setDeletingWork(null);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "删除失败");
+      alert(e instanceof Error ? e.message : t("adminWorks.deleteFail"));
     }
   };
 
-  if (error === "无权限访问，仅创作者本人可管理作品") {
+  if (error === "forbidden") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
         <div className="text-center max-w-md p-5 sm:p-8 bg-white rounded-lg shadow">
           <div className="text-5xl mb-4">🔒</div>
-          <h1 className="text-xl sm:text-2xl font-bold mb-2">访问受限</h1>
+          <h1 className="text-xl sm:text-2xl font-bold mb-2">{t("adminWorks.accessDenied")}</h1>
           <p className="text-gray-600 mb-4 text-sm sm:text-base">
-            您没有权限访问作品管理页面。
+            {t("adminWorks.accessDeniedDesc")}
           </p>
           <button
             onClick={() => router.push("/")}
             className="px-4 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 min-h-[44px]"
           >
-            返回首页
+            {t("adminWorks.backHome")}
           </button>
         </div>
       </div>
@@ -116,16 +130,16 @@ export default function AdminWorksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6 sm:py-8 px-3 sm:px-4">
+    <div className="min-h-screen bg-gray-50 py-6 sm:py-8 mx-[calc(50%_-_50vw)] px-[calc(12px_+_50vw_-_50%)] sm:px-[calc(16px_+_50vw_-_50%)]">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
-          <h1 className="text-xl sm:text-2xl font-bold">作品管理</h1>
+          <h1 className="text-xl sm:text-2xl font-bold">{t("adminWorks.title")}</h1>
           <div className="flex gap-2">
             <button
               onClick={fetchWorks}
               className="px-3 py-2 text-sm border rounded hover:bg-white min-h-[40px]"
             >
-              刷新
+              {t("adminWorks.refresh")}
             </button>
           </div>
         </div>
@@ -133,12 +147,12 @@ export default function AdminWorksPage() {
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-5 sm:mb-6">
           <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-1 no-scrollbar">
-            <span className="text-sm text-gray-600 shrink-0">状态:</span>
+            <span className="text-sm text-gray-600 shrink-0">{t("adminWorks.statusLabel")}</span>
             {[
-              { v: "all", l: "全部" },
-              { v: "published", l: "已发布" },
-              { v: "draft", l: "草稿" },
-              { v: "unpublished", l: "已下架" },
+              { v: "all", l: t("adminWorks.all") },
+              { v: "published", l: t("adminWorks.published") },
+              { v: "draft", l: t("adminWorks.draft") },
+              { v: "unpublished", l: t("adminWorks.unpublished") },
             ].map((o) => (
               <button
                 key={o.v}
@@ -154,11 +168,11 @@ export default function AdminWorksPage() {
             ))}
           </div>
           <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-1 no-scrollbar">
-            <span className="text-sm text-gray-600 shrink-0">类型:</span>
+            <span className="text-sm text-gray-600 shrink-0">{t("adminWorks.typeLabel")}</span>
             {[
-              { v: "all", l: "全部" },
-              { v: "video", l: "视频" },
-              { v: "article", l: "文章" },
+              { v: "all", l: t("adminWorks.all") },
+              { v: "video", l: t("adminWorks.video") },
+              { v: "article", l: t("adminWorks.article") },
             ].map((o) => (
               <button
                 key={o.v}
@@ -175,13 +189,13 @@ export default function AdminWorksPage() {
           </div>
         </div>
 
-        {loading && <div className="text-center py-12 text-gray-500">加载中...</div>}
+        {loading && <div className="text-center py-12 text-gray-500">{t("adminWorks.loading")}</div>}
         {error && !loading && (
           <div className="text-center py-12 text-red-500">{error}</div>
         )}
 
         {!loading && works.length === 0 && (
-          <div className="text-center py-12 text-gray-500">暂无作品</div>
+          <div className="text-center py-12 text-gray-500">{t("adminWorks.empty")}</div>
         )}
 
         {/* Works Grid */}
@@ -212,13 +226,13 @@ export default function AdminWorksPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(updated),
               });
-              if (!res.ok) throw new Error("保存失败");
+              if (!res.ok) throw new Error(t("adminWorks.saveFail"));
               setWorks((prev) =>
                 prev.map((w) => (w.id === updated.id ? { ...w, ...updated } : w))
               );
               setEditingWork(null);
             } catch (e) {
-              alert(e instanceof Error ? e.message : "保存失败");
+              alert(e instanceof Error ? e.message : t("adminWorks.saveFail"));
             }
           }}
         />
@@ -228,22 +242,22 @@ export default function AdminWorksPage() {
       {deletingWork && (
         <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
           <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-sm">
-            <h3 className="text-lg font-bold mb-2">确认删除</h3>
+            <h3 className="text-lg font-bold mb-2">{t("adminWorks.confirmDelete")}</h3>
             <p className="text-gray-600 mb-4 text-sm sm:text-base">
-              确定要删除作品「{deletingWork.title}」吗？此操作不可恢复。
+              {t("adminWorks.confirmDeleteDesc", { title: deletingWork.title })}
             </p>
             <div className="flex gap-2 justify-end">
               <button
                 onClick={() => setDeletingWork(null)}
                 className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
               >
-                取消
+                {t("adminWorks.cancel")}
               </button>
               <button
                 onClick={handleDelete}
                 className="px-4 py-2.5 bg-red-600 text-white rounded hover:bg-red-700 min-h-[44px] flex-1 sm:flex-none"
               >
-                确认删除
+                {t("adminWorks.confirmDelete")}
               </button>
             </div>
           </div>
@@ -264,7 +278,11 @@ function WorkCard({
   onDelete: () => void;
   onStatusChange: (status: string) => void;
 }) {
-  const statusInfo = STATUS_LABELS[work.status] || { label: work.status, color: "bg-gray-100 text-gray-600" };
+  const { t } = useI18n();
+  const statusInfo = {
+    label: statusLabel(work.status, t),
+    color: statusColor(work.status),
+  };
   const link = work.type === "video"
     ? `/works/videos/${work.id}`
     : work.slug
@@ -274,11 +292,13 @@ function WorkCard({
   return (
     <div className="bg-white rounded-lg shadow overflow-hidden">
       {work.coverImage && (
-        <div className="aspect-video bg-gray-100 overflow-hidden">
-          <img
+        <div className="relative aspect-video bg-gray-100 overflow-hidden">
+          <Image
             src={work.coverImage}
             alt={work.title}
-            className="w-full h-full object-cover"
+            fill
+            unoptimized
+            className="object-cover"
             onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
           />
         </div>
@@ -311,41 +331,41 @@ function WorkCard({
             rel="noopener noreferrer"
             className="text-xs px-2 py-1.5 border rounded hover:bg-gray-50 min-h-[34px]"
           >
-            查看
+            {t("adminWorks.view")}
           </a>
           <button
             onClick={onEdit}
             className="text-xs px-2 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 min-h-[34px]"
           >
-            编辑
+            {t("adminWorks.edit")}
           </button>
           {work.status === "published" ? (
             <button
               onClick={() => onStatusChange("unpublished")}
               className="text-xs px-2 py-1.5 bg-yellow-500 text-white rounded hover:bg-yellow-600 min-h-[34px]"
             >
-              下架
+              {t("adminWorks.unpublish")}
             </button>
           ) : work.status === "unpublished" ? (
             <button
               onClick={() => onStatusChange("published")}
               className="text-xs px-2 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 min-h-[34px]"
             >
-              重新发布
+              {t("adminWorks.republish")}
             </button>
           ) : (
             <button
               onClick={() => onStatusChange("published")}
               className="text-xs px-2 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 min-h-[34px]"
             >
-              发布
+              {t("adminWorks.publish")}
             </button>
           )}
           <button
             onClick={onDelete}
             className="text-xs px-2 py-1.5 bg-red-500 text-white rounded hover:bg-red-600 min-h-[34px]"
           >
-            删除
+            {t("adminWorks.delete")}
           </button>
         </div>
       </div>
@@ -362,16 +382,17 @@ function EditModal({
   onClose: () => void;
   onSave: (updated: Partial<AdminWork>) => void;
 }) {
+  const { t } = useI18n();
   const [form, setForm] = useState<Partial<AdminWork>>({ ...work });
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
       <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
-        <h3 className="text-lg font-bold mb-4">编辑作品</h3>
+        <h3 className="text-lg font-bold mb-4">{t("adminWorks.editTitle")}</h3>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium mb-1">标题</label>
+            <label className="block text-sm font-medium mb-1">{t("adminWorks.titleLabel")}</label>
             <input
               type="text"
               value={form.title || ""}
@@ -381,7 +402,7 @@ function EditModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">描述</label>
+            <label className="block text-sm font-medium mb-1">{t("adminWorks.descLabel")}</label>
             <textarea
               value={form.description || ""}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -391,7 +412,7 @@ function EditModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">封面图 URL</label>
+            <label className="block text-sm font-medium mb-1">{t("adminWorks.coverUrlLabel")}</label>
             <input
               type="text"
               value={form.coverImage || ""}
@@ -401,15 +422,15 @@ function EditModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">状态</label>
+            <label className="block text-sm font-medium mb-1">{t("adminWorks.statusField")}</label>
             <select
               value={form.status || "published"}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
               className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base bg-white"
             >
-              <option value="published">已发布</option>
-              <option value="draft">草稿</option>
-              <option value="unpublished">已下架</option>
+              <option value="published">{t("adminWorks.published")}</option>
+              <option value="draft">{t("adminWorks.draft")}</option>
+              <option value="unpublished">{t("adminWorks.unpublished")}</option>
             </select>
           </div>
 
@@ -427,7 +448,7 @@ function EditModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="block text-sm font-medium mb-1">分类</label>
+              <label className="block text-sm font-medium mb-1">{t("adminWorks.categoryLabel")}</label>
               <input
                 type="text"
                 value={form.category || ""}
@@ -436,7 +457,7 @@ function EditModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">子分类</label>
+              <label className="block text-sm font-medium mb-1">{t("adminWorks.subCategoryLabel")}</label>
               <input
                 type="text"
                 value={form.subCategory || ""}
@@ -452,13 +473,13 @@ function EditModal({
             onClick={onClose}
             className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
           >
-            取消
+            {t("adminWorks.cancel")}
           </button>
           <button
             onClick={() => onSave(form)}
             className="px-4 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 min-h-[44px] flex-1 sm:flex-none"
           >
-            保存
+            {t("adminWorks.save")}
           </button>
         </div>
       </div>

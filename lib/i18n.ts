@@ -8,6 +8,7 @@ const zh: Dict = {
 
   // 导航
   "nav.home": "首页",
+  "nav.product": "产品",
   "nav.contact": "留言联系",
   "nav.about": "关于",
   "nav.resources": "资源工具",
@@ -29,6 +30,22 @@ const zh: Dict = {
   "home.viewAll": "查看全部 →",
   "home.empty": "暂无作品。",
   "home.avatarAlt": "头像",
+
+  // 代充值
+  "recharge.eyebrow": "客服咨询代充值",
+  "recharge.title": "AI 工具代充值",
+  "recharge.point1": "支持 Gemini、OpenAI、Grok 等主流 AI 工具充值",
+  "recharge.point2": "提升 API 额度、升级会员、购买套餐、扩展席位，一站式代办",
+  "recharge.point3": "价格已包含服务费，充值到手价更省心",
+  "recharge.point4": "流程简单、到账稳定，适合高频使用的个人与团队",
+  "recharge.note": "下单前请联系客服确认地区、账号信息及当前可充值性，避免影响到账时效。",
+  "recharge.badge1": "额度充值",
+  "recharge.badge2": "账号升级",
+  "recharge.badge3": "续费加码",
+  "recharge.badge4": "套餐购买",
+  "recharge.audience":
+    "企业团队、个人用户、教育机构及开发者社群均可咨询，具体套餐与优惠活动请联系客服确认。",
+  "recharge.topup": "充值",
 
   // 关于
   "about.tagline": "PR/AE 开源插件开发者 · 全栈 · 剪辑思维",
@@ -69,7 +86,7 @@ const zh: Dict = {
   "contact.nickLabel": "昵称",
   "contact.nickPh": "请输入你的称呼 / 昵称",
   "contact.contactLabel": "联系方式",
-  "contact.optional": "选填",
+  "contact.optional": "（选填）",
   "contact.contactPh": "填写邮箱，方便我快速联系你",
   "contact.contentLabel": "留言内容",
   "contact.contentPh": "写下你想咨询、交流的内容，我会在线回复你",
@@ -184,6 +201,9 @@ const zh: Dict = {
   "works.tabs.all": "全部",
   "works.tabs.video": "视频",
   "works.tabs.article": "文章",
+  "works.search": "搜索标题、描述或标签...",
+  "works.clearSearch": "清除搜索",
+  "works.noResults": "没有找到匹配的作品",
   "works.empty": "暂无作品，作者发布后将在此展示。",
   "works.emptyFilter": "该分类下暂无作品",
 
@@ -236,6 +256,10 @@ const zh: Dict = {
   "lang.hk": "粤语",
   "lang.en": "EN",
 
+  // 主题
+  "theme.light": "浅色",
+  "theme.dark": "深色",
+
   // 登录错误
   "oauth.github_not_configured": "GitHub 登录未配置（缺失环境变量）。",
   "oauth.gitee_not_configured": "Gitee 登录未配置（缺失环境变量）。",
@@ -244,6 +268,99 @@ const zh: Dict = {
   "oauth.oauth_user": "获取用户信息失败，请重试。",
   "oauth.oauth_fail":
     "授权接口访问异常，通常是本地网络无法连接。请检查网络或配置后重试。",
+
+  // 站点标题后缀
+  "site.titleSuffix": "prae 插件与视频教程",
+
+  // 产品区
+  "product.sectionTitle": "从想法到可用产品",
+  "product.sectionDesc":
+    "把自己反复使用的方法整理出来，做成别人也能直接调用的工具。",
+  "product.selectLabel": "选择项目",
+  "product.selectAria": "选择产品",
+  "product.stackAria": "当前产品运行演示",
+  "product.navAria": "切换产品",
+  "product.prevAria": "上一个产品",
+  "product.nextAria": "下一个产品",
+  "product.viewGithub": "查看 GitHub",
+
+  // 个人资料页
+  "profile.loading": "加载中...",
+  "profile.loadFail": "加载失败",
+  "profile.notLoggedIn": "未登录",
+  "profile.goLogin": "去登录",
+  "profile.basicInfo": "基本信息",
+  "profile.email": "邮箱",
+  "profile.bio": "简介",
+  "profile.company": "公司",
+  "profile.location": "所在地",
+  "profile.website": "网站",
+  "profile.joinedAt": "注册时间",
+  "profile.repos": "仓库",
+  "profile.followers": "关注者",
+  "profile.following": "关注中",
+  "profile.orgs": "组织",
+  "profile.emails": "邮箱",
+
+  // 创作者中心
+  "mgmt.dashboardTitle": "创作者中心",
+  "mgmt.creator": "创作者",
+  "mgmt.whitelisted": "已通过白名单认证",
+  "mgmt.welcome": "你好，{login}。欢迎进入后台管理面板。",
+  "mgmt.worksManage": "作品管理",
+  "mgmt.worksDesc": "管理所有视频、文章作品",
+  "mgmt.publishNew": "发布新作品",
+  "mgmt.publishDesc": "上传视频或发布文章",
+  "mgmt.enter": "进入",
+  "mgmt.currentAccount": "当前登录账号：",
+  "mgmt.channel": "渠道：",
+  "mgmt.channelPassword": "密码登录",
+
+  // 作品管理后台
+  "adminWorks.title": "作品管理",
+  "adminWorks.refresh": "刷新",
+  "adminWorks.statusLabel": "状态:",
+  "adminWorks.typeLabel": "类型:",
+  "adminWorks.all": "全部",
+  "adminWorks.published": "已发布",
+  "adminWorks.draft": "草稿",
+  "adminWorks.unpublished": "已下架",
+  "adminWorks.video": "视频",
+  "adminWorks.article": "文章",
+  "adminWorks.loading": "加载中...",
+  "adminWorks.empty": "暂无作品",
+  "adminWorks.noPermission": "无权限访问，仅创作者本人可管理作品",
+  "adminWorks.accessDenied": "访问受限",
+  "adminWorks.accessDeniedDesc": "您没有权限访问作品管理页面。",
+  "adminWorks.backHome": "返回首页",
+  "adminWorks.view": "查看",
+  "adminWorks.edit": "编辑",
+  "adminWorks.unpublish": "下架",
+  "adminWorks.republish": "重新发布",
+  "adminWorks.publish": "发布",
+  "adminWorks.delete": "删除",
+  "adminWorks.confirmDelete": "确认删除",
+  "adminWorks.confirmDeleteDesc": "确定要删除作品「{title}」吗？此操作不可恢复。",
+  "adminWorks.cancel": "取消",
+  "adminWorks.editTitle": "编辑作品",
+  "adminWorks.titleLabel": "标题",
+  "adminWorks.descLabel": "描述",
+  "adminWorks.coverUrlLabel": "封面图 URL",
+  "adminWorks.statusField": "状态",
+  "adminWorks.categoryLabel": "分类",
+  "adminWorks.subCategoryLabel": "子分类",
+  "adminWorks.save": "保存",
+  "adminWorks.fetchFail": "获取失败",
+  "adminWorks.unknownError": "未知错误",
+  "adminWorks.actionFail": "操作失败",
+  "adminWorks.deleteFail": "删除失败",
+  "adminWorks.saveFail": "保存失败",
+
+  // 零散
+  "nav.openMenu": "打开菜单",
+  "hero.siteIntro": "站点介绍",
+  "contact.submitFail": "提交失败",
+  "contact.submitFailRetry": "提交失败，请稍后重试",
 };
 
 const hk: Dict = {
@@ -252,6 +369,7 @@ const hk: Dict = {
 
   // 导航
   "nav.home": "首頁",
+  "nav.product": "產品",
   "nav.contact": "留言聯絡",
   "nav.about": "關於",
   "nav.resources": "資源工具",
@@ -273,6 +391,22 @@ const hk: Dict = {
   "home.viewAll": "睇晒全部 →",
   "home.empty": "暫時未有作品。",
   "home.avatarAlt": "頭像",
+
+  // 代充值
+  "recharge.eyebrow": "客服諮詢代儲值",
+  "recharge.title": "AI 工具代儲值",
+  "recharge.point1": "支援 Gemini、OpenAI、Grok 等主流 AI 工具儲值",
+  "recharge.point2": "提升 API 額度、升級會員、購買套餐、擴展席位，一站式代辦",
+  "recharge.point3": "價格已包含服務費，儲值到手價更省心",
+  "recharge.point4": "流程簡單、到賬穩定，適合高頻使用的個人與團隊",
+  "recharge.note": "下單前請聯絡客服確認地區、賬號資訊及當前可儲值性，避免影響到賬時效。",
+  "recharge.badge1": "額度儲值",
+  "recharge.badge2": "賬號升級",
+  "recharge.badge3": "續費加碼",
+  "recharge.badge4": "套餐購買",
+  "recharge.audience":
+    "企業團隊、個人用戶、教育機構及開發者社群均可諮詢，具體套餐與優惠活動請聯絡客服確認。",
+  "recharge.topup": "儲值",
 
   // 关于
   "about.tagline": "PR/AE 開源插件開發者 · 全棧 · 剪片思維",
@@ -313,7 +447,7 @@ const hk: Dict = {
   "contact.nickLabel": "暱稱",
   "contact.nickPh": "請輸入你嘅稱呼 / 暱稱",
   "contact.contactLabel": "聯絡方式",
-  "contact.optional": "選填",
+  "contact.optional": "（選填）",
   "contact.contactPh": "填吓電郵，方便我快啲聯絡你",
   "contact.contentLabel": "留言內容",
   "contact.contentPh": "寫下你想諮詢、交流嘅內容，我會喺線回覆你",
@@ -428,6 +562,9 @@ const hk: Dict = {
   "works.tabs.all": "全部",
   "works.tabs.video": "影片",
   "works.tabs.article": "文章",
+  "works.search": "搜尋標題、描述或標籤...",
+  "works.clearSearch": "清除搜尋",
+  "works.noResults": "搵唔到符合嘅作品",
   "works.empty": "暫時未有作品，作者發佈之後會喺呢度顯示。",
   "works.emptyFilter": "呢個分類下暫時未有作品",
 
@@ -480,6 +617,10 @@ const hk: Dict = {
   "lang.hk": "粵語",
   "lang.en": "EN",
 
+  // 主題
+  "theme.light": "淺色",
+  "theme.dark": "深色",
+
   // 登录错误
   "oauth.github_not_configured": "GitHub 登入未設定（唔見咗環境變數）。",
   "oauth.gitee_not_configured": "Gitee 登入未設定（唔見咗環境變數）。",
@@ -488,12 +629,106 @@ const hk: Dict = {
   "oauth.oauth_user": "攞用戶資訊失敗，請重試。",
   "oauth.oauth_fail":
     "授權接口訪問異常，通常係本地網絡連唔到。請檢查網絡或者設定之後再試。",
+
+  // 站點標題後綴
+  "site.titleSuffix": "prae 插件同影片教學",
+
+  // 產品區
+  "product.sectionTitle": "由諗法到可用產品",
+  "product.sectionDesc":
+    "將自己日日用開嘅方法整理好，整成其他人都可以直接調用嘅工具。",
+  "product.selectLabel": "揀項目",
+  "product.selectAria": "揀產品",
+  "product.stackAria": "目前產品運行示範",
+  "product.navAria": "切換產品",
+  "product.prevAria": "上一個產品",
+  "product.nextAria": "下一個產品",
+  "product.viewGithub": "睇 GitHub",
+
+  // 個人資料頁
+  "profile.loading": "載入緊...",
+  "profile.loadFail": "載入失敗",
+  "profile.notLoggedIn": "未登入",
+  "profile.goLogin": "去登入",
+  "profile.basicInfo": "基本資料",
+  "profile.email": "電郵",
+  "profile.bio": "簡介",
+  "profile.company": "公司",
+  "profile.location": "所在地",
+  "profile.website": "網站",
+  "profile.joinedAt": "註冊時間",
+  "profile.repos": "儲存庫",
+  "profile.followers": "追蹤者",
+  "profile.following": "追蹤緊",
+  "profile.orgs": "組織",
+  "profile.emails": "電郵",
+
+  // 創作者中心
+  "mgmt.dashboardTitle": "創作者中心",
+  "mgmt.creator": "創作者",
+  "mgmt.whitelisted": "已通過白名單認證",
+  "mgmt.welcome": "你好，{login}。歡迎進入後台管理面板。",
+  "mgmt.worksManage": "作品管理",
+  "mgmt.worksDesc": "管理所有影片、文章作品",
+  "mgmt.publishNew": "發佈新作品",
+  "mgmt.publishDesc": "上載影片或者發佈文章",
+  "mgmt.enter": "進入",
+  "mgmt.currentAccount": "目前登入帳號：",
+  "mgmt.channel": "渠道：",
+  "mgmt.channelPassword": "密碼登入",
+
+  // 作品管理後台
+  "adminWorks.title": "作品管理",
+  "adminWorks.refresh": "重新整理",
+  "adminWorks.statusLabel": "狀態:",
+  "adminWorks.typeLabel": "類型:",
+  "adminWorks.all": "全部",
+  "adminWorks.published": "已發佈",
+  "adminWorks.draft": "草稿",
+  "adminWorks.unpublished": "已下架",
+  "adminWorks.video": "影片",
+  "adminWorks.article": "文章",
+  "adminWorks.loading": "載入緊...",
+  "adminWorks.empty": "暫無作品",
+  "adminWorks.noPermission": "無權限存取，只有創作者本人先可以管理作品",
+  "adminWorks.accessDenied": "存取受限制",
+  "adminWorks.accessDeniedDesc": "你冇權限存取作品管理頁面。",
+  "adminWorks.backHome": "返去首頁",
+  "adminWorks.view": "睇",
+  "adminWorks.edit": "編輯",
+  "adminWorks.unpublish": "下架",
+  "adminWorks.republish": "重新發佈",
+  "adminWorks.publish": "發佈",
+  "adminWorks.delete": "刪除",
+  "adminWorks.confirmDelete": "確認刪除",
+  "adminWorks.confirmDeleteDesc": "確定要刪除作品「{title}」嗎？刪咗就唔可以復原。",
+  "adminWorks.cancel": "取消",
+  "adminWorks.editTitle": "編輯作品",
+  "adminWorks.titleLabel": "標題",
+  "adminWorks.descLabel": "描述",
+  "adminWorks.coverUrlLabel": "封面圖 URL",
+  "adminWorks.statusField": "狀態",
+  "adminWorks.categoryLabel": "分類",
+  "adminWorks.subCategoryLabel": "子分類",
+  "adminWorks.save": "儲存",
+  "adminWorks.fetchFail": "攞取失敗",
+  "adminWorks.unknownError": "未知錯誤",
+  "adminWorks.actionFail": "操作失敗",
+  "adminWorks.deleteFail": "刪除失敗",
+  "adminWorks.saveFail": "儲存失敗",
+
+  // 零散
+  "nav.openMenu": "打開選單",
+  "hero.siteIntro": "網站介紹",
+  "contact.submitFail": "提交失敗",
+  "contact.submitFailRetry": "提交失敗，請稍後再試",
 };
 
 const en: Dict = {
   "site.desc": "Personal blog showcasing video tutorials and works, playable right here.",
 
   "nav.home": "Home",
+  "nav.product": "Products",
   "nav.contact": "Contact",
   "nav.about": "About",
   "nav.resources": "Resources",
@@ -514,6 +749,23 @@ const en: Dict = {
   "home.viewAll": "View All →",
   "home.empty": "No works yet.",
   "home.avatarAlt": "Avatar",
+
+  // Recharge
+  "recharge.eyebrow": "Contact support to recharge",
+  "recharge.title": "AI Tool Recharge Service",
+  "recharge.point1": "Recharge support for Gemini, OpenAI, Grok and other major AI tools",
+  "recharge.point2": "API quota, membership upgrades, plans and team seats — all in one place",
+  "recharge.point3": "Price includes the service fee — a worry-free final amount",
+  "recharge.point4": "Simple process with reliable delivery, ideal for frequent individual & team use",
+  "recharge.note":
+    "Before placing an order, please contact support to confirm your region, account details and current availability to avoid delays.",
+  "recharge.badge1": "Credit top-up",
+  "recharge.badge2": "Account upgrade",
+  "recharge.badge3": "Renewal boost",
+  "recharge.badge4": "Plan purchase",
+  "recharge.audience":
+    "Open to enterprise teams, individuals, educational institutions and developer communities — contact support to confirm plans and offers.",
+  "recharge.topup": "Top-up",
 
   "about.tagline": "PR/AE open-source plugin developer · Full-stack · Editing mindset",
   "about.desc":
@@ -551,7 +803,7 @@ const en: Dict = {
   "contact.nickLabel": "Nickname",
   "contact.nickPh": "Enter your name / nickname",
   "contact.contactLabel": "Contact",
-  "contact.optional": "optional",
+  "contact.optional": " (optional)",
   "contact.contactPh": "Enter your email so I can reach you quickly",
   "contact.contentLabel": "Message",
   "contact.contentPh": "Write what you'd like to ask or discuss — I'll reply online.",
@@ -665,6 +917,9 @@ const en: Dict = {
   "works.tabs.all": "All",
   "works.tabs.video": "Videos",
   "works.tabs.article": "Articles",
+  "works.search": "Search titles, descriptions or tags...",
+  "works.clearSearch": "Clear search",
+  "works.noResults": "No matching works found",
   "works.empty": "No works yet. They will appear here once published.",
   "works.emptyFilter": "No works in this category",
 
@@ -710,6 +965,9 @@ const en: Dict = {
   "lang.hk": "粵語",
   "lang.en": "EN",
 
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+
   "oauth.github_not_configured": "GitHub login is not configured (missing env vars).",
   "oauth.gitee_not_configured": "Gitee login is not configured (missing env vars).",
   "oauth.oauth_state": "Login verification failed, please retry.",
@@ -717,6 +975,94 @@ const en: Dict = {
   "oauth.oauth_user": "Failed to get user info, please retry.",
   "oauth.oauth_fail":
     "Authorization API error, usually because the local network cannot reach the OAuth provider. Check your network or config and retry.",
+
+  "site.titleSuffix": "prae Plugins & Video Tutorials",
+
+  "product.sectionTitle": "From Idea to Working Product",
+  "product.sectionDesc":
+    "I turn the methods I keep using into tools anyone can call directly.",
+  "product.selectLabel": "Select project",
+  "product.selectAria": "Select a product",
+  "product.stackAria": "Live demo of the current product",
+  "product.navAria": "Switch product",
+  "product.prevAria": "Previous product",
+  "product.nextAria": "Next product",
+  "product.viewGithub": "View on GitHub",
+
+  "profile.loading": "Loading...",
+  "profile.loadFail": "Failed to load",
+  "profile.notLoggedIn": "Not logged in",
+  "profile.goLogin": "Go to login",
+  "profile.basicInfo": "Basic Info",
+  "profile.email": "Email",
+  "profile.bio": "Bio",
+  "profile.company": "Company",
+  "profile.location": "Location",
+  "profile.website": "Website",
+  "profile.joinedAt": "Joined",
+  "profile.repos": "Repos",
+  "profile.followers": "Followers",
+  "profile.following": "Following",
+  "profile.orgs": "Organizations",
+  "profile.emails": "Emails",
+
+  "mgmt.dashboardTitle": "Creator Center",
+  "mgmt.creator": "creator",
+  "mgmt.whitelisted": "Whitelist verified",
+  "mgmt.welcome": "Hi {login}, welcome to the admin panel.",
+  "mgmt.worksManage": "Manage Works",
+  "mgmt.worksDesc": "Manage all videos and articles",
+  "mgmt.publishNew": "Publish New Work",
+  "mgmt.publishDesc": "Upload a video or publish an article",
+  "mgmt.enter": "Enter",
+  "mgmt.currentAccount": "Current account:",
+  "mgmt.channel": "Channel:",
+  "mgmt.channelPassword": "Password login",
+
+  "adminWorks.title": "Manage Works",
+  "adminWorks.refresh": "Refresh",
+  "adminWorks.statusLabel": "Status:",
+  "adminWorks.typeLabel": "Type:",
+  "adminWorks.all": "All",
+  "adminWorks.published": "Published",
+  "adminWorks.draft": "Draft",
+  "adminWorks.unpublished": "Unpublished",
+  "adminWorks.video": "Video",
+  "adminWorks.article": "Article",
+  "adminWorks.loading": "Loading...",
+  "adminWorks.empty": "No works yet",
+  "adminWorks.noPermission": "Access denied. Only the creator can manage works.",
+  "adminWorks.accessDenied": "Access Restricted",
+  "adminWorks.accessDeniedDesc": "You do not have permission to access this page.",
+  "adminWorks.backHome": "Back to Home",
+  "adminWorks.view": "View",
+  "adminWorks.edit": "Edit",
+  "adminWorks.unpublish": "Unpublish",
+  "adminWorks.republish": "Republish",
+  "adminWorks.publish": "Publish",
+  "adminWorks.delete": "Delete",
+  "adminWorks.confirmDelete": "Confirm Delete",
+  "adminWorks.confirmDeleteDesc":
+    "Delete the work \"{title}\"? This cannot be undone.",
+  "adminWorks.cancel": "Cancel",
+  "adminWorks.editTitle": "Edit Work",
+  "adminWorks.titleLabel": "Title",
+  "adminWorks.descLabel": "Description",
+  "adminWorks.coverUrlLabel": "Cover Image URL",
+  "adminWorks.statusField": "Status",
+  "adminWorks.categoryLabel": "Category",
+  "adminWorks.subCategoryLabel": "Subcategory",
+  "adminWorks.save": "Save",
+  "adminWorks.fetchFail": "Failed to fetch",
+  "adminWorks.unknownError": "Unknown error",
+  "adminWorks.actionFail": "Operation failed",
+  "adminWorks.deleteFail": "Delete failed",
+  "adminWorks.saveFail": "Save failed",
+
+  "nav.openMenu": "Open menu",
+  "hero.siteIntro": "Site introduction",
+  "contact.submitFail": "Submit failed",
+  "contact.submitFailRetry": "Submit failed, please try again later",
 };
 
 export const localeDict: Record<Locale, Dict> = { zh, hk, en };

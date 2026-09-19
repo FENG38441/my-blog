@@ -30,7 +30,7 @@ export default function ContactClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nick, contact, content, syncEmail: true }),
       });
-      if (!r.ok) throw new Error("提交失败");
+      if (!r.ok) throw new Error(t("contact.submitFail"));
       const data = await r.json().catch(() => ({})) as { mail?: { sent: boolean; reason?: string } };
       setNick("");
       setContact("");
@@ -38,7 +38,7 @@ export default function ContactClient() {
       setMailStatus(data.mail || { sent: false });
       setShowModal(true);
     } catch {
-      alert("提交失败，请稍后重试");
+      alert(t("contact.submitFailRetry"));
     } finally {
       setSubmitting(false);
     }
@@ -46,15 +46,15 @@ export default function ContactClient() {
 
   return (
     <div>
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t("contact.title")}</h1>
+      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">{t("contact.title")}</h1>
 
       {/* 留言表单 */}
       <form
         onSubmit={handleSubmit}
-        className="mt-6 sm:mt-8 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6 space-y-4 sm:space-y-5"
+        className="mt-6 sm:mt-8 bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow p-4 sm:p-6 space-y-4 sm:space-y-5"
       >
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
             {t("contact.nickLabel")}
           </label>
           <input
@@ -62,26 +62,26 @@ export default function ContactClient() {
             value={nick}
             onChange={(e) => setNick(e.target.value)}
             placeholder={t("contact.nickPh")}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
             {t("contact.contactLabel")}
-            <span className="text-gray-400 font-normal">（{t("contact.optional")}）</span>
+            <span className="text-gray-400 dark:text-gray-500 font-normal">{t("contact.optional")}</span>
           </label>
           <input
             type="email"
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             placeholder={t("contact.contactPh")}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
             {t("contact.contentLabel")}
           </label>
           <textarea
@@ -89,7 +89,7 @@ export default function ContactClient() {
             onChange={(e) => setContent(e.target.value)}
             placeholder={t("contact.contentPh")}
             rows={5}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-y"
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-y"
           />
         </div>
 
@@ -105,10 +105,10 @@ export default function ContactClient() {
       {/* 提交成功弹窗 */}
       {showModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
-          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm p-5 sm:p-6 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg w-full max-w-sm p-5 sm:p-6 text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
               <svg
-                className="h-6 w-6 text-green-600"
+                className="h-6 w-6 text-green-600 dark:text-green-400"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -121,10 +121,10 @@ export default function ContactClient() {
                 />
               </svg>
             </div>
-            <h3 className="text-lg font-bold text-gray-900">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
               {t("contact.modalTitle")}
             </h3>
-            <p className="text-sm text-gray-600 mt-3 leading-relaxed">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-3 leading-relaxed">
               {mailStatus?.sent
                 ? t("contact.modalBody")
                 : mailStatus
@@ -132,7 +132,7 @@ export default function ContactClient() {
                 : t("contact.modalBody")}
             </p>
             {!mailStatus?.sent && mailStatus?.reason && (
-              <p className="text-xs text-amber-600 mt-2 break-all">
+              <p className="text-xs text-amber-600 dark:text-amber-400 mt-2 break-all">
                 {mailStatus.reason}
               </p>
             )}

@@ -3,6 +3,13 @@ import { verifyVisitor, VISITOR_COOKIE, getOwnerUsernames } from "./lib/auth";
 
 const ADMIN_ROUTES = ["/mgmt-7f3a-9b2c", "/api/admin", "/publish"];
 
+function isDocumentRequest(req: NextRequest) {
+  return (
+    (req.method === "GET" || req.method === "HEAD") &&
+    !!req.headers.get("accept")?.includes("text/html")
+  );
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -10,7 +17,21 @@ export async function middleware(req: NextRequest) {
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
 
-  if (!isAdminRoute) return NextResponse.next();
+  if (!isAdminRoute) {
+    const response = NextResponse.next();
+    if (!req.cookies.get("locale")) {
+      const accept = req.headers.get("accept-language") || "";
+      let locale = "zh";
+      if (/^(zh-hk|zh-yue|yue)/i.test(accept)) locale = "hk";
+      else if (/^en/i.test(accept)) locale = "en";
+      response.cookies.set("locale", locale, {
+        path: "/",
+        maxAge: 31536000,
+        sameSite: "lax",
+      });
+    }
+    return response;
+  }
 
   const visitorCookie = req.cookies.get(VISITOR_COOKIE)?.value;
   const visitor = await verifyVisitor(visitorCookie);
@@ -26,7 +47,11 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (isDocumentRequest(req)) {
+    response.headers.set("Cache-Control", "no-store, must-revalidate");
+  }
+  return response;
 }
 
 export const config = {

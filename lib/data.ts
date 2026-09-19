@@ -1,4 +1,3 @@
-import articlesData from "@/data/articles.json";
 import resourcesData from "@/data/resources.json";
 import type { Locale } from "@/lib/i18n";
 import { storage, rowToVideo, rowToArticle, type WorkRow, type WorkType } from "@/lib/db";
@@ -394,17 +393,13 @@ export function getRelatedVideos(id: string, count = 3): Video[] {
 }
 
 export function getArticles(): Article[] {
-  const user = getUserWorks();
-  return [...(articlesData as Article[]), ...user.articles].sort((a, b) =>
+  return getUserWorks().articles.slice().sort((a, b) =>
     b.date.localeCompare(a.date)
   );
 }
 
 export function getArticleBySlug(slug: string): Article | undefined {
-  return (
-    (articlesData as Article[]).find((a) => a.slug === slug) ??
-    getUserWorks().articles.find((a) => a.slug === slug)
-  );
+  return getUserWorks().articles.find((a) => a.slug === slug);
 }
 
 export function getWorks(): WorkItem[] {

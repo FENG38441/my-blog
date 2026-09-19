@@ -14,7 +14,7 @@ export default function ArticleCard({ article }: Props) {
   return (
     <Link
       href={`/works/articles/${article.slug}`}
-      className="group block bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
+      className="group block bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
     >
       <div className="relative aspect-video bg-gray-100 overflow-hidden">
         <Image
@@ -31,11 +31,11 @@ export default function ArticleCard({ article }: Props) {
           </span>
           <span className="text-xs text-gray-400">{article.date}</span>
         </div>
-        <h3 className="font-semibold text-gray-900 line-clamp-1 group-hover:text-primary transition-colors">
+        <h3 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 group-hover:text-primary transition-colors">
           {article.title}
         </h3>
         {article.summary && (
-          <p className="text-sm text-gray-600 mt-2 line-clamp-2">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 line-clamp-2">
             {article.summary}
           </p>
         )}
@@ -44,7 +44,7 @@ export default function ArticleCard({ article }: Props) {
             {(article.tags ?? []).map((tag) => (
               <span
                 key={tag}
-                className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded"
+                className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded"
               >
                 {tag}
               </span>

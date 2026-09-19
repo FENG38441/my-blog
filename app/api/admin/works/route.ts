@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, isOwner, OWNER_UID } from "@/lib/auth";
 import { getAllWorksAsync } from "@/lib/data";

@@ -83,7 +83,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
   };
 
   return (
-    <div className="mt-8 bg-white rounded-xl shadow p-6">
+    <div className="mt-8 bg-white rounded-xl shadow p-4 sm:p-6">
       <div className="flex items-center gap-4 mb-6">
         <button
           onClick={toggleLike}

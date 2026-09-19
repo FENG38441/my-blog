@@ -2,13 +2,16 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSession, isOwner } from "@/lib/auth";
+import { getT } from "@/lib/i18n-server";
 
-export const metadata = {
-  title: "创作者中心",
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("mgmt.dashboardTitle") };
+}
 
 export default async function CreatorDashboard() {
-  const reqHeaders = headers();
+  const t = await getT();
+  const reqHeaders = await headers();
   const session = await getSession({ headers: reqHeaders } as Request);
   if (!isOwner(session)) {
     redirect("/login?from=/mgmt-7f3a-9b2c");
@@ -16,15 +19,15 @@ export default async function CreatorDashboard() {
 
   const stats = [
     {
-      label: "作品管理",
-      desc: "管理所有视频、文章作品",
+      label: t("mgmt.worksManage"),
+      desc: t("mgmt.worksDesc"),
       href: "/mgmt-7f3a-9b2c/works",
       icon: "M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z",
       accent: "from-blue-500 to-indigo-600",
     },
     {
-      label: "发布新作品",
-      desc: "上传视频或发布文章",
+      label: t("mgmt.publishNew"),
+      desc: t("mgmt.publishDesc"),
       href: "/publish",
       icon: "M12 4v16m8-8H4",
       accent: "from-emerald-500 to-teal-600",
@@ -37,13 +40,13 @@ export default async function CreatorDashboard() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            已通过白名单认证
+            {t("mgmt.whitelisted")}
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">
-            创作者中心
+            {t("mgmt.dashboardTitle")}
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            你好，{session.visitor?.login || "创作者"}。欢迎进入后台管理面板。
+            {t("mgmt.welcome", { login: session.visitor?.login || t("mgmt.creator") })}
           </p>
         </div>
 
@@ -81,7 +84,7 @@ export default async function CreatorDashboard() {
                   {item.desc}
                 </p>
                 <div className="inline-flex items-center gap-1.5 text-sm font-medium text-primary group-hover:gap-2.5 transition-all">
-                  进入
+                  {t("mgmt.enter")}
                   <svg
                     width="16"
                     height="16"
@@ -101,18 +104,18 @@ export default async function CreatorDashboard() {
         </div>
 
         <div className="mt-10 text-center text-sm text-muted-foreground">
-          当前登录账号：
+          {t("mgmt.currentAccount")}
           <span className="font-mono font-medium text-foreground ml-1 px-2 py-0.5 rounded bg-muted">
             @{session.visitor?.login || "unknown"}
           </span>
           <span className="mx-2">·</span>
-          渠道：
+          {t("mgmt.channel")}
           <span className="font-medium text-foreground ml-1">
             {session.visitor?.provider === "github"
               ? "GitHub"
               : session.visitor?.provider === "gitee"
                 ? "Gitee"
-                : "密码登录"}
+                : t("mgmt.channelPassword")}
           </span>
         </div>
       </div>

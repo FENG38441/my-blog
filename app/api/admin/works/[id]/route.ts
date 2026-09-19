@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, isOwner, OWNER_UID } from "@/lib/auth";
 import { updateUserWorkAsync, deleteUserWorkAsync } from "@/lib/data";
@@ -11,8 +9,9 @@ const ADMIN_WRITE_WINDOW_SECONDS = 60;
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const clientIp = getClientIp(req);
   const rateResult = checkRateLimit(
     ADMIN_WRITE_RATE_STORE,
@@ -56,15 +55,16 @@ export async function PATCH(
 
   partial.owner = OWNER_UID;
 
-  const ok = await updateUserWorkAsync(params.id, partial);
+  const ok = await updateUserWorkAsync(id, partial);
   if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
   return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const clientIp = getClientIp(req);
   const rateResult = checkRateLimit(
     ADMIN_WRITE_RATE_STORE,
@@ -90,7 +90,7 @@ export async function DELETE(
     return NextResponse.json({ error: "无权限" }, { status: 403 });
   }
 
-  const ok = await deleteUserWorkAsync(params.id);
+  const ok = await deleteUserWorkAsync(id);
   if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
   return NextResponse.json({ ok: true });
 }

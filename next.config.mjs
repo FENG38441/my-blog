@@ -9,30 +9,12 @@ const nextConfig = {
       { protocol: "https", hostname: "*.googleapis.com" },
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
       { protocol: "https", hostname: "pub-xxxxxxxx.r2.dev" },
-      // ResourceCard favicon CDN sources（仅 favicon.im 国内可访问）
-      { protocol: "https", hostname: "favicon.im" },
     ],
   },
-  experimental: {
-    // next-on-pages runtime instrumentation
-    instrumentationHook: true,
-  },
   transpilePackages: [],
-  webpack: (config, { nextRuntime }) => {
-    // Edge Runtime 中 fs/path 不可用，提供空 fallback
-    // lib/db.ts / lib/engagement.ts 有运行时检测，优雅降级
-    if (nextRuntime === "edge") {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        fs: false,
-        path: false,
-      };
-    }
-    return config;
-  },
   async redirects() {
     return [
-      { source: '/', destination: '/home', permanent: true },
+      { source: '/home', destination: '/', permanent: true },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'bfbrion.top' }],
@@ -42,9 +24,10 @@ const nextConfig = {
     ];
   },
   async headers() {
+    const allowDevEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
     const cspHeader = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://www.youtube.com https://player.vimeo.com",
+      `script-src 'self' 'unsafe-inline'${allowDevEval} https://www.youtube.com https://player.vimeo.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' https: data: blob:",
       "font-src 'self' data:",
@@ -75,10 +58,26 @@ const nextConfig = {
       { key: 'Content-Security-Policy', value: cspHeader },
     ];
 
+    const htmlCacheControl = 'public, s-maxage=60, stale-while-revalidate=300';
+
     return [
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'header', key: 'accept', value: '.*text/html.*' }],
+        headers: [
+          { key: 'Cache-Control', value: htmlCacheControl },
+        ],
+      },
+      {
+        source: '/',
+        has: [{ type: 'header', key: 'accept', value: '.*text/html.*' }],
+        headers: [
+          { key: 'Cache-Control', value: htmlCacheControl },
+        ],
       },
     ];
   },

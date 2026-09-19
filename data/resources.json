@@ -55,6 +55,20 @@
       },
       {
         "name": {
+          "zh": "Grok | xAI",
+          "hk": "Grok | xAI",
+          "en": "Grok | xAI"
+        },
+        "description": {
+          "zh": "xAI 官方 Grok 大模型平台，支持对话、推理与实时信息",
+          "hk": "xAI 官方 Grok 大模型平台，支援對話、推理與實時資訊",
+          "en": "xAI's official Grok platform for chat, reasoning and real-time info"
+        },
+        "url": "https://grok.com/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
           "zh": "Sensesechat",
           "hk": "Sensesechat",
           "en": "Sensesechat"
@@ -65,6 +79,62 @@
           "en": "Overseas AI chat tool"
         },
         "url": "https://chat.sensetime.hk/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "OpenRouter",
+          "hk": "OpenRouter",
+          "en": "OpenRouter"
+        },
+        "description": {
+          "zh": "聚合主流 AI 模型的统一 API 平台，方便调用与比较",
+          "hk": "聚合主流 AI 模型的統一 API 平台，方便調用與比較",
+          "en": "Unified API platform for accessing and comparing leading AI models"
+        },
+        "url": "https://openrouter.ai/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "PayPal",
+          "hk": "PayPal",
+          "en": "PayPal"
+        },
+        "description": {
+          "zh": "全球在线支付平台，用于跨境收款、付款和商户交易",
+          "hk": "全球在線支付平台，用於跨境收款、付款和商戶交易",
+          "en": "Global online payment platform for cross-border payments and merchants"
+        },
+        "url": "https://www.paypal.com/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "MPay 澳门钱包",
+          "hk": "MPay 澳門錢包",
+          "en": "MPay Macau Wallet"
+        },
+        "description": {
+          "zh": "澳门通推出的电子钱包，支持线上线下支付、转账与生活缴费",
+          "hk": "澳門通推出的電子錢包，支援線上線下支付、轉賬與生活繳費",
+          "en": "Macau Pass e-wallet for online/offline payments, transfers and bills"
+        },
+        "url": "https://pay.macaupass.com/payment/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "WhatsApp",
+          "hk": "WhatsApp",
+          "en": "WhatsApp"
+        },
+        "description": {
+          "zh": "全球即时通讯平台，支持单聊、群组、语音通话和客户沟通",
+          "hk": "全球即時通訊平台，支援單聊、群組、語音通話和客戶溝通",
+          "en": "Global messaging platform for chats, calls and customer communication"
+        },
+        "url": "https://www.whatsapp.com/",
         "icon": "favicon"
       }
     ]
@@ -332,6 +402,48 @@
         },
         "url": "https://5sim.net/zh",
         "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "新区云",
+          "hk": "新區雲",
+          "en": "Xinquyun"
+        },
+        "description": {
+          "zh": "原生双ISP住宅IP与海外云服务器，适用于TikTok养号、直播等跨境业务",
+          "hk": "原生雙ISP住宅IP與海外雲端伺服器，適用於TikTok養號、直播等跨境業務",
+          "en": "Native dual-ISP residential IPs and overseas VPS for TikTok and cross-border business"
+        },
+        "url": "https://www.xinquyun.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "Thordata",
+          "hk": "Thordata",
+          "en": "Thordata"
+        },
+        "description": {
+          "zh": "全球住宅代理IP服务商，1亿+真实住宅IP，支持动态代理与数据采集",
+          "hk": "全球住宅代理IP服務商，1億+真實住宅IP，支援動態代理與數據採集",
+          "en": "Global residential proxy network with 100M+ real IPs for scraping and automation"
+        },
+        "url": "https://dashboard.thordata.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "IPdodo",
+          "hk": "IPdodo",
+          "en": "IPdodo"
+        },
+        "description": {
+          "zh": "企业级海外代理IP与跨境网络专线，支持静态/动态住宅IP与TikTok直播专线",
+          "hk": "企業級海外代理IP與跨境網絡專線，支援靜態/動態住宅IP與TikTok直播專線",
+          "en": "Enterprise-grade overseas proxy IPs and cross-border dedicated network lines"
+        },
+        "url": "https://www.ipdodo.com/",
+        "icon": "favicon"
       }
     ]
   },
@@ -363,16 +475,16 @@
       },
       {
         "name": {
-          "zh": "ZeroLu/awesome-nanobanana-pro",
-          "hk": "ZeroLu/awesome-nanobanana-pro",
-          "en": "ZeroLu/awesome-nanobanana-pro"
+          "zh": "Vvv1940905115",
+          "hk": "Vvv1940905115",
+          "en": "Vvv1940905115"
         },
         "description": {
           "zh": "海外开源 AI 项目资源仓库",
           "hk": "海外開源 AI 項目資源倉庫",
           "en": "Overseas open-source AI project resource repo"
         },
-        "url": "https://github.com/ZeroLu/awesome-nanobanana-pro",
+        "url": "https://github.com/Vvv1940905115",
         "icon": "favicon"
       },
       {
@@ -769,6 +881,104 @@
       },
       {
         "name": {
+          "zh": "小红书",
+          "hk": "小紅書",
+          "en": "Xiaohongshu"
+        },
+        "description": {
+          "zh": "生活方式内容社区，图文笔记、短视频分享",
+          "hk": "生活方式內容社區，圖文筆記、短片分享",
+          "en": "Lifestyle content community with photo notes and short videos"
+        },
+        "url": "https://www.xiaohongshu.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "微博",
+          "hk": "微博",
+          "en": "Weibo"
+        },
+        "description": {
+          "zh": "社交媒体平台，热点资讯、社交互动",
+          "hk": "社交媒體平台，熱點資訊、社交互動",
+          "en": "Social media platform for trending news and interaction"
+        },
+        "url": "https://weibo.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "哔哩哔哩",
+          "hk": "嗶哩嗶哩",
+          "en": "Bilibili"
+        },
+        "description": {
+          "zh": "国内弹幕视频网站，动画、科技、生活等多元内容",
+          "hk": "國內彈幕影片網站，動畫、科技、生活等多元內容",
+          "en": "Domestic bullet-comment video site with anime, tech, lifestyle content"
+        },
+        "url": "https://www.bilibili.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "百家号",
+          "hk": "百家號",
+          "en": "Baijiahao"
+        },
+        "description": {
+          "zh": "百度内容创作平台，流量分发、收益变现",
+          "hk": "百度內容創作平台，流量分發、收益變現",
+          "en": "Baidu content creation platform for traffic and monetization"
+        },
+        "url": "https://baijiahao.baidu.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "快手",
+          "hk": "快手",
+          "en": "Kuaishou"
+        },
+        "description": {
+          "zh": "短视频社交平台，直播带货、内容创作",
+          "hk": "短片社交平台，直播帶貨、內容創作",
+          "en": "Short video social platform for live commerce and creators"
+        },
+        "url": "https://www.kuaishou.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "视频号",
+          "hk": "影片號",
+          "en": "WeChat Channels"
+        },
+        "description": {
+          "zh": "微信生态短视频平台，私域流量运营",
+          "hk": "微信生態短片平台，私域流量營運",
+          "en": "WeChat ecosystem short-video platform for private traffic"
+        },
+        "url": "https://channels.weixin.qq.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "TVCBOOK",
+          "hk": "TVCBOOK",
+          "en": "TVCBOOK"
+        },
+        "description": {
+          "zh": "国内广告创意影片案例素材网站",
+          "hk": "國內廣告創意影片案例素材網站",
+          "en": "Domestic advertising creative film case study and material site"
+        },
+        "url": "https://www.tvcbook.com",
+        "icon": "favicon"
+      },
+      {
+        "name": {
           "zh": "蚁小二",
           "hk": "蟻小二",
           "en": "Yixiaoer"
@@ -821,104 +1031,6 @@
           "en": "Temu cross-border seller operation management backend"
         },
         "url": "https://seller.kuajingmaihuo.com/",
-        "icon": "favicon"
-      },
-      {
-        "name": {
-          "zh": "小红书",
-          "hk": "小紅書",
-          "en": "Xiaohongshu"
-        },
-        "description": {
-          "zh": "生活方式内容社区，图文笔记、短视频分享",
-          "hk": "生活方式內容社區，圖文筆記、短片分享",
-          "en": "Lifestyle content community with photo notes and short videos"
-        },
-        "url": "https://www.xiaohongshu.com",
-        "icon": "favicon"
-      },
-      {
-        "name": {
-          "zh": "快手",
-          "hk": "快手",
-          "en": "Kuaishou"
-        },
-        "description": {
-          "zh": "短视频社交平台，直播带货、内容创作",
-          "hk": "短片社交平台，直播帶貨、內容創作",
-          "en": "Short video social platform for live commerce and creators"
-        },
-        "url": "https://www.kuaishou.com",
-        "icon": "favicon"
-      },
-      {
-        "name": {
-          "zh": "视频号",
-          "hk": "影片號",
-          "en": "WeChat Channels"
-        },
-        "description": {
-          "zh": "微信生态短视频平台，私域流量运营",
-          "hk": "微信生態短片平台，私域流量營運",
-          "en": "WeChat ecosystem short-video platform for private traffic"
-        },
-        "url": "https://channels.weixin.qq.com",
-        "icon": "favicon"
-      },
-      {
-        "name": {
-          "zh": "哔哩哔哩",
-          "hk": "嗶哩嗶哩",
-          "en": "Bilibili"
-        },
-        "description": {
-          "zh": "国内弹幕视频网站，动画、科技、生活等多元内容",
-          "hk": "國內彈幕影片網站，動畫、科技、生活等多元內容",
-          "en": "Domestic bullet-comment video site with anime, tech, lifestyle content"
-        },
-        "url": "https://www.bilibili.com",
-        "icon": "favicon"
-      },
-      {
-        "name": {
-          "zh": "微博",
-          "hk": "微博",
-          "en": "Weibo"
-        },
-        "description": {
-          "zh": "社交媒体平台，热点资讯、社交互动",
-          "hk": "社交媒體平台，熱點資訊、社交互動",
-          "en": "Social media platform for trending news and interaction"
-        },
-        "url": "https://weibo.com",
-        "icon": "favicon"
-      },
-      {
-        "name": {
-          "zh": "百家号",
-          "hk": "百家號",
-          "en": "Baijiahao"
-        },
-        "description": {
-          "zh": "百度内容创作平台，流量分发、收益变现",
-          "hk": "百度內容創作平台，流量分發、收益變現",
-          "en": "Baidu content creation platform for traffic and monetization"
-        },
-        "url": "https://baijiahao.baidu.com",
-        "icon": "favicon"
-      },
-      {
-        "name": {
-          "zh": "TVCBOOK",
-          "hk": "TVCBOOK",
-          "en": "TVCBOOK"
-        },
-        "description": {
-          "zh": "国内广告创意影片案例素材网站",
-          "hk": "國內廣告創意影片案例素材網站",
-          "en": "Domestic advertising creative film case study and material site"
-        },
-        "url": "https://www.tvcbook.com",
         "icon": "favicon"
       },
       {
@@ -1129,6 +1241,20 @@
           "en": "ByteDance cloud platform with servers, AI, CDN, domains and cloud-native services"
         },
         "url": "https://www.volcengine.com/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "甲骨文云服务器",
+          "hk": "甲骨文雲服務器",
+          "en": "Oracle Cloud Servers"
+        },
+        "description": {
+          "zh": "甲骨文云计算平台，提供云服务器、虚拟机和免费套餐",
+          "hk": "甲骨文雲計算平台，提供雲服務器、虛擬機和免費套餐",
+          "en": "Oracle cloud platform with servers, virtual machines and a free tier"
+        },
+        "url": "https://www.oracle.com/cloud/free/",
         "icon": "favicon"
       }
     ]

@@ -1,16 +1,14 @@
-export const runtime = "edge";
-
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getCreatorArticlesAsync, getCreatorArticleBySlugAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
 import { getT } from "@/lib/i18n-server";
-
-export const dynamic = "force-dynamic";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
@@ -19,8 +17,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getT();
-  const article = await getCreatorArticleBySlugAsync(params.slug);
+  const { slug } = await params;
+  const t = await getT();
+  const article = await getCreatorArticleBySlugAsync(slug);
   if (!article) return { title: t("articles.notFound") };
   const plainText = (article.summary || article.content || "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
@@ -29,6 +28,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: article.title,
     description: plainText.slice(0, 160),
+    openGraph: {
+      title: article.title,
+      description: plainText.slice(0, 160),
+      type: "article",
+      publishedTime: article.date,
+      url: `${SITE_URL}/works/articles/${article.slug}`,
+      images: [
+        {
+          url:
+            article.content.match(FIRST_IMAGE_RE)?.[1] || article.coverImage,
+          width: 1200,
+          height: 630,
+          alt: article.title,
+        },
+      ],
+    },
   };
 }
 
@@ -36,15 +51,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const FIRST_IMAGE_RE = /!\[[^\]]*\]\(([^)\s]+)\)/;
 
 export default async function ArticlePage({ params }: Props) {
-  const article = await getCreatorArticleBySlugAsync(params.slug);
+  const { slug } = await params;
+  const article = await getCreatorArticleBySlugAsync(slug);
   if (!article) notFound();
 
   const coverSrc =
     article.content.match(FIRST_IMAGE_RE)?.[1] || article.coverImage;
   const bodySource = article.content.replace(FIRST_IMAGE_RE, "");
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: plainTextDesc(article),
+    datePublished: article.date,
+    image: coverSrc,
+    url: `${SITE_URL}/works/articles/${article.slug}`,
+    author: { "@type": "Person", name: "Brion" },
+    publisher: { "@type": "Organization", name: SITE_NAME },
+  };
+
   return (
     <article className="py-6 sm:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">
           <span>{article.date}</span>
@@ -54,11 +86,14 @@ export default async function ArticlePage({ params }: Props) {
         </h1>
       </div>
       <div className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gray-100 max-w-4xl mx-auto">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={coverSrc}
           alt={article.title}
+          fill
+          unoptimized
           className="w-full h-full object-cover"
+          sizes="(max-width: 896px) 100vw, 896px"
+          priority
         />
       </div>
       <div className="mt-6 sm:mt-8 max-w-4xl mx-auto">
@@ -79,4 +114,12 @@ export default async function ArticlePage({ params }: Props) {
       <EngagementBar workId={article.id} />
     </article>
   );
+}
+
+function plainTextDesc(a: { summary?: string; content?: string }) {
+  return (a.summary || a.content || "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/[#*`\-\n]/g, " ")
+    .trim()
+    .slice(0, 160);
 }

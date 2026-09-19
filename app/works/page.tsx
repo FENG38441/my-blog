@@ -1,19 +1,15 @@
-export const runtime = "edge";
-
 import type { Metadata } from "next";
 import { getCreatorWorksAsync } from "@/lib/data";
 import WorksPageClient from "@/components/WorksPageClient";
 import { getT } from "@/lib/i18n-server";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata(): Promise<Metadata> {
-  const t = getT();
+  const t = await getT();
   return { title: t("works.title"), description: t("works.desc") };
 }
 
 export default async function WorksPage() {
-  const t = getT();
+  const t = await getT();
   const works = await getCreatorWorksAsync();
 
   return (

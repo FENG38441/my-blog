@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,8 +6,7 @@ import VideoCard from "@/components/VideoCard";
 import EngagementBar from "@/components/EngagementBar";
 import { getVideosAsync, getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
-
-export const dynamic = "force-dynamic";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
   const videos = await getVideosAsync();
@@ -19,24 +16,33 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const t = getT();
-  const video = await getVideoByIdAsync(params.slug);
+  const { slug } = await params;
+  const t = await getT();
+  const video = await getVideoByIdAsync(slug);
   if (!video) return { title: t("video.notFound") };
   return {
     title: video.title,
     description: video.description,
+    openGraph: {
+      title: video.title,
+      description: video.description,
+      type: "video.other",
+      url: `${SITE_URL}/videos/${video.id}`,
+      images: [{ url: video.coverImage, width: 1200, height: 630, alt: video.title }],
+    },
   };
 }
 
 export default async function VideoDetailPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const t = getT();
-  const video = await getVideoByIdAsync(params.slug);
+  const { slug } = await params;
+  const t = await getT();
+  const video = await getVideoByIdAsync(slug);
   if (!video) notFound();
 
   const related = await getRelatedVideosAsync(video.id, 3);

@@ -9,9 +9,10 @@
 /build
 next-env.d.ts
 
-# vercel / cloudflare pages build output
+# vercel / cloudflare build output
 /.vercel
 /.wrangler
+/.open-next
 cloudflare-env.d.ts
 
 # local uploads (development only; production uses R2)
@@ -20,6 +21,12 @@ cloudflare-env.d.ts
 # environment files — KEEP .env.example, ignore all real .env files
 .env*
 !.env.example
+# wrangler local dev secrets
+/.dev.vars
+# 一次性密钥配置脚本（内嵌旧密钥，禁止入库）
+/setup-secrets.mjs
+# sandbox npm cache
+/.npm-cache
 
 # macOS / windows junk
 .DS_Store
@@ -38,7 +45,6 @@ pnpm-debug.log*
 deploy-log.txt
 mail-log.jsonl
 data/*.json
-!data/articles.json
 !data/resources.json
 
 # typescript

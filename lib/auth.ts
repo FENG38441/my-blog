@@ -135,10 +135,28 @@ function fromBase64Url(b64url: string): string {
 
 /* ---------------- 创作者（密码认证） ---------------- */
 
-const PASSWORD = process.env.AUTH_PASSWORD || "Vvv125873Brion";
+/**
+ * 获取创作者登录密码
+ * 生产环境必须通过 Cloudflare Secrets 设置（wrangler secret put AUTH_PASSWORD），
+ * 未设置时直接报错，杜绝硬编码默认密码泄露风险
+ */
+function getPassword(): string {
+  const pw = process.env.AUTH_PASSWORD;
+  if (pw) return pw;
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "[FATAL] AUTH_PASSWORD 环境变量未设置。" +
+      "请通过 wrangler secret put AUTH_PASSWORD 配置。"
+    );
+  }
+
+  // 开发环境回退：仅本地开发可用，不会进入生产构建
+  return "dev-only-password";
+}
 
 export function verifyPassword(pw: string): boolean {
-  return pw === PASSWORD;
+  return pw === getPassword();
 }
 
 export async function createCreatorToken(): Promise<string> {

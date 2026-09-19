@@ -1,14 +1,10 @@
-export const runtime = "edge";
-
 import type { Metadata } from "next";
 import { getT, getLocale } from "@/lib/i18n-server";
 import { getResourceGroups } from "@/lib/data";
 import ResourceCard from "@/components/ResourceCard";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata(): Promise<Metadata> {
-  const t = getT();
+  const t = await getT();
   return { title: t("resources.title"), description: t("resources.desc") };
 }
 
@@ -25,9 +21,9 @@ interface ResourceSection {
   }[];
 }
 
-export default function ResourcesPage() {
-  const t = getT();
-  const locale = getLocale();
+export default async function ResourcesPage() {
+  const t = await getT();
+  const locale = await getLocale();
   const groups = getResourceGroups(locale);
 
   const sections: ResourceSection[] = [];

@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, isOwner } from "@/lib/auth";
 import { deleteMessage } from "@/lib/messages";
@@ -13,8 +11,9 @@ const DELETE_MSG_WINDOW_SECONDS = 60;
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const clientIp = getClientIp(req);
   const rateResult = checkRateLimit(
     DELETE_MSG_RATE_STORE,
@@ -40,7 +39,7 @@ export async function DELETE(
     return NextResponse.json({ error: "未授权" }, { status: 401 });
   }
   const withReplies = req.nextUrl.searchParams.get("withReplies") !== "false";
-  const ok = deleteMessage(params.id, withReplies);
+  const ok = deleteMessage(id, withReplies);
   if (!ok) {
     return NextResponse.json({ error: "留言不存在" }, { status: 404 });
   }

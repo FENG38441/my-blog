@@ -1,60 +1,9 @@
 "use client";
 
-import {
-  FaExternalLinkAlt,
-  FaRobot,
-  FaEye,
-  FaHeart,
-  FaBox,
-  FaWarehouse,
-  FaPalette,
-  FaFilm,
-  FaVideo,
-  FaPenFancy,
-  FaServer,
-  FaCloud,
-  FaMicrophone,
-  FaMusic,
-  FaChartLine,
-  FaStore,
-  FaTag,
-  FaFeather,
-  FaClipboardList,
-  FaDownload,
-  FaCube,
-  FaFileInvoice,
-  FaGlobe,
-  FaShareAlt,
-  FaSearch,
-  FaGem,
-  FaTools,
-  FaBriefcase,
-  FaGraduationCap,
-  FaBook,
-  FaGamepad,
-  FaNewspaper,
-  FaPodcast,
-  FaBroadcastTower,
-  FaHashtag,
-  FaCode,
-  FaFileCode,
-  FaCameraRetro,
-  FaMagic,
-} from "react-icons/fa";
-import {
-  FaShieldHalved,
-  FaCartShopping,
-  FaTruckFast,
-  FaMobileScreenButton,
-  FaEarListen,
-  FaShareNodes,
-  FaWandSparkles,
-  FaWandMagicSparkles,
-  FaPaintbrush,
-  FaMessage,
-} from "react-icons/fa6";
-import type { IconType } from "react-icons";
-import { BrandIcon, getBrandIcon, isBrandIcon } from "./BrandIcon";
+import { useState } from "react";
+import Image from "next/image";
+import { FaExternalLinkAlt } from "react-icons/fa";
+import { BrandIcon } from "./BrandIcon";
 
 interface ResourceCardProps {
   name: string;
@@ -63,169 +12,202 @@ interface ResourceCardProps {
   icon?: string;
 }
 
-type IconEntry =
-  | { type: "generic"; component: IconType; color: string }
-  | { type: "brand"; key: string; color: string; brandColor: string };
-
-const genericIconMap: Record<string, { component: IconType; color: string }> = {
-  FaRobot: { component: FaRobot, color: "#6366F1" },
-  FaEye: { component: FaEye, color: "#E60012" },
-  FaHeart: { component: FaHeart, color: "#E60012" },
-  FaShieldHalved: { component: FaShieldHalved, color: "#3B82F6" },
-  FaBox: { component: FaBox, color: "#14B8A6" },
-  FaCartShopping: { component: FaCartShopping, color: "#14B8A6" },
-  FaTruckFast: { component: FaTruckFast, color: "#10B981" },
-  FaWarehouse: { component: FaWarehouse, color: "#64748B" },
-  FaMobileScreenButton: { component: FaMobileScreenButton, color: "#10B981" },
-  FaPalette: { component: FaPalette, color: "#7C3AED" },
-  FaFilm: { component: FaFilm, color: "#F59E0B" },
-  FaVideo: { component: FaVideo, color: "#EF4444" },
-  FaPenFancy: { component: FaPenFancy, color: "#7C3AED" },
-  FaServer: { component: FaServer, color: "#0EA5E9" },
-  FaCloud: { component: FaCloud, color: "#0EA5E9" },
-  FaMicrophone: { component: FaMicrophone, color: "#F43F5E" },
-  FaEarListen: { component: FaEarListen, color: "#14B8A6" },
-  FaMagic: { component: FaMagic, color: "#A855F7" },
-  FaWandSparkles: { component: FaWandSparkles, color: "#F59E0B" },
-  FaWandMagicSparkles: { component: FaWandMagicSparkles, color: "#8B5CF6" },
-  FaPaintbrush: { component: FaPaintbrush, color: "#EC4899" },
-  FaCameraRetro: { component: FaCameraRetro, color: "#EC4899" },
-  FaFileCode: { component: FaFileCode, color: "#3B82F6" },
-  FaCode: { component: FaCode, color: "#3B82F6" },
-  FaMusic: { component: FaMusic, color: "#EC4899" },
-  FaShareNodes: { component: FaShareNodes, color: "#10B981" },
-  FaChartLine: { component: FaChartLine, color: "#059669" },
-  FaStore: { component: FaStore, color: "#F97316" },
-  FaTag: { component: FaTag, color: "#F59E0B" },
-  FaFeather: { component: FaFeather, color: "#6366F1" },
-  FaClipboardList: { component: FaClipboardList, color: "#6366F1" },
-  FaDownload: { component: FaDownload, color: "#3B82F6" },
-  FaCube: { component: FaCube, color: "#F59E0B" },
-  FaFileInvoice: { component: FaFileInvoice, color: "#14B8A6" },
-  FaGlobe: { component: FaGlobe, color: "#0EA5E9" },
-  FaShareAlt: { component: FaShareAlt, color: "#10B981" },
-  FaSearch: { component: FaSearch, color: "#3B82F6" },
-  FaMessage: { component: FaMessage, color: "#0EA5E9" },
-  FaGem: { component: FaGem, color: "#E60012" },
-  FaTools: { component: FaTools, color: "#64748B" },
-  FaBriefcase: { component: FaBriefcase, color: "#0369A1" },
-  FaGraduationCap: { component: FaGraduationCap, color: "#1E80FF" },
-  FaBook: { component: FaBook, color: "#2563EB" },
-  FaGamepad: { component: FaGamepad, color: "#7C3AED" },
-  FaNewspaper: { component: FaNewspaper, color: "#64748B" },
-  FaPodcast: { component: FaPodcast, color: "#EC4899" },
-  FaBroadcastTower: { component: FaBroadcastTower, color: "#F97316" },
-  FaHashtag: { component: FaHashtag, color: "#1D9BF0" },
+const officialVectorIconMap: Record<string, string> = {
+  "google.com": "SiGoogle",
+  "gemini.google.com": "SiGooglegemini",
+  "chatgpt.com": "SiChatgpt",
+  "tiktok.com": "SiTiktok",
+  "youtube.com": "SiYoutube",
+  "instagram.com": "SiInstagram",
+  "facebook.com": "SiFacebook",
+  "x.com": "SiX",
+  "pinterest.com": "SiPinterest",
+  "threads.com": "SiThreads",
+  "linkedin.com": "SiLinkedin",
+  "telegram.org": "SiTelegram",
+  "github.com": "SiGithub",
+  "gitee.com": "SiGitee",
+  "deepseek.com": "SiDeepseek",
+  "qwen.ai": "SiQwen",
+  "minimaxi.com": "SiMinimax",
+  "cloudflare.com": "SiCloudflare",
+  "resend.com": "SiResend",
+  "bilibili.com": "SiBilibili",
+  "baidu.com": "SiBaidu",
+  "xiaohongshu.com": "SiXiaohongshu",
+  "kuaishou.com": "SiKuaishou",
+  "weixin.qq.com": "SiWechat",
 };
 
-function resolveIconEntry(iconName?: string): IconEntry | null {
-  if (!iconName) return null;
-
-  if (isBrandIcon(iconName)) {
-    const data = getBrandIcon(iconName)!;
-    return { type: "brand", key: iconName, color: `#${data.hex}`, brandColor: `#${data.hex}` };
-  }
-
-  const g = genericIconMap[iconName];
-  if (g) {
-    return { type: "generic", component: g.component, color: g.color };
-  }
-
-  return null;
-}
-
-const brandFallbackMap: Record<string, IconEntry> = {
-  discord: resolveIconEntry("SiDiscord")!,
-  spotify: resolveIconEntry("SiSpotify")!,
-  apple: resolveIconEntry("SiApple")!,
-  docker: resolveIconEntry("SiDocker")!,
-  zhihu: resolveIconEntry("SiZhihu")!,
-  douban: resolveIconEntry("SiDouban")!,
-  reddit: resolveIconEntry("SiReddit")!,
-  dify: resolveIconEntry("SiDify")!,
-  juejin: resolveIconEntry("SiJuejin")!,
-  slack: resolveIconEntry("FaMessage")!,
-  notion: resolveIconEntry("SiNotion")!,
-  figma: resolveIconEntry("SiFigma")!,
-  zoom: resolveIconEntry("SiZoom")!,
-  meituan: resolveIconEntry("SiMeituan")!,
-  taobao: resolveIconEntry("SiTaobao")!,
-  huawei: resolveIconEntry("SiHuawei")!,
-  xiaomi: resolveIconEntry("SiXiaomi")!,
-  nvidia: resolveIconEntry("SiNvidia")!,
-  intel: resolveIconEntry("SiIntel")!,
-  qualcomm: resolveIconEntry("SiQualcomm")!,
+// Brand assets supplied by the official sites and bundled locally.
+const officialLocalLogoMap: Record<string, string> = {
+  "chat.sensetime.hk": "/logos/official/chat_sensetime_hk.png",
+  "chatgpt.com": "/logos/official/chatgpt_com.png",
+  "openrouter.ai": "/logos/official/openrouter_ai.png",
+  "paypal.com": "/logos/official/paypal_com.png",
+  "pay.macaupass.com": "/logos/official/pay_macaupass_com.png",
+  "whatsapp.com": "/logos/official/whatsapp_com.svg",
+  "oracle.com": "/logos/official/oracle_com.png",
+  "grok.com": "/logos/official/grok_com.png",
+  "facebook.com": "/logos/official/facebook_com.png",
+  "gemini.google.com": "/logos/official/gemini_google_com.png",
+  "google.com": "/logos/official/google_com.png",
+  "instagram.com": "/logos/official/instagram_com.png",
+  "threads.com": "/logos/official/threads_net.png",
+  "threads.net": "/logos/official/threads_net.png",
+  "tiktok.com": "/logos/official/tiktok_com.jpg",
+  "ulifestyle.com.hk": "/logos/official/ulifestyle_com_hk.png",
+  "x.com": "/logos/official/x_com.png",
+  "youtube.com": "/logos/official/youtube_com.png",
+  "tapnow.ai": "/logos/official/tapnow_ai.png",
+  "xiaohongshu.com": "/logos/official/xiaohongshu_com.png",
+  "bilibili.com": "/logos/official/bilibili_com.jpg",
+  "civitai.com": "/logos/official/civitai_com.png",
+  "xinquyun.com": "/logos/official/xinquyun_com.ico",
+  "dashboard.thordata.com": "/logos/official/thordata_com.ico",
+  "thordata.com": "/logos/official/thordata_com.ico",
+  "ipdodo.com": "/logos/official/ipdodo_com.ico",
 };
 
+// Icons declared by each official site. Prefer the official site's own SVG
+// when available; otherwise use its favicon asset directly.
+const officialLogoUrlMap: Record<string, string> = {
+  "chat.sensetime.hk":
+    "https://sensechat-app-oss.aoss.cn-sh-01.sensecoreapi-oss.cn/chat/prod/wb/favicon_hk.png",
+  "ulifestyle.com.hk": "https://www.ulifestyle.com.hk/favicon.ico",
+  "adspower.com": "https://www.adspower.com/favicon.ico",
+  "easyboss.com":
+    "https://www.easyboss.com/api/app/views/static/img/home_new/favicon.ico",
+  "91miaoshou.com": "https://www.91miaoshou.com/ms1.ico",
+  "erp.91miaoshou.com":
+    "https://res-erp-ssr-c1.91miaoshou.com/favicon.ico",
+  "dztool.shuaishou.com": "https://dztool.shuaishou.com/favicon.ico",
+  "sc.scm121.com":
+    "https://assets.sursung.com/activity/20240529/51AA7ABCC0D64D6C8A4533B8F4EFDD941716966342698.ico",
+  "5sim.net": "https://5sim.net/favicon-32x32.png",
+  "tapnow.ai": "https://www.tapnow.ai/favicon.ico",
+  "lovart.ai": "https://www.lovart.ai/favicon.ico",
+  "runninghub.cn": "https://www.runninghub.cn/favicon.ico?v=1.4",
+  "app.runwayml.com": "https://app.runwayml.com/favicon.ico",
+  "civitai.com": "https://civitai.com/favicon.ico",
+  "tongyi.aliyun.com":
+    "https://img.alicdn.com/imgextra/i4/O1CN01Qd3F9s1ilWmLJo56P_!!6000000004453-55-tps-51-51.svg",
+  "yuanbao.tencent.com":
+    "https://static.yuanbao.tencent.com/m/yuanbao-web/favicon_new@32.png",
+  "doubao.com":
+    "https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/chat/favicon-doubao.png",
+  "xyq.jianying.com":
+    "https://sf16-web-tos-buz.capcutstatic.com/obj/capcut-web-buz-sg/cc4b_web/logo-white-64.ico",
+  "jimeng.jianying.com":
+    "https://lf3-lv-buz.vlabstatic.com/obj/image-lvweb-buz/common/images/dreamina-v1.ico",
+  "aic.oceanengine.com":
+    "https://p3-aic-static.byteimg.com/tos-cn-i-bgswn1iqqi/aic-logo.svg~tplv-bgswn1iqqi-image.image",
+  "soundviewai.com": "https://soundviewai.com/logo.svg",
+  "vidu.cn": "https://www.vidu.cn/logo.svg",
+  "klingai.com": "https://klingai.com/favicon.ico",
+  "rhtv.runninghub.cn":
+    "https://rhtv.runninghub.cn/project/favicon.ico?v=1.4",
+  "jiaotuai.cn": "https://www.jiaotuai.cn/favicon.ico",
+  "cnblogs.com": "https://assets.cnblogs.com/favicon_v3_3.svg",
+  "cnb.cool": "https://cnb.cool/images/favicon.svg",
+  "finevoice.ai": "https://finevoice.ai/favicon.ico",
+  "tunee.ai": "https://www.tunee.ai/favicon/favicon-32x32.png",
+  "douyin.com":
+    "https://lf1-cdn-tos.bytegoofy.com/goofy/ies/douyin_web/public/favicon.ico",
+  "yixiaoer.cn": "https://www.yixiaoer.cn/web/favicon.png",
+  "chanxuan.com": "https://www.chanxuan.com/favicon.ico",
+  "fxg.jinritemai.com": "https://fxg.jinritemai.com/favicon.ico",
+  "seller.kuajingmaihuo.com":
+    "https://seller.kuajingmaihuo.com/favicon",
+  "weibo.com": "https://weibo.com/favicon.ico",
+  "baijiahao.baidu.com": "https://bjhstatic.cdn.bcebos.com/favicon.ico",
+  "tvcbook.com": "https://www.tvcbook.com/favicon.ico",
+  "xfdyorder.zzbtool.com": "https://xfdyorder.zzbtool.com/favicon.ico",
+  "community.adobe.com":
+    "https://uploads-us-west-2.insided.com/adobedme-en/attachment/508512da-2279-4eac-bec7-67fe0e26566b.png",
+  "lookae.com": "https://www.lookae.com/favicon.ico",
+  "cgzy.net":
+    "https://www.cgzy.net/wp-content/uploads/2022/05/1655377302-0ae6d9c0f0aa7b3-32x32.png",
+  "etax.chinatax.gov.cn":
+    "https://www.chinatax.gov.cn/chinatax/xhtml/New_chinatax/static/2023/images/public/header_logo.png",
+  "guangdong.chinatax.gov.cn":
+    "https://guangdong.chinatax.gov.cn/gdsw/xhtml/images/public/header_logo.png?v=1",
+  "chinatax.gov.cn":
+    "https://www.chinatax.gov.cn/chinatax/xhtml/New_chinatax/static/2023/images/public/header_logo.png",
+  "cloud.tencent.com":
+    "https://cloudcache.tencent-cloud.com/qcloud/favicon.ico?t=201902181234",
+  "pages.edgeone.ai": "https://pages.edgeone.ai/favicon.ico",
+  "volcengine.com":
+    "https://portal.volccdn.com/obj/volcfe/misc/favicon.png",
+};
 function getDomain(url: string): string {
   try {
     if (!url.startsWith("http")) return "";
-    const u = new URL(url);
-    return u.hostname.toLowerCase();
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
   } catch {
     return "";
   }
 }
 
-function resolveResourceIcon(iconName?: string, domain?: string): IconEntry | null {
-  // favicon 类型优先匹配本地品牌图标，减少外部请求
-  if (iconName === "favicon") {
-    if (domain) {
-      for (const [key, entry] of Object.entries(brandFallbackMap)) {
-        if (domain.includes(key)) {
-          return entry;
-        }
-      }
-    }
-    return null; // 无本地匹配，走远程 favicon 兜底
-  }
-
-  const direct = resolveIconEntry(iconName);
-  if (direct) return direct;
-
-  if (domain) {
-    for (const [key, entry] of Object.entries(brandFallbackMap)) {
-      if (domain.includes(key)) {
-        return entry;
-      }
-    }
-  }
-  return null;
+function getOfficialIconSources(domain: string): string[] {
+  return [officialLocalLogoMap[domain], officialLogoUrlMap[domain]].filter(
+    Boolean,
+  );
 }
 
-function getFaviconUrl(domain: string, source: number): string {
-  switch (source) {
-    case 0:
-      return `https://favicon.im/${domain}`;
-    default:
-      return "";
-  }
-}
-
-function handleFaviconError(
-  e: React.SyntheticEvent<HTMLImageElement>,
-  _domain: string,
-  _name: string,
-) {
-  const img = e.target as HTMLImageElement;
-  img.style.display = "none";
-  const fallback = img.parentElement!.querySelector(".favicon-fallback");
-  if (fallback) {
-    (fallback as HTMLElement).style.display = "";
-  }
-}
-
-export default function ResourceCard({
+function OfficialResourceLogo({
+  domain,
   name,
-  description,
-  url,
-  icon,
-}: ResourceCardProps) {
+}: {
+  domain: string;
+  name: string;
+}) {
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const sources = getOfficialIconSources(domain);
+  const source = sources[sourceIndex];
+
+  const labels = domain.split(".").filter(Boolean);
+  let vectorIconKey: string | undefined;
+  for (let start = 0; start < labels.length; start += 1) {
+    const candidate = labels.slice(start).join(".");
+    if (officialVectorIconMap[candidate]) {
+      vectorIconKey = officialVectorIconMap[candidate];
+      break;
+    }
+  }
+
+  if (source) {
+    return (
+      <Image
+        key={source}
+        src={source}
+        alt=""
+        width={24}
+        height={24}
+        unoptimized
+        className="h-6 w-6 object-contain"
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setSourceIndex((index) => index + 1)}
+      />
+    );
+  }
+
+  if (vectorIconKey) {
+    return <BrandIcon name={vectorIconKey} size={24} />;
+  }
+
+  return (
+    <span className="text-sm font-bold uppercase text-gray-500">
+      {name.slice(0, 1)}
+    </span>
+  );
+}
+
+export default function ResourceCard({ name, description, url }: ResourceCardProps) {
   const isExternal = url.startsWith("http");
   const domain = getDomain(url);
-  const resolved = resolveResourceIcon(icon, domain);
-
-  const bgColor = resolved?.color || "#F3F4F6";
 
   return (
     <a
@@ -235,27 +217,9 @@ export default function ResourceCard({
       className="block p-4 bg-white border border-gray-200 rounded-lg hover:border-primary hover:shadow-md transition-all duration-200 group"
     >
       <div className="flex items-start gap-3">
-        <div
-          className="w-10 h-10 flex-shrink-0 rounded-lg flex items-center justify-center"
-          style={{ backgroundColor: `${bgColor}15` }}
-        >
-          {resolved?.type === "brand" ? (
-            <BrandIcon name={resolved.key} size={22} color={resolved.brandColor} />
-          ) : resolved?.type === "generic" ? (
-            <resolved.component size={22} color={resolved.color} />
-          ) : domain ? (
-            <>
-              <img
-                src={getFaviconUrl(domain, 0)}
-                alt=""
-                className="w-5 h-5 rounded"
-                data-favicon-source="0"
-                onError={(e) => handleFaviconError(e, domain, name)}
-              />
-              <span className="favicon-fallback hidden text-sm font-bold uppercase text-gray-500">
-                {name.slice(0, 1)}
-              </span>
-            </>
+        <div className="w-10 h-10 flex-shrink-0 rounded-lg flex items-center justify-center bg-white border border-gray-100">
+          {domain ? (
+            <OfficialResourceLogo domain={domain} name={name} />
           ) : (
             <span className="text-sm font-bold uppercase text-gray-500">
               {name.slice(0, 1)}

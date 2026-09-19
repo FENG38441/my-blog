@@ -149,10 +149,10 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 npm run dev
 ```
 
-打开浏览器访问 **http://localhost:3000**，默认会被重定向到 `/home`。
+打开浏览器访问 **http://localhost:3000**（`/home` 会自动 308 重定向到根路径 `/`）。
 
 > 💡 **本地数据存储说明**（`NEXT_PUBLIC_USE_CF_STORAGE=false`）：
-> - 作品数据：读写 `data/articles.json` 等本地 JSON 文件
+> - 作品数据：读写 `data/user-works.json` 等本地 JSON 文件
 > - 上传文件：存到 `public/uploads/` 目录
 > - 点赞 / 评论 / 留言：内存存储（重启服务清空）
 >
@@ -684,7 +684,7 @@ my-blog/
 │   └── WorksVideoCard.tsx            #   作品页视频卡片
 │
 ├── data/                             # 本地开发 JSON 数据（NEXT_PUBLIC_USE_CF_STORAGE=false）
-│   ├── articles.json
+│   ├── user-works.json
 │   └── resources.json
 │
 ├── lib/                              # 业务逻辑库（Edge 兼容）

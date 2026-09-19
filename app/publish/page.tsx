@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -8,13 +6,13 @@ import PublishForm from "@/components/PublishForm";
 import { getT } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = getT();
+  const t = await getT();
   return { title: t("publish.title"), robots: { index: false } };
 }
 
 export default async function PublishPage() {
-  const t = getT();
-  const reqHeaders = headers();
+  const t = await getT();
+  const reqHeaders = await headers();
   const session = await getSession({ headers: reqHeaders } as Request);
   
   if (!isOwner(session)) redirect("/?from=/publish");

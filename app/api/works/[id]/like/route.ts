@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { toggleLike, getLikeInfo } from "@/lib/engagement";
@@ -17,17 +15,19 @@ function likeIdentity(session: Awaited<ReturnType<typeof getSession>>): string |
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const session = await getSession(req);
-  const info = getLikeInfo(params.id, likeIdentity(session));
+  const info = getLikeInfo(id, likeIdentity(session));
   return NextResponse.json(info);
 }
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const clientIp = getClientIp(req);
   const rateResult = checkRateLimit(
     LIKE_RATE_STORE,
@@ -53,6 +53,6 @@ export async function POST(
   if (!identity) {
     return NextResponse.json({ error: "请先登录后再点赞" }, { status: 401 });
   }
-  const info = toggleLike(params.id, identity);
+  const info = toggleLike(id, identity);
   return NextResponse.json(info);
 }

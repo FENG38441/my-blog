@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useRef } from "react";
+import Image from "next/image";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 
 const links = [
-  { href: "/home", key: "nav.home" },
   { href: "/contact", key: "nav.contact" },
   { href: "/about", key: "nav.about" },
 ] as const;
@@ -25,7 +25,18 @@ interface Visitor {
   provider: string;
 }
 
-export default function Navbar() {
+interface NavbarProps {
+  creator: boolean;
+  visitor: {
+    login: string;
+    name?: string;
+    avatar?: string;
+    email?: string;
+    provider?: string;
+  } | null;
+}
+
+export default function Navbar({ creator: initialCreator, visitor: initialVisitor }: NavbarProps) {
   const { t, locale, setLocale } = useI18n();
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -33,23 +44,33 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [worksMobileOpen, setWorksMobileOpen] = useState(false);
   const [langMobileOpen, setLangMobileOpen] = useState(false);
-  const [creator, setCreator] = useState(false);
-  const [visitor, setVisitor] = useState<Visitor | null>(null);
+  const [creator, setCreator] = useState(initialCreator);
+  const [visitor, setVisitor] = useState<Visitor | null>(
+    initialVisitor
+      ? {
+          login: initialVisitor.login,
+          name: initialVisitor.name || "",
+          avatar: initialVisitor.avatar || "",
+          email: initialVisitor.email || "",
+          provider: initialVisitor.provider || "",
+        }
+      : null
+  );
   const router = useRouter();
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
+  // 暗色模式
+  const [dark, setDark] = useState(false);
   useEffect(() => {
-    fetch("/api/me")
-      .then((r) => r.json())
-      .then((d) => {
-        setCreator(!!d.creator);
-        setVisitor(d.visitor || null);
-      })
-      .catch(() => {
-        setCreator(false);
-        setVisitor(null);
-      });
+    setDark(document.documentElement.classList.contains("dark"));
   }, []);
+
+  const toggleDark = useCallback(() => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
+  }, [dark]);
 
   // 点击外部关闭移动端菜单
   useEffect(() => {
@@ -85,28 +106,86 @@ export default function Navbar() {
     router.refresh();
   };
 
+  // 判断目标链接是否指向当前页面（/ 与 /home 均为首页，视为同页）
+  const isSamePage = (href: string) => {
+    const target = new URL(href, window.location.origin);
+    const current = window.location.pathname;
+    if (target.pathname === current) return true;
+    const isHome = (p: string) => p === "/" || p === "/home";
+    return isHome(target.pathname) && isHome(current);
+  };
+
+  // 同页导航：不重载页面，平滑滚动到锚点（无锚点则滚动到页面顶部）
+  const smoothScrollTo = (href: string) => {
+    const target = new URL(href, window.location.origin);
+    if (target.hash) {
+      const el = document.getElementById(decodeURIComponent(target.hash.slice(1)));
+      if (el) {
+        console.log("[Navbar] 同页锚点平滑滚动:", href);
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    console.log("[Navbar] 同页平滑滚动到顶部:", href);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // 桌面端导航点击：跨页保留 Link 原有路由加载；同页拦截并平滑滚动
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    console.log("[Navbar] 点击导航:", href, "| 当前路径:", window.location.pathname);
+    if (!isSamePage(href)) {
+      console.log("[Navbar] 跨页导航，保留原有路由加载:", href);
+      return;
+    }
+    console.log("[Navbar] 当前页导航，阻止默认跳转:", href);
+    e.preventDefault();
+    smoothScrollTo(href);
+  };
+
+  // 移动端导航跳转：关闭菜单后跨页走整页跳转；同页平滑滚动
   const go = (href: string) => {
     setMobileOpen(false);
     setWorksMobileOpen(false);
     setLangMobileOpen(false);
-    window.location.assign(href);
+    console.log("[Navbar] 点击导航:", href, "| 当前路径:", window.location.pathname);
+    if (!isSamePage(href)) {
+      console.log("[Navbar] 移动端跨页导航:", href);
+      window.location.assign(href);
+      return;
+    }
+    console.log("[Navbar] 移动端当前页导航，平滑滚动:", href);
+    // 等菜单关闭、body 滚动锁解除后再滚动
+    setTimeout(() => smoothScrollTo(href), 50);
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm transition-colors">
-      <nav className="w-full max-w-container mx-auto h-14 sm:h-16 flex items-center justify-between px-4 sm:px-6 lg:px-0">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 shadow-sm transition-colors">
+      <nav className="page-container h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center">
         {/* Logo */}
         <Link
           href="/"
-          className="text-lg sm:text-xl font-bold text-primary tracking-tight shrink-0"
+          onClick={(e) => handleNavClick(e, "/")}
+          className="col-start-1 row-start-1 justify-self-start text-lg sm:text-xl font-bold text-primary tracking-tight shrink-0"
         >
+          <Image
+            src="/logo.png"
+            alt="MyBlog"
+            width={28}
+            height={28}
+            priority
+            className="mr-2 inline-block h-7 w-7 rounded-lg align-middle"
+          />
           MyBlog
         </Link>
 
-        {/* 桌面端导航 */}
-        <div className="hidden md:flex gap-6 lg:gap-10 text-gray-700 items-center">
-          <Link href="/" className="hover:text-primary transition-colors">
+        {/* 桌面端导航（居中列） */}
+        <div className="col-start-2 row-start-1 hidden md:flex gap-6 lg:gap-10 text-gray-700 items-center">
+          <Link href="/" onClick={(e) => handleNavClick(e, "/")} className="hover:text-primary transition-colors">
             {t("nav.home")}
+          </Link>
+
+          <Link href="/home#product" onClick={(e) => handleNavClick(e, "/home#product")} className="hover:text-primary transition-colors">
+            {t("nav.product")}
           </Link>
 
           <div
@@ -116,18 +195,20 @@ export default function Navbar() {
           >
             <Link
               href="/works"
+              onClick={(e) => handleNavClick(e, "/works")}
               className="hover:text-primary transition-colors"
             >
               {t("nav.works")}
             </Link>
             {open && (
               <div className="absolute top-full left-0 pt-2 z-50">
-                <div className="bg-white rounded-lg shadow border py-2 w-32">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 py-2 w-32">
                   {worksMenu.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="block px-4 py-2 text-sm hover:bg-gray-50 hover:text-primary transition-colors"
+                      onClick={(e) => handleNavClick(e, item.href)}
+                      className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary transition-colors"
                     >
                       {t(item.key)}
                     </Link>
@@ -136,15 +217,17 @@ export default function Navbar() {
                   {creator && (
                     <>
                       <div className="border-t my-1" />
-                      <Link
-                        href="/mgmt-7f3a-9b2c/works"
-                        className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
+                        <Link
+                          href="/mgmt-7f3a-9b2c/works"
+                          onClick={(e) => handleNavClick(e, "/mgmt-7f3a-9b2c/works")}
+                          className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                       >
                         作品管理
                       </Link>
-                      <Link
-                        href="/publish"
-                        className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 transition-colors"
+                        <Link
+                          href="/publish"
+                          onClick={(e) => handleNavClick(e, "/publish")}
+                          className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                       >
                         {t("nav.publish")}
                       </Link>
@@ -155,19 +238,38 @@ export default function Navbar() {
             )}
           </div>
 
-          <Link href="/resources" className="hover:text-primary transition-colors">
+          <Link href="/resources" onClick={(e) => handleNavClick(e, "/resources")} className="hover:text-primary transition-colors">
             {t("nav.resources")}
           </Link>
 
-          {links.slice(1).map((l) => (
+          {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
+              onClick={(e) => handleNavClick(e, l.href)}
               className="hover:text-primary transition-colors"
             >
               {t(l.key)}
             </Link>
           ))}
+          {/* 暗色模式切换 */}
+          <button
+            onClick={toggleDark}
+            className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-label={dark ? t("theme.light") : t("theme.dark")}
+          >
+            {dark ? (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" />
+                <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+              </svg>
+            ) : (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+              </svg>
+            )}
+          </button>
+
           <div className="relative" onMouseLeave={() => setLangOpen(false)}>
             <button
               onClick={() => setLangOpen((v) => !v)}
@@ -181,7 +283,7 @@ export default function Navbar() {
             </button>
             {langOpen && (
               <div className="absolute top-full right-0 pt-2 z-50">
-                <div className="bg-white rounded-lg shadow border py-1 w-24">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 py-1 w-24">
                   {(["zh", "hk", "en"] as const).map((l) => (
                     <button
                       key={l}
@@ -189,10 +291,10 @@ export default function Navbar() {
                         setLocale(l);
                         setLangOpen(false);
                       }}
-                      className={`block w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 ${
+                      className={`block w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-gray-700 ${
                         l === locale
                           ? "text-primary font-medium"
-                          : "text-gray-700"
+                          : "text-gray-700 dark:text-gray-300"
                       }`}
                     >
                       {t(`lang.${l}`)}
@@ -218,9 +320,12 @@ export default function Navbar() {
                 className="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors"
               >
                 {visitor.avatar ? (
-                  <img
+                  <Image
                     src={visitor.avatar}
                     alt=""
+                    width={28}
+                    height={28}
+                    unoptimized
                     className="w-7 h-7 rounded-full border border-gray-300"
                     referrerPolicy="no-referrer"
                   />
@@ -236,9 +341,12 @@ export default function Navbar() {
                   <div className="bg-white rounded-lg shadow-md border py-3 w-60">
                     <div className="flex items-center gap-3 px-4 pb-3 border-b">
                       {visitor.avatar ? (
-                        <img
+                        <Image
                           src={visitor.avatar}
                           alt=""
+                          width={40}
+                          height={40}
+                          unoptimized
                           className="w-10 h-10 rounded-full"
                           referrerPolicy="no-referrer"
                         />
@@ -260,6 +368,7 @@ export default function Navbar() {
                     )}
                     <Link
                       href="/profile"
+                      onClick={(e) => handleNavClick(e, "/profile")}
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       查看资料
@@ -277,6 +386,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
+              onClick={(e) => handleNavClick(e, "/login")}
               className="hover:text-primary transition-colors text-sm font-medium"
             >
               {t("nav.login")}
@@ -287,8 +397,8 @@ export default function Navbar() {
         {/* 移动端汉堡按钮 */}
         <button
           type="button"
-          className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition-colors"
-          aria-label="打开菜单"
+          className="col-start-3 row-start-1 justify-self-end md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+          aria-label={t("nav.openMenu")}
           aria-expanded={mobileOpen}
           onClick={() => {
             setMobileOpen((v) => !v);
@@ -335,7 +445,7 @@ export default function Navbar() {
           />
           <div
             ref={mobileMenuRef}
-            className="fixed top-14 sm:top-16 left-0 right-0 bottom-0 bg-white md:hidden z-40 overflow-y-auto overflow-x-hidden shadow-lg"
+            className="fixed top-14 sm:top-16 left-0 right-0 bottom-0 bg-white dark:bg-gray-900 md:hidden z-40 overflow-y-auto overflow-x-hidden shadow-lg"
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             <div className="flex flex-col py-2 px-2">
@@ -344,6 +454,11 @@ export default function Navbar() {
                 label={t("nav.home")}
                 onClick={() => go("/")}
                 first
+              />
+
+              <NavBtn
+                label={t("nav.product")}
+                onClick={() => go("/home#product")}
               />
 
               {/* 作品 - 可展开 */}
@@ -407,6 +522,32 @@ export default function Navbar() {
                 onClick={() => go("/about")}
               />
 
+              {/* 暗色模式切换 */}
+              <div className="border-t mt-2 pt-3 px-4 flex items-center justify-between">
+                <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5">
+                  <button
+                    onClick={() => { if (dark) toggleDark(); }}
+                    className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                      !dark
+                        ? "bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 shadow-sm"
+                        : "text-gray-500 dark:text-gray-400"
+                    }`}
+                  >
+                    {t("theme.light")}
+                  </button>
+                  <button
+                    onClick={() => { if (!dark) toggleDark(); }}
+                    className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                      dark
+                        ? "bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 shadow-sm"
+                        : "text-gray-500 dark:text-gray-400"
+                    }`}
+                  >
+                    {t("theme.dark")}
+                  </button>
+                </div>
+              </div>
+
               {/* 语言切换 */}
               <button
                 onClick={() => setLangMobileOpen((v) => !v)}
@@ -461,9 +602,12 @@ export default function Navbar() {
                   <div className="space-y-2">
                     <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg">
                       {visitor.avatar ? (
-                        <img
+                        <Image
                           src={visitor.avatar}
                           alt=""
+                          width={40}
+                          height={40}
+                          unoptimized
                           className="w-10 h-10 rounded-full border border-gray-300"
                           referrerPolicy="no-referrer"
                         />
@@ -526,6 +670,7 @@ function NavBtn({
     <button
       onClick={onClick}
       className={`w-full px-4 py-3.5 text-left text-base text-gray-800 font-medium hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors ${
+        "dark:text-gray-200 dark:hover:bg-gray-800 dark:active:bg-gray-700 " +
         first ? "" : ""
       }`}
     >

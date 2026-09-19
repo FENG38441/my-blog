@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { updateUserWorkAsync, deleteUserWorkAsync } from "@/lib/data";
@@ -7,8 +5,9 @@ import { updateUserWorkAsync, deleteUserWorkAsync } from "@/lib/data";
 // 创作者更新作品（如设置/更换封面）
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可修改" }, { status: 401 });
@@ -26,7 +25,7 @@ export async function PATCH(
     if (key in body) partial[key] = body[key];
   }
 
-  const ok = await updateUserWorkAsync(params.id, partial);
+  const ok = await updateUserWorkAsync(id, partial);
   if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
   return NextResponse.json({ ok: true });
 }
@@ -34,14 +33,15 @@ export async function PATCH(
 // 创作者删除作品
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const session = await getSession(req);
   if (!session.creator) {
     return NextResponse.json({ error: "无权限：仅创作者可删除" }, { status: 401 });
   }
 
-  const ok = await deleteUserWorkAsync(params.id);
+  const ok = await deleteUserWorkAsync(id);
   if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
   return NextResponse.json({ ok: true });
 }

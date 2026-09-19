@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getComments, addComment } from "@/lib/engagement";
@@ -11,15 +9,17 @@ const COMMENT_WINDOW_SECONDS = 60;
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  return NextResponse.json({ comments: getComments(params.id) });
+  const { id } = await params;
+  return NextResponse.json({ comments: getComments(id) });
 }
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const clientIp = getClientIp(req);
   const rateResult = checkRateLimit(
     COMMENT_RATE_STORE,
@@ -57,7 +57,7 @@ export async function POST(
     return NextResponse.json({ error: "评论内容不能为空" }, { status: 400 });
   }
 
-  const comment = addComment(params.id, {
+  const comment = addComment(id, {
     login: session.visitor.login,
     name: session.visitor.name || session.visitor.login,
     avatar: session.visitor.avatar || "",

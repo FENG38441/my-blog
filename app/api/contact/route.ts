@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getMessages, addMessage } from "@/lib/messages";
 import { sendContactMail, type SendResult } from "@/lib/mail";

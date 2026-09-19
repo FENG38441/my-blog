@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextResponse } from "next/server";
 import { VISITOR_COOKIE, SESSION_COOKIE } from "@/lib/auth";
 

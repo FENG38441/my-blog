@@ -1,5 +1,3 @@
-export const runtime = "edge";
-
 import { NextRequest, NextResponse } from "next/server";
 import { getFile } from "@/lib/storage";
 
@@ -64,9 +62,10 @@ async function sliceReadableStream(
  */
 export async function GET(
   req: NextRequest,
-  { params }: { params: { key: string } }
+  { params }: { params: Promise<{ key: string }> }
 ) {
-  const key = Array.isArray(params.key) ? params.key.join("/") : params.key;
+  const { key: rawKey } = await params;
+  const key = Array.isArray(rawKey) ? rawKey.join("/") : rawKey;
   if (!key) return NextResponse.json({ error: "not found" }, { status: 404 });
 
   const file = await getFile(decodeURIComponent(key));

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { FaArrowRight } from "react-icons/fa";
+import { useI18n } from "@/components/LanguageProvider";
 
 interface HeroProps {
   title: string;
@@ -19,8 +20,9 @@ export default function Hero({
   ctaHref,
   avatar,
 }: HeroProps) {
+  const { t } = useI18n();
   return (
-    <section className="hero" aria-label="站点介绍">
+    <section className="hero" aria-label={t("hero.siteIntro")}>
       {/* 装饰性背景：纯视觉，对辅助技术隐藏 */}
       <div className="hero-bg" aria-hidden="true">
         <span className="hero-aura" />

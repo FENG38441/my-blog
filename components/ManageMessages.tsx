@@ -62,7 +62,7 @@ export default function ManageMessages() {
           parentId: replyingTo.id,
         }),
       });
-      if (!r.ok) throw new Error("回复失败");
+      if (!r.ok) throw new Error(t("manage.messagesReplyFail"));
       setReplyText("");
       setReplyingTo(null);
       load();

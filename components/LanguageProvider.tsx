@@ -35,8 +35,16 @@ function translate(locale: Locale, key: string, vars?: Record<string, string | n
   return s;
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("zh");
+export function LanguageProvider({
+  children,
+  initialLocale,
+}: {
+  children: React.ReactNode;
+  // 服务端（layout）从 cookie 读取后传入，保证 SSR 首帧与客户端一致，
+  // 避免客户端组件在 useEffect 读取 cookie 前先用 zh 渲染/发请求造成闪烁
+  initialLocale?: Locale;
+}) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale ?? "zh");
 
   useEffect(() => {
     setLocaleState(readCookieLocale());

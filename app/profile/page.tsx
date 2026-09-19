@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useI18n } from "@/components/LanguageProvider";
 
 interface ProfileData {
   provider: string;
@@ -37,6 +39,7 @@ interface ProfileData {
 }
 
 export default function ProfilePage() {
+  const { t, locale } = useI18n();
   const [data, setData] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -56,14 +59,14 @@ export default function ProfilePage() {
           else setData(d);
         }
       })
-      .catch(() => setError("加载失败"))
+      .catch(() => setError(t("profile.loadFail")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-gray-500">加载中...</div>
+        <div className="text-gray-500">{t("profile.loading")}</div>
       </div>
     );
   }
@@ -71,12 +74,12 @@ export default function ProfilePage() {
   if (error || !data) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="text-gray-500">{error || "未登录"}</div>
+        <div className="text-gray-500">{error || t("profile.notLoggedIn")}</div>
         <Link
           href="/login"
           className="text-primary hover:underline text-sm"
         >
-          去登录
+          {t("profile.goLogin")}
         </Link>
       </div>
     );
@@ -89,9 +92,12 @@ export default function ProfilePage() {
       {/* 头部 */}
       <div className="flex items-center gap-3 sm:gap-4">
         {p.avatar ? (
-          <img
+          <Image
             src={p.avatar}
             alt=""
+            width={64}
+            height={64}
+            unoptimized
             className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-gray-200"
             referrerPolicy="no-referrer"
           />
@@ -110,15 +116,15 @@ export default function ProfilePage() {
 
       {/* 基本信息 */}
       <div className="bg-white rounded-lg border p-4 sm:p-6">
-        <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">基本信息</h2>
+        <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">{t("profile.basicInfo")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-2 text-sm">
-          {p.email && <InfoRow label="邮箱" value={p.email} />}
-          {p.bio && <InfoRow label="简介" value={p.bio} />}
-          {p.company && <InfoRow label="公司" value={p.company} />}
-          {p.location && <InfoRow label="所在地" value={p.location} />}
+          {p.email && <InfoRow label={t("profile.email")} value={p.email} />}
+          {p.bio && <InfoRow label={t("profile.bio")} value={p.bio} />}
+          {p.company && <InfoRow label={t("profile.company")} value={p.company} />}
+          {p.location && <InfoRow label={t("profile.location")} value={p.location} />}
           {p.blog && (
             <div className="col-span-1 sm:col-span-2 flex gap-2">
-              <span className="text-gray-500 shrink-0">网站</span>
+              <span className="text-gray-500 shrink-0">{t("profile.website")}</span>
               <a
                 href={p.blog.startsWith("http") ? p.blog : `https://${p.blog}`}
                 target="_blank"
@@ -129,31 +135,34 @@ export default function ProfilePage() {
               </a>
             </div>
           )}
-          <InfoRow label="注册时间" value={fmtDate(p.createdAt)} />
+          <InfoRow label={t("profile.joinedAt")} value={fmtDate(p.createdAt, locale)} />
         </div>
       </div>
 
       {/* 统计 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label="仓库" value={p.publicRepos ?? 0} />
+        <StatCard label={t("profile.repos")} value={p.publicRepos ?? 0} />
         <StatCard label="Gists" value={p.publicGists ?? 0} />
-        <StatCard label="关注者" value={p.followers ?? 0} />
-        <StatCard label="关注中" value={p.following ?? 0} />
+        <StatCard label={t("profile.followers")} value={p.followers ?? 0} />
+        <StatCard label={t("profile.following")} value={p.following ?? 0} />
       </div>
 
       {/* 组织 */}
       {data.organizations.length > 0 && (
         <div className="bg-white rounded-lg border p-4 sm:p-6">
           <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
-            组织 ({data.organizations.length})
+            {t("profile.orgs")} ({data.organizations.length})
           </h2>
           <div className="space-y-2">
             {data.organizations.map((org) => (
               <div key={org.login} className="flex items-center gap-3">
                 {org.avatar ? (
-                  <img
+                  <Image
                     src={org.avatar}
                     alt=""
+                    width={32}
+                    height={32}
+                    unoptimized
                     className="w-8 h-8 rounded"
                     referrerPolicy="no-referrer"
                   />
@@ -180,7 +189,7 @@ export default function ProfilePage() {
       {data.repos.length > 0 && (
         <div className="bg-white rounded-lg border p-4 sm:p-6">
           <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
-            仓库 ({data.repos.length})
+            {t("profile.repos")} ({data.repos.length})
           </h2>
           <div className="space-y-3">
             {data.repos.map((repo) => (
@@ -201,7 +210,7 @@ export default function ProfilePage() {
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-xs text-gray-400">
                   {repo.language && <span>{repo.language}</span>}
                   {repo.stars > 0 && <span>★ {repo.stars}</span>}
-                  <span>{fmtDate(repo.updatedAt)}</span>
+                  <span>{fmtDate(repo.updatedAt, locale)}</span>
                 </div>
               </div>
             ))}
@@ -212,7 +221,7 @@ export default function ProfilePage() {
       {/* Email 列表 */}
       {data.emails.length > 0 && (
         <div className="bg-white rounded-lg border p-4 sm:p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">邮箱</h2>
+          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">{t("profile.emails")}</h2>
           <div className="space-y-1 text-sm text-gray-600">
             {data.emails.map((e, i) => (
               <div key={i}>{e.email as string}</div>
@@ -243,10 +252,10 @@ function StatCard({ label, value }: { label: string; value: number }) {
   );
 }
 
-function fmtDate(iso?: string): string {
+function fmtDate(iso: string | undefined, locale: string): string {
   if (!iso) return "-";
   try {
-    return new Date(iso).toLocaleDateString("zh-CN");
+    return new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : locale === "hk" ? "zh-HK" : "zh-CN");
   } catch {
     return iso.slice(0, 10);
   }

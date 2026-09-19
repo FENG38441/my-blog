@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================
+   全局 CSS 重置：统一盒子模型，减少浏览器渲染差异
+   （Tailwind Preflight 已含 box-sizing，此处显式声明兜底，
+    防止全局元素意外撑宽页面）
+   ============================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body {
   padding: 0;
@@ -10,12 +21,26 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 媒体元素不超出容器宽度 */
+img,
+video,
+canvas,
+svg,
+iframe {
+  max-width: 100%;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
   background-color: #f8fafc;
   color: #1f2937;
   overflow-x: hidden;
+}
+
+.dark body {
+  background-color: #030712;
+  color: #d1d5db;
 }
 
 /* 移动端安全区域适配 */
@@ -606,3 +631,16 @@ body {
   text-size-adjust: 100%;
 }
 
+/* ============================================
+   全局主容器：内容封顶 1200px 居中，背景仍可全屏
+   - width: min(100%, 1200px)  窄屏铺满、宽屏封顶 1200px 居中
+   - padding-inline: max(16px, 3vw)  弹性边距，最小 16px
+   仅约束内容层（正文/卡片/导航/表单），
+   页面背景、渐变、全屏色块不受影响
+   ============================================ */
+.page-container {
+  width: min(100%, 1200px);
+  margin-left: auto;
+  margin-right: auto;
+  padding-inline: max(16px, 3vw);
+}
