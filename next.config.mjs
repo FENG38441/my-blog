@@ -15,9 +15,17 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/home', destination: '/', permanent: true },
+      // 裸域 → www。host 必须锚定（OpenNext 用 RegExp.test 匹配，
+      // 不锚定会误伤 www.bfbrion.top 造成重定向死循环）
+      {
+        source: '/',
+        has: [{ type: 'host', value: '^bfbrion\\.top$' }],
+        destination: 'https://www.bfbrion.top/',
+        permanent: true,
+      },
       {
         source: '/:path*',
-        has: [{ type: 'host', value: 'bfbrion.top' }],
+        has: [{ type: 'host', value: '^bfbrion\\.top$' }],
         destination: 'https://www.bfbrion.top/:path*',
         permanent: true,
       },
