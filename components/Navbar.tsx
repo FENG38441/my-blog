@@ -37,6 +37,8 @@ export default function Navbar() {
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const router = useRouter();
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  // 移动端菜单开合按钮：mousedown 外部关闭监听需豁免它，否则按下的 mousedown 先关菜单、随后的 click 又把菜单展开，表现为 X 关不上
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
 
   // 暗色模式
   const [dark, setDark] = useState(false);
@@ -72,7 +74,10 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileOpen) return;
     const handler = (e: MouseEvent) => {
-      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      // 点在开合按钮上时跳过：让按钮自身的 onClick 完成切换
+      if (mobileToggleRef.current && mobileToggleRef.current.contains(target)) return;
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(target)) {
         setMobileOpen(false);
         setWorksMobileOpen(false);
         setLangMobileOpen(false);
@@ -392,6 +397,7 @@ export default function Navbar() {
 
         {/* 移动端汉堡按钮 */}
         <button
+          ref={mobileToggleRef}
           type="button"
           className="col-start-3 row-start-1 justify-self-end md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition-colors"
           aria-label={t("nav.openMenu")}
