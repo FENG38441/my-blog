@@ -1,9 +1,13 @@
+"use client";
+
 import { FaServer } from "react-icons/fa";
 import { BrandIcon } from "./BrandIcon";
-import { getT } from "@/lib/i18n-server";
+import { useI18n } from "./LanguageProvider";
 
-export default async function Footer() {
-  const t = await getT();
+// 客户端组件：根布局必须保持完全静态（/_not-found 无法继承 edge runtime），
+// 不能在布局树中使用依赖 cookies 的服务端 i18n
+export default function Footer() {
+  const { t } = useI18n();
   return (
     <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
       <div className="page-container py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0">

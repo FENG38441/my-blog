@@ -40,14 +40,17 @@ export function LanguageProvider({
   initialLocale,
 }: {
   children: React.ReactNode;
-  // 服务端（layout）从 cookie 读取后传入，保证 SSR 首帧与客户端一致，
-  // 避免客户端组件在 useEffect 读取 cookie 前先用 zh 渲染/发请求造成闪烁
+  // 可选：外部可指定初始语言；不传则先以 zh 渲染，useEffect 读取 cookie 后同步
   initialLocale?: Locale;
 }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale ?? "zh");
 
   useEffect(() => {
-    setLocaleState(readCookieLocale());
+    const l = readCookieLocale();
+    setLocaleState(l);
+    // 根布局已静态化（不读 cookie），由客户端同步 <html lang>
+    document.documentElement.lang =
+      l === "en" ? "en" : l === "hk" ? "zh-HK" : "zh-CN";
   }, []);
 
   const setLocale = useCallback((l: Locale) => {

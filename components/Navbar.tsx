@@ -25,18 +25,7 @@ interface Visitor {
   provider: string;
 }
 
-interface NavbarProps {
-  creator: boolean;
-  visitor: {
-    login: string;
-    name?: string;
-    avatar?: string;
-    email?: string;
-    provider?: string;
-  } | null;
-}
-
-export default function Navbar({ creator: initialCreator, visitor: initialVisitor }: NavbarProps) {
+export default function Navbar() {
   const { t, locale, setLocale } = useI18n();
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -44,18 +33,8 @@ export default function Navbar({ creator: initialCreator, visitor: initialVisito
   const [mobileOpen, setMobileOpen] = useState(false);
   const [worksMobileOpen, setWorksMobileOpen] = useState(false);
   const [langMobileOpen, setLangMobileOpen] = useState(false);
-  const [creator, setCreator] = useState(initialCreator);
-  const [visitor, setVisitor] = useState<Visitor | null>(
-    initialVisitor
-      ? {
-          login: initialVisitor.login,
-          name: initialVisitor.name || "",
-          avatar: initialVisitor.avatar || "",
-          email: initialVisitor.email || "",
-          provider: initialVisitor.provider || "",
-        }
-      : null
-  );
+  const [creator, setCreator] = useState(false);
+  const [visitor, setVisitor] = useState<Visitor | null>(null);
   const router = useRouter();
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +42,23 @@ export default function Navbar({ creator: initialCreator, visitor: initialVisito
   const [dark, setDark] = useState(false);
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  // 登录态客户端拉取：根布局不读 cookies（保证 /_not-found 可静态化），
+  // 由导航栏自行请求 /api/me 同步 creator/visitor 状态
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { creator?: boolean; visitor?: Visitor | null } | null) => {
+        if (cancelled || !data) return;
+        setCreator(!!data.creator);
+        setVisitor(data.visitor ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const toggleDark = useCallback(() => {
