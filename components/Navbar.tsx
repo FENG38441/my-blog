@@ -13,8 +13,6 @@ const links = [
 
 const worksMenu = [
   { href: "/works", key: "nav.worksAll" },
-  { href: "/works/videos", key: "nav.worksVideo" },
-  { href: "/works/articles", key: "nav.worksArticle" },
 ] as const;
 
 interface Visitor {
