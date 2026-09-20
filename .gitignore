@@ -70,3 +70,7 @@ data/*.json
 
 # WorkBuddy 项目数据（本地记忆/缓存）
 /.workbuddy/
+
+# 临时调试文件（本地用，禁止入库）
+/.vlitemp/
+/nop-patch.cjs
