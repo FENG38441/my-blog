@@ -15,11 +15,13 @@ export async function GET(req: NextRequest) {
   const redirectUri = `${origin}/api/auth/github/callback`;
   const state = randomHex(16);
 
+  // 不带 prompt=consent：已授权过的用户（Existing access）会被 GitHub 渲染
+  // 一个 Authorize 按钮永久禁用的确认页导致登录卡死；省略该参数时 GitHub
+  // 对已授权用户直接 302 带 code 回跳，登录一步完成
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     scope: "read:user user:email",
-    prompt: "consent",
     state,
   });
 
