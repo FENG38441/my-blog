@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type TouchEvent,
+} from "react";
 import styles from "./ProductSection.module.css";
 import { useI18n } from "@/components/LanguageProvider";
 import type { Locale } from "@/lib/i18n";
@@ -515,6 +521,30 @@ export default function ProductSection({ compact = false }: ProductSectionProps)
     [activeIndex, switchProduct]
   );
 
+  // 横向滑动手势：记录触点起点，抬手时判断横向位移，复用 stepProduct 切换
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: TouchEvent<HTMLDivElement>) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start) return;
+      const deltaX = e.changedTouches[0].clientX - start.x;
+      const deltaY = e.changedTouches[0].clientY - start.y;
+      // 位移不足 50px 或纵向占优时不触发，避免干扰页面滚动
+      if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+      stepProduct(deltaX < 0 ? 1 : -1);
+    },
+    [stepProduct]
+  );
+
   return (
     <section
       id="product"
@@ -526,7 +556,11 @@ export default function ProductSection({ compact = false }: ProductSectionProps)
         <p>{t("product.sectionDesc")}</p>
       </div>
 
-      <div className={styles.layout}>
+      <div
+        className={styles.layout}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <div className={styles.selector}>
           <p className={styles.selectorLabel}>{t("product.selectLabel")}</p>
           <div className={styles.tabs} role="tablist" aria-label={t("product.selectAria")}>
