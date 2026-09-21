@@ -114,34 +114,39 @@ export default function Navbar() {
     return isHome(target.pathname) && isHome(current);
   };
 
-  // 同页导航：不重载页面，平滑滚动到锚点（无锚点则滚动到页面顶部）
-  const smoothScrollTo = (href: string) => {
+  // ② 相同路由：assign 相同 URL 即整页重载
+  // 真实导航会让浏览器标签页显示原生加载圈（favicon 处旋转动画，与跨页跳转体验一致），
+  // 页面内容随文档重载完全重新渲染。重载前先把 URL 对齐目标（含锚点）：
+  // 带锚点 → Chrome 在加载完成后按 hash 重新定位（reload() 则会被滚动恢复覆盖，故用 assign）；
+  // 无锚点（视为回顶部）→ 禁用滚动位置恢复，重载后从顶部开始
+  const reloadCurrentPage = (href: string) => {
     const target = new URL(href, window.location.origin);
-    if (target.hash) {
-      const el = document.getElementById(decodeURIComponent(target.hash.slice(1)));
-      if (el) {
-        console.log("[Navbar] 同页锚点平滑滚动:", href);
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
+    const aligned = target.pathname + target.search + target.hash;
+    if (aligned !== window.location.pathname + window.location.search + window.location.hash) {
+      history.replaceState(null, "", aligned);
     }
-    console.log("[Navbar] 同页平滑滚动到顶部:", href);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!target.hash) {
+      history.scrollRestoration = "manual";
+    }
+    window.location.assign(window.location.origin + aligned);
   };
 
-  // 桌面端导航点击：跨页保留 Link 原有路由加载；同页拦截并平滑滚动
+  // 桌面端导航点击：跨页保留原有路由加载；同页整页重载当前页面
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     console.log("[Navbar] 点击导航:", href, "| 当前路径:", window.location.pathname);
     if (!isSamePage(href)) {
+      // ③ 不同路由：保持原有切换逻辑不变
+      // （ProgressBar 全局拦截同源链接走整页跳转，由浏览器原生标签页加载圈展示加载进度）
       console.log("[Navbar] 跨页导航，保留原有路由加载:", href);
       return;
     }
-    console.log("[Navbar] 当前页导航，阻止默认跳转:", href);
+    // ② 相同路由：整页重载 → 浏览器标签页原生加载圈（favicon 处旋转动画）+ 页面完全重新渲染
+    console.log("[Navbar] 当前页导航，整页重载当前页面:", href);
     e.preventDefault();
-    smoothScrollTo(href);
+    reloadCurrentPage(href);
   };
 
-  // 移动端导航跳转：关闭菜单后跨页走整页跳转；同页平滑滚动
+  // 移动端导航跳转：关闭菜单后跨页走整页跳转；同页整页重载当前页面
   const go = (href: string) => {
     setMobileOpen(false);
     setWorksMobileOpen(false);
@@ -152,9 +157,8 @@ export default function Navbar() {
       window.location.assign(href);
       return;
     }
-    console.log("[Navbar] 移动端当前页导航，平滑滚动:", href);
-    // 等菜单关闭、body 滚动锁解除后再滚动
-    setTimeout(() => smoothScrollTo(href), 50);
+    console.log("[Navbar] 移动端当前页导航，整页重载当前页面:", href);
+    reloadCurrentPage(href);
   };
 
   return (
