@@ -189,155 +189,248 @@ body {
 }
 
 /* ============================================================
-   首屏 Hero 动画
+   首屏 Hero：3D 地球（globe.gl）+ 毛玻璃卡片
    ============================================================ */
-.hero {
+
+/* --nav-offset 与 layout.tsx 中 main 的 pt-20 / sm:pt-24 保持一致，
+   让首屏向上顶到导航栏背后，避免露出一条浅色缝隙 */
+.hero-globe {
+  --nav-offset: 5rem;
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-  border-radius: 1rem;
-  min-height: min(48vh, 360px);
-  max-height: 420px;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 2rem 1.25rem;
-  color: #fff;
+  /* 打破 page-container 的宽度约束，实现全屏出血 */
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  margin-top: calc(-1 * var(--nav-offset));
+  padding-top: var(--nav-offset);
+  min-height: min(88vh, 840px);
+  color: #0f172a;
+  /* 极浅灰白底：中性不偏蓝，与全站 bg #F8FAFC 配色匹配。
+     底边只到渐变约 72%，故 72% 起收为 body 色，消除 Hero 底部分界线 */
   background: radial-gradient(
-    125% 125% at 50% -10%,
-    #1e3a8a 0%,
-    #0f172a 55%,
-    #0b1220 100%
+    120% 100% at 68% 28%,
+    #ffffff 0%,
+    #f5f7fa 38%,
+    #f8fafc 72%,
+    #f8fafc 100%
   );
 }
 @media (min-width: 640px) {
-  .hero {
-    border-radius: 1.5rem;
-    min-height: min(42vh, 400px);
-    padding: 2rem 2rem;
-  }
+  .hero-globe { --nav-offset: 6rem; }
 }
 
-.hero-bg {
+/* 球体背后的柔和白色光晕，增强"悬浮在天空"的通透感 */
+.hero-globe::before {
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  background: radial-gradient(
+    58% 58% at 68% 44%,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0) 72%
+  );
   pointer-events: none;
 }
 
-/* 漂移光斑：仅使用 transform / opacity，GPU 友好 */
-.orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(40px);
-  opacity: 0.55;
-  will-change: transform;
-}
-.orb-1 {
-  width: 200px;
-  height: 200px;
-  left: -60px;
-  top: -40px;
-  background: radial-gradient(circle at 30% 30%, #38bdf8, transparent 70%);
-  animation: orbFloat1 14s ease-in-out infinite;
-}
-.orb-2 {
-  width: 220px;
-  height: 220px;
-  right: -60px;
-  top: 0px;
-  background: radial-gradient(circle at 70% 30%, #6366f1, transparent 70%);
-  animation: orbFloat2 18s ease-in-out infinite;
-}
-.orb-3 {
-  width: 160px;
-  height: 160px;
-  left: 42%;
-  bottom: -60px;
-  background: radial-gradient(circle at 50% 50%, #22d3ee, transparent 70%);
-  animation: orbFloat3 16s ease-in-out infinite;
-}
-@media (min-width: 640px) {
-  .orb-1 { width: 240px; height: 240px; left: -40px; top: -30px; }
-  .orb-2 { width: 280px; height: 280px; right: -50px; top: 10px; }
-  .orb-3 { width: 200px; height: 200px; bottom: -70px; }
-}
-
-/* 持续旋转的渐变光环，营造“播放中”的流动感 */
-.hero-aura {
-  position: absolute;
-  inset: -20%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(56, 189, 248, 0),
-    rgba(99, 102, 241, 0.35),
-    rgba(34, 211, 238, 0),
-    rgba(168, 85, 247, 0.3),
-    rgba(56, 189, 248, 0)
-  );
-  filter: blur(60px);
-  opacity: 0.5;
-  animation: auraSpin 22s linear infinite;
-  will-change: transform;
-}
-
-/* 细微网格 + 遮罩，营造科技感 */
-.hero-grid {
+/* WebGL 画布容器：globe.gl 会把 canvas 注入其中并显式设定像素尺寸 */
+.globe-stage {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 36px 36px;
-  -webkit-mask-image: radial-gradient(80% 80% at 50% 30%, #000 25%, transparent 80%);
-  mask-image: radial-gradient(80% 80% at 50% 30%, #000 25%, transparent 80%);
-  opacity: 0.5;
-  animation: gridDrift 24s linear infinite;
+  z-index: 0;
 }
-@media (min-width: 640px) {
-  .hero-grid { background-size: 48px 48px; }
-}
-
-/* 斜向高光扫过 */
-.hero-sheen {
+.globe-canvas {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.16) 48%,
-    transparent 60%
+  /* 底部 16% 渐隐：球体/大气层在 Hero 底边融入页面底色，避免被硬切成横线 */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 84%,
+    transparent 100%
   );
-  background-size: 250% 100%;
-  animation: sheen 7s ease-in-out infinite;
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 84%,
+    transparent 100%
+  );
+}
+.globe-canvas canvas {
+  display: block;
 }
 
-.hero-content {
+/* 静态海报层：WebGL 地球就绪前的占位图（随 SSR HTML 到达、立即可见）。
+   盖在画布之上，GlobeScene 在 globe ready 后给 .globe-poster 加 .is-hidden 淡出，
+   与真地球交叉淡化。若缺失本样式，海报会以原始尺寸裸露在文档流里，
+   与 3D 地球同时可见（「两个地球」bug） */
+.globe-poster-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.globe-poster {
+  position: absolute;
+  /* 对齐 GlobeScene 构图：桌面球心在 67% 宽度处（globeOffset 0.17w） */
+  left: 67%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.6s ease;
+  /* 烘焙图中球体（含大气辉光）直径约占图宽 89%，反算：
+     桌面球面直径 0.92 × 高度 → 图高 ≈ 124% stage 高；触屏 1.05 → ≈ 141% */
+  height: 124%;
+  width: auto;
+}
+@media (pointer: fine) and (max-aspect-ratio: 1/1) {
+  .globe-poster { width: 124%; height: auto; }
+}
+@media (pointer: coarse) {
+  .globe-poster { left: 50%; top: 55%; }
+}
+@media (pointer: coarse) and (min-aspect-ratio: 1/1) {
+  .globe-poster { height: 141%; width: auto; }
+}
+@media (pointer: coarse) and (max-aspect-ratio: 1/1) {
+  .globe-poster { width: 141%; height: auto; }
+}
+.globe-poster.is-hidden {
+  opacity: 0;
+}
+
+/* 海报阶段的生命感：WebGL 就绪前静态球也有极轻的呼吸（±1.5%），
+   首屏即刻有动感。只动 transform（保留居中位移），不碰 opacity，
+   以免覆盖 .is-hidden 的淡出 transition。刻意不受 reduced-motion
+   门控：5 秒 ±1.5% 的缓慢缩放几乎不可察觉，不构成前庭刺激
+   （与打字机效果同一决策：本机系统开着「减少动态」，门控等于永远不显示） */
+.globe-poster {
+  animation: posterBreath 5s ease-in-out infinite;
+}
+@keyframes posterBreath {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.015);
+  }
+}
+
+/* 边缘渐隐：桌面端左侧压白给卡片让位，四周向极浅灰白底收边。
+   底部 18% 淡出至透明，避免遮罩矩形在 Hero 底边硬切形成横线 */
+.globe-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    125% 120% at 50% 46%,
+    transparent 56%,
+    rgba(233, 237, 242, 0.9) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 82%,
+    transparent 100%
+  );
+}
+@media (min-width: 768px) {
+  .globe-veil {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(245, 247, 250, 0.96) 0%,
+        rgba(245, 247, 250, 0.55) 26%,
+        rgba(245, 247, 250, 0) 50%
+      ),
+      radial-gradient(
+        130% 120% at 62% 46%,
+        transparent 58%,
+        rgba(226, 232, 240, 0.85) 100%
+      );
+  }
+}
+
+.hero-globe-inner {
   position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  padding-inline: max(16px, 3vw);
+  /* 透明布局层不拦截鼠标：空白区域事件穿透到地球画布，
+     保证地球任何位置都能拖拽；卡片自身用 pointer-events:auto 恢复交互 */
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  /* 桌面端：卡片固定左侧，右侧留给地球 */
+  .hero-globe-inner { justify-content: flex-start; }
+}
+
+/* 毛玻璃卡片（Glassmorphism）：白色半透明，悬浮在地球正中 */
+.hero-glass {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.65rem;
+  gap: 0.85rem;
+  /* 卡片恢复鼠标交互（外层 .hero-globe-inner 已设为穿透） */
+  pointer-events: auto;
+  width: 100%;
+  max-width: 34rem;
+  padding: 1.9rem 1.5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(241, 245, 249, 0.55) 100%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    /* 投影收窄：远缘控制在卡片底 +26px 内，避免越过 Hero 底边被硬切成横线 */
+    0 16px 36px -26px rgba(15, 23, 42, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  animation: glassIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-@media (min-width: 640px) {
-  .hero-content { gap: 0.85rem; }
+@media (min-width: 768px) {
+  .hero-glass {
+    align-items: flex-start;
+    text-align: left;
+    max-width: 27rem;
+    padding: 2.2rem 2.2rem;
+  }
 }
 
 .hero-avatar {
   padding: 3px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
   box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.12);
   animation: avatarIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both,
     float 6s ease-in-out 1s infinite;
 }
 
 .hero-title {
-  font-size: clamp(1.4rem, 6.5vw, 2.25rem);
+  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  background: linear-gradient(90deg, #ffffff, #bae6fd 55%, #a5b4fc);
+  /* 卡片位于左侧浅色天空区，文字需改为深蓝以保证对比度 */
+  background: linear-gradient(90deg, #0b3a5e, #0e7490 60%, #0284c7);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -347,24 +440,21 @@ body {
 }
 @media (min-width: 640px) {
   .hero-title {
-    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
     line-height: 1.1;
   }
 }
 
 .hero-desc {
-  max-width: 28rem;
   font-size: 0.9rem;
-  line-height: 1.6;
-  color: rgba(226, 232, 240, 0.85);
+  line-height: 1.65;
+  color: #1c3f56;
   animation: fadeUp 0.9s ease both;
   animation-delay: 0.35s;
 }
 @media (min-width: 640px) {
   .hero-desc {
-    max-width: 38rem;
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: 0.98rem;
   }
 }
 
@@ -372,29 +462,24 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.25rem;
-  padding: 0.65rem 1.1rem;
-  border-radius: 0.75rem;
-  background: #fff;
-  color: #0f172a;
-  font-weight: 600;
-  font-size: 0.9rem;
-  box-shadow: 0 10px 30px -10px rgba(56, 189, 248, 0.6);
+  margin-top: 0.3rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(120deg, #2dd4bf, #06b6d4 55%, #0ea5e9);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.93rem;
+  text-shadow: 0 1px 4px rgba(8, 51, 68, 0.3);
+  box-shadow: 0 12px 34px -12px rgba(6, 182, 212, 0.75);
   animation: fadeUp 0.9s ease both;
   animation-delay: 0.5s;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   touch-action: manipulation;
   min-height: 44px;
 }
-@media (min-width: 640px) {
-  .hero-cta {
-    padding: 0.7rem 1.35rem;
-    font-size: 0.95rem;
-  }
-}
 .hero-cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 40px -12px rgba(56, 189, 248, 0.85);
+  box-shadow: 0 18px 44px -12px rgba(6, 182, 212, 0.9);
 }
 .hero-cta-icon {
   transition: transform 0.25s ease;
@@ -403,27 +488,20 @@ body {
   transform: translateX(4px);
 }
 
+/* 交互提示（触屏端纵向滑动仍可滚动页面） */
+.globe-hint {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: #4a6779;
+}
+
+@keyframes glassIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
 /* 关键帧 */
-@keyframes orbFloat1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(40px, 30px) scale(1.1); }
-}
-@keyframes orbFloat2 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-50px, 40px) scale(1.08); }
-}
-@keyframes orbFloat3 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(30px, -30px) scale(1.12); }
-}
-@keyframes gridDrift {
-  0% { background-position: 0 0; }
-  100% { background-position: 48px 48px; }
-}
-@keyframes sheen {
-  0% { background-position: 120% 0; }
-  100% { background-position: -20% 0; }
-}
 @keyframes avatarIn {
   from { opacity: 0; transform: scale(0.6); }
   to { opacity: 1; transform: scale(1); }
@@ -443,8 +521,96 @@ body {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes auraSpin {
-  to { transform: rotate(360deg); }
+
+/* ============================================================
+   Hero 暗色模式适配：跟随 .dark 切换为夜空配色，
+   避免页面进入暗色后首屏仍是一块亮底（颜色不匹配当前主题）
+   ============================================================ */
+
+/* 深色夜空：统一纯色，与 body 底色一致（#030712）。
+   导航覆盖层 rgba(3,7,18,α) 叠在其上数学上不可见，全区域无分界 */
+.dark .hero-globe {
+  color: #e2e8f0;
+  background: #030712;
+}
+
+/* 球体光晕：白色 → 青蓝微光 */
+.dark .hero-globe::before {
+  background: radial-gradient(
+    58% 58% at 68% 44%,
+    rgba(56, 189, 248, 0.14) 0%,
+    rgba(56, 189, 248, 0) 72%
+  );
+}
+
+/* Hero 已上提到页面顶端（.hero-globe 的负外边距生效），画布的裁切边随之
+   落到视口之外，球体不再是"平顶"。暗色下无需遮挡，关掉浅色的白色边晕即可 */
+.dark .globe-veil {
+  background: none;
+}
+
+/* 毛玻璃卡片：白色磨砂 → 深蓝磨砂 */
+.dark .hero-glass {
+  background: linear-gradient(
+    160deg,
+    rgba(15, 23, 42, 0.62) 0%,
+    rgba(8, 47, 73, 0.5) 100%
+  );
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow:
+    /* 投影收窄：远缘控制在卡片底 +26px 内，避免越过 Hero 底边被硬切成横线 */
+    0 16px 36px -26px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(148, 163, 184, 0.12);
+}
+
+/* 标题：深蓝渐变 → 青白渐变（只覆盖 background-image，
+   避免 background 简写把基础规则的 background-clip:text 重置为 border-box） */
+.dark .hero-title {
+  background-image: linear-gradient(90deg, #f0f9ff, #7dd3fc 55%, #a5b4fc);
+}
+
+/* 描述 / 提示：改为浅色 */
+.dark .hero-desc {
+  color: rgba(226, 232, 240, 0.85);
+}
+.dark .globe-hint {
+  color: #94a3b8;
+}
+
+/* 球体铺到页面顶端后会出现在导航后方，需要一层同色压暗保证导航文字可读。
+   只压暗、不加 saturate —— 饱和度滤镜会给整条导航染色，在渐变淡出处
+   形成横贯整屏的色带（这才是之前那条"横线"的来源）。
+
+   实测（隐藏导航文字后逐像素采样地球各相位）：文字行 y≈16-48px，原先
+   68% 处的 0.45 让文字带下缘只剩 ~0.55 不透明度，地球大气辉光掠过时
+   最差对比度跌到 3.4:1，低于 WCAG AA 正文 4.5:1。故把中后段抬到
+   0.64/0.52，使文字带全程 α ≥ 0.67（对纯白背景仍有 6:1）。
+   压暗层仍向下延伸 28px 并由 mask 渐隐，导航底边不会出现硬线。 */
+.dark .hero-nav::before {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 7, 18, 0.78) 0%,
+    rgba(3, 7, 18, 0.64) 70%,
+    rgba(3, 7, 18, 0.52) 100%
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dark .hero-nav nav > a,
+.dark .hero-nav nav > button,
+.dark .hero-nav nav > div > a,
+.dark .hero-nav nav > div > button,
+.dark .hero-nav nav > div > div > a,
+.dark .hero-nav nav > div > div > button {
+  color: #e2e8f0 !important;
+}
+.dark .hero-nav nav > a:hover,
+.dark .hero-nav nav > button:hover,
+.dark .hero-nav nav > div > a:hover,
+.dark .hero-nav nav > div > button:hover,
+.dark .hero-nav nav > div > div > a:hover,
+.dark .hero-nav nav > div > div > button:hover {
+  color: #38bdf8 !important;
 }
 
 /* ============================================================
@@ -519,17 +685,17 @@ button:hover,
   box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
 }
 
-/* 首页"查看作品"按钮 */
+/* 首页"睇下作品"按钮：渐变荧光 + 悬停增强辉光 */
 .hero-cta {
-  background: #fff !important;
-  color: #0f172a !important;
+  background: linear-gradient(120deg, #67e8f9, #38bdf8 55%, #818cf8) !important;
+  color: #04101f !important;
 }
 
 .hero-cta:hover {
-  background: #4f8cff !important;
-  color: #fff !important;
+  background: linear-gradient(120deg, #7dd3fc, #4cc3f7 55%, #93a5fd) !important;
+  color: #04101f !important;
   transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 12px 30px -8px rgba(79, 140, 255, 0.6);
+  box-shadow: 0 16px 40px -10px rgba(79, 200, 255, 0.7);
 }
 
 /* ============================================================
@@ -570,6 +736,75 @@ nav a:hover,
 .nav-link:hover {
   color: #4f8cff !important;
   transform: translateY(-1px);
+}
+
+/* ============================================================
+   首页半透明导航（覆盖在 3D 地球上）
+   - 背景与模糊放在 ::before 上，避免 backdrop-filter 把 header
+     变成 fixed 子元素（移动端全屏菜单）的包含块
+   - 仅首页未滚动过 hero 时启用（见 Navbar.tsx）
+   ============================================================ */
+.hero-nav {
+  background: transparent;
+}
+
+.hero-nav::before {
+  content: "";
+  position: absolute;
+  /* 向下延伸一段，让毛玻璃与白底在导航外自然溶解，消除底边硬线 */
+  inset: 0 0 -28px 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.32) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* 顶层导航文字改深蓝（浅色天空底）；下拉面板等深层内容保持原配色不受影响 */
+.hero-nav nav > a,
+.hero-nav nav > button,
+.hero-nav nav > div > a,
+.hero-nav nav > div > button,
+.hero-nav nav > div > div > a,
+.hero-nav nav > div > div > button {
+  color: #0b3a5e !important;
+}
+
+.hero-nav nav > a:hover,
+.hero-nav nav > button:hover,
+.hero-nav nav > div > a:hover,
+.hero-nav nav > div > button:hover,
+.hero-nav nav > div > div > a:hover,
+.hero-nav nav > div > div > button:hover {
+  color: #0284c7 !important;
+  transform: none;
+}
+
+/* 首页 hero 全屏出血用 100vw 会把纵向滚动条宽度算进去（100vw > body 可用宽），
+   产生约 8px 横向溢出 → 视口底部出现横向滚动条。
+   - html 上的 overflow 才会传播到视口（Chrome 中 body 的 clip 不传播）
+   - 先写 hidden 作旧浏览器回退，再以 clip 覆盖（clip 不创建滚动容器） */
+html,
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 

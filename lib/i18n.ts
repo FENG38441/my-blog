@@ -26,6 +26,7 @@ const zh: Dict = {
   "home.heroDesc":
     "专注 PR/AE 与 ComfyUI 开源插件开发、AI、剪辑与全栈技术自学分享。本站仅记录个人创作、开源工具与剪辑学习心得，内容仅供同好交流学习。",
   "home.viewWorks": "查看作品",
+  "home.globeHint": "拖动旋转 · 滚轮缩放",
   "home.latestWorks": "最新作品",
   "home.viewAll": "查看全部 →",
   "home.empty": "暂无作品。",
@@ -384,6 +385,7 @@ const hk: Dict = {
   "home.heroDesc":
     "專注 PR/AE 同 ComfyUI 開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作、開源工具同埋剪片學習心得，內容只係供同好交流學習。",
   "home.viewWorks": "睇下作品",
+  "home.globeHint": "拖曳旋轉 · 滾輪縮放",
   "home.latestWorks": "最新作品",
   "home.viewAll": "睇晒全部 →",
   "home.empty": "暫時未有作品。",
@@ -739,6 +741,7 @@ const en: Dict = {
   "home.heroDesc":
     "Focused on PR/AE and ComfyUI open-source plugin development, plus AI, editing and full-stack self-learning sharing. This site only records my personal creations, open-source tools and editing notes — for fellow enthusiasts to learn together.",
   "home.viewWorks": "View Works",
+  "home.globeHint": "Drag to rotate · Scroll to zoom",
   "home.latestWorks": "Latest Works",
   "home.viewAll": "View All →",
   "home.empty": "No works yet.",
