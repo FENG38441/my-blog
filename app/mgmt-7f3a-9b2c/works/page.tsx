@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 
+
 interface AdminWork {
   id: string;
   type: "video" | "article";
@@ -130,9 +131,8 @@ export default function AdminWorksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6 sm:py-8 mx-[calc(50%_-_50vw)] px-[calc(12px_+_50vw_-_50%)] sm:px-[calc(16px_+_50vw_-_50%)]">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
+    <div>
+      <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
           <h1 className="text-xl sm:text-2xl font-bold">{t("adminWorks.title")}</h1>
           <div className="flex gap-2">
             <button
@@ -212,7 +212,6 @@ export default function AdminWorksPage() {
             ))}
           </div>
         )}
-      </div>
 
       {/* Edit Modal */}
       {editingWork && (

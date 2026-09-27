@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getSession, isOwner } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getUserWorksAsync } from "@/lib/data";
@@ -71,19 +70,11 @@ export default async function WorksAnalyticsPage() {
         : "bg-green-100 text-green-800";
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6 sm:py-8 mx-[calc(50%_-_50vw)] px-[calc(12px_+_50vw_-_50%)] sm:px-[calc(16px_+_50vw_-_50%)]">
+    <div>
       <div className="max-w-5xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold">{t("mgmt.analyticsTitle")}</h1>
-            <p className="text-sm text-gray-500 mt-1">{t("mgmt.analyticsSubtitle")}</p>
-          </div>
-          <Link
-            href="/mgmt-7f3a-9b2c"
-            className="text-sm px-3 py-2 border rounded hover:bg-white min-h-[40px] inline-flex items-center shrink-0"
-          >
-            {t("mgmt.backDashboard")}
-          </Link>
+        <div className="mb-5 sm:mb-6">
+          <h1 className="text-xl sm:text-2xl font-bold">{t("mgmt.analyticsTitle")}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t("mgmt.analyticsSubtitle")}</p>
         </div>
 
         {/* 汇总卡片 */}

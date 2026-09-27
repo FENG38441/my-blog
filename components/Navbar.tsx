@@ -181,15 +181,6 @@ export default function Navbar() {
     reloadCurrentPage(href);
   };
 
-  // 站内搜索：提交后整页跳转到作品页并带入搜索词
-  const submitSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const input = e.currentTarget.elements.namedItem("q") as HTMLInputElement | null;
-    const q = input?.value.trim();
-    if (!q) return;
-    window.location.assign("/works?q=" + encodeURIComponent(q));
-  };
-
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-colors ${
@@ -244,77 +235,24 @@ export default function Navbar() {
               {t(l.key)}
             </Link>
           ))}
-          {/* 站内搜索（lg 起显示，避免中等宽度溢出） */}
-          <form onSubmit={submitSearch} className="hidden lg:flex items-center">
-            <input
-              type="search"
-              name="q"
-              placeholder={t("nav.search")}
-              className="w-24 focus:w-40 transition-all border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 text-xs bg-transparent text-gray-700 dark:text-gray-300 placeholder:text-gray-400 focus:outline-none focus:border-primary"
-            />
-          </form>
-
-          {/* 暗色模式切换 */}
-          <button
-            onClick={toggleDark}
-            className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            aria-label={dark ? t("theme.light") : t("theme.dark")}
-          >
-            {dark ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="4" />
-                <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
-              </svg>
-            )}
-          </button>
-
-          <div className="relative" onMouseLeave={() => setLangOpen(false)}>
-            <button
-              onClick={() => setLangOpen((v) => !v)}
-              className="border border-gray-300 rounded-md px-2 py-1 text-xs text-gray-600 hover:border-primary hover:text-primary transition-colors flex items-center gap-1"
-              aria-label={t("lang.label")}
-              aria-haspopup="true"
-              aria-expanded={langOpen}
-            >
-              {t(`lang.${locale}`)}
-              <span className="text-[10px] leading-none">▼</span>
-            </button>
-            {langOpen && (
-              <div className="absolute top-full right-0 pt-2 z-50">
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 py-1 w-24">
-                  {(["zh", "hk", "en"] as const).map((l) => (
-                    <button
-                      key={l}
-                      onClick={() => {
-                        setLocale(l);
-                        setLangOpen(false);
-                      }}
-                      className={`block w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-gray-700 ${
-                        l === locale
-                          ? "text-primary font-medium"
-                          : "text-gray-700 dark:text-gray-300"
-                      }`}
-                    >
-                      {t(`lang.${l}`)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* 登录状态按钮 */}
           {creator ? (
-            <button
-              onClick={handleLogout}
-              className="hover:text-primary transition-colors text-sm font-medium"
-            >
-              {t("nav.logout")}
-            </button>
+            <>
+              <Link
+                href="/mgmt-7f3a-9b2c"
+                onClick={(e) => handleNavClick(e, "/mgmt-7f3a-9b2c")}
+                className="hover:text-primary transition-colors text-sm font-medium"
+              >
+                {t("nav.creatorCenter")}
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="hover:text-primary transition-colors text-sm font-medium"
+              >
+                {t("nav.logout")}
+              </button>
+            </>
           ) : visitor ? (
             <div className="relative" onMouseLeave={() => setUserMenuOpen(false)}>
               <button
@@ -394,6 +332,60 @@ export default function Navbar() {
               {t("nav.login")}
             </Link>
           )}
+
+          {/* 暗色模式切换 */}
+          <button
+            onClick={toggleDark}
+            className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-label={dark ? t("theme.light") : t("theme.dark")}
+          >
+            {dark ? (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" />
+                <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+              </svg>
+            ) : (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+              </svg>
+            )}
+          </button>
+
+          {/* 语言切换 */}
+          <div className="relative" onMouseLeave={() => setLangOpen(false)}>
+            <button
+              onClick={() => setLangOpen((v) => !v)}
+              className="border border-gray-300 rounded-md px-2 py-1 text-xs text-gray-600 hover:border-primary hover:text-primary transition-colors flex items-center gap-1"
+              aria-label={t("lang.label")}
+              aria-haspopup="true"
+              aria-expanded={langOpen}
+            >
+              {t(`lang.${locale}`)}
+              <span className="text-[10px] leading-none">▼</span>
+            </button>
+            {langOpen && (
+              <div className="absolute top-full right-0 pt-2 z-50">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 py-1 w-24">
+                  {(["zh", "hk", "en"] as const).map((l) => (
+                    <button
+                      key={l}
+                      onClick={() => {
+                        setLocale(l);
+                        setLangOpen(false);
+                      }}
+                      className={`block w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-gray-700 ${
+                        l === locale
+                          ? "text-primary font-medium"
+                          : "text-gray-700 dark:text-gray-300"
+                      }`}
+                    >
+                      {t(`lang.${l}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 移动端汉堡按钮 */}
@@ -450,26 +442,6 @@ export default function Navbar() {
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             <div className="flex flex-col py-2 px-2">
-              {/* 站内搜索 */}
-              <form onSubmit={submitSearch} className="flex items-center gap-2 p-2 pb-3">
-                <input
-                  type="search"
-                  name="q"
-                  placeholder={t("nav.search")}
-                  className="flex-1 min-w-0 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm bg-transparent text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-primary"
-                />
-                <button
-                  type="submit"
-                  aria-label={t("nav.search")}
-                  className="shrink-0 inline-flex items-center justify-center p-2.5 rounded-lg bg-primary text-white hover:opacity-90 active:opacity-80 transition-opacity"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <circle cx="11" cy="11" r="8" />
-                    <path strokeLinecap="round" d="M21 21l-4.35-4.35" />
-                  </svg>
-                </button>
-              </form>
-
               {/* 基础链接 */}
               <NavBtn
                 label={t("nav.home")}
@@ -574,12 +546,20 @@ export default function Navbar() {
               {/* 用户区 */}
               <div className="border-t mt-4 pt-4 mb-4">
                 {creator ? (
-                  <button
-                    onClick={handleLogout}
-                    className="w-full px-4 py-3 text-left text-base font-medium text-gray-800 hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors"
-                  >
-                    {t("nav.logout")}
-                  </button>
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => go("/mgmt-7f3a-9b2c")}
+                      className="w-full px-4 py-3 text-left text-base font-semibold text-primary bg-gray-50 hover:bg-gray-100 active:bg-gray-200 rounded-lg transition-colors"
+                    >
+                      {t("nav.creatorCenter")}
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full px-4 py-3 text-left text-base font-medium text-gray-800 hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors"
+                    >
+                      {t("nav.logout")}
+                    </button>
+                  </div>
                 ) : visitor ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg">

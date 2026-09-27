@@ -19,6 +19,7 @@ const zh: Dict = {
   "nav.manage": "管理作品",
   "nav.login": "登录",
   "nav.logout": "退出",
+  "nav.creatorCenter": "创作者中心",
 
   // 首页
   "home.heroTitle": "你好，我是 Brion",
@@ -48,9 +49,6 @@ const zh: Dict = {
   "recharge.topup": "充值",
 
   // 关于
-  "about.manageWorks": "作品管理",
-  "about.worksAnalytics": "作品分析",
-  "about.fansAnalytics": "粉丝分析",
   "about.tagline": "开源插件开发者 · 全栈 · VPS / AI / 剪片",
   "about.desc":
     "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
@@ -424,6 +422,7 @@ const hk: Dict = {
   "nav.manage": "管理作品",
   "nav.login": "登入",
   "nav.logout": "登出",
+  "nav.creatorCenter": "創作者中心",
 
   // 首页
   "home.heroTitle": "你好，我係 Brion",
@@ -453,9 +452,6 @@ const hk: Dict = {
   "recharge.topup": "儲值",
 
   // 关于
-  "about.manageWorks": "作品管理",
-  "about.worksAnalytics": "作品分析",
-  "about.fansAnalytics": "粉絲分析",
   "about.tagline": "開源插件開發者 · 全棧 · VPS / AI / 剪片",
   "about.desc":
     "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
@@ -827,6 +823,7 @@ const en: Dict = {
   "nav.manage": "Manage",
   "nav.login": "Login",
   "nav.logout": "Logout",
+  "nav.creatorCenter": "Creator Center",
 
   "home.heroTitle": "Hi, I'm Brion",
   "home.heroDesc":
@@ -855,9 +852,6 @@ const en: Dict = {
     "Open to enterprise teams, individuals, educational institutions and developer communities — contact support to confirm plans and offers.",
   "recharge.topup": "Top-up",
 
-  "about.manageWorks": "Works Admin",
-  "about.worksAnalytics": "Works Analytics",
-  "about.fansAnalytics": "Fans Analytics",
   "about.tagline": "Open-source plugin developer · Full-stack · VPS / AI / video editing",
   "about.desc":
     "Sharing VPS tips, residential IP, proxy setup, open-source plugin dev, AI, video editing and self-taught full-stack skills. This site only records my personal creations.",
