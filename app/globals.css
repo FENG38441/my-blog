@@ -379,6 +379,11 @@ body {
   .hero-globe-inner { justify-content: flex-start; }
 }
 
+/* 移动端：直接不要卡片，露出完整地球 */
+@media (max-width: 767px) {
+  .hero-globe-inner { display: none; }
+}
+
 /* 毛玻璃卡片（Glassmorphism）：白色半透明，悬浮在地球正中 */
 .hero-glass {
   display: flex;
@@ -406,6 +411,7 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
   animation: glassIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+
 @media (min-width: 768px) {
   .hero-glass {
     align-items: flex-start;

@@ -1,6 +1,6 @@
-# 创作者个人博客系统（Next.js + Cloudflare Pages 全栈部署）
+# 创作者个人博客系统（Next.js 15 + Cloudflare Workers 全栈部署）
 
-> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、资源工具导航、中英双语切换**，100% 跑在 Cloudflare Pages + D1 + R2 全栈 Edge 运行时。
+> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、资源工具导航、中英双语切换**，100% 跑在 Cloudflare Workers + D1 + R2 全栈 Edge 运行时（经由 OpenNext 打包）。
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
@@ -29,10 +29,11 @@
 
 | 层级 | 技术 | 说明 |
 |---|---|---|
-| 框架 | **Next.js 14.2.5 (App Router)** | 全栈 React，Edge Runtime 兼容 |
+| 框架 | **Next.js 15.5.18 (App Router)** | 全栈 React，Edge Runtime 兼容 |
 | 语言 | **TypeScript 5.5** | 严格类型安全 |
 | 样式 | **Tailwind CSS 3.4** | 原子化 CSS，自定义断点 xs(380)/sm(640)/md(768)/lg(1024) |
-| 部署 | **Cloudflare Pages** + `@cloudflare/next-on-pages 1.13` | 无服务器边缘函数 + 静态 CDN |
+| 3D 地球 | **globe.gl 2.x + three 0.186** | 首屏 Hero 写实蓝色大理石地球（带飞线/涟漪/自转） |
+| 部署 | **Cloudflare Workers** + `@opennextjs/cloudflare` (OpenNext) | 无服务器边缘函数 + 静态 CDN |
 | 数据库 | **Cloudflare D1 (SQLite)** | 作品 / 留言 / 点赞 / 评论 |
 | 对象存储 | **Cloudflare R2** | 视频 / 图片上传（10GB 免费） |
 | 登录鉴权 | **Web Crypto HMAC + Cookie** + OAuth | 自研无第三方 SDK；支持 GitHub & Gitee |
@@ -51,7 +52,7 @@
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
-| `/` → `/home` | 首页 | 否 | Hero 展示 + 最新作品 6 篇 |
+| `/` | 首页 | 否 | Hero（3D 地球）+ 最新作品 6 篇 |
 | `/about` | 关于我 | 否 | 个人介绍（Reveal 渐显） |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/videos` | 视频作品 | 否 | 响应式网格 1/2/3 列 |
@@ -99,7 +100,7 @@
 | Git | 最新版 | `git --version` |
 |（可选）Wrangler CLI | `4.x` | `npx wrangler --version` |
 
-> **Windows 用户特别提示**：Windows 下 `next-on-pages` 构建需要 fs.symlinkSync 权限（开发者模式或管理员运行终端），若报 `EPERM: operation not permitted on symlink`，本项目已内置 `patch-symlink.cjs` 自动回退到复制文件，也可用 `deploy.js` 构建脚本。
+> **Windows 用户特别提示**：Windows 下 OpenNext 构建需要 fs.symlinkSync 权限（开发者模式或管理员运行终端），若报 `EPERM: operation not permitted on symlink`，本项目已内置 `patch-symlink.cjs` 自动回退到复制文件，也可用 `deploy.js` 构建脚本。
 
 ### 1.2 克隆 & 安装依赖
 
@@ -234,11 +235,10 @@ NEXT_PUBLIC_USE_CF_STORAGE=false
 
 ---
 
-## 3. 部署到 Cloudflare Pages（完整版）
+## 3. 部署到 Cloudflare Workers（OpenNext）
 
-> 推荐 **方式 A：Dashboard 连接 Git 自动部署**（push main 自动构建，零维护）。
->
-> 方式 B：命令行手动部署（适合第一次上线或 CI 流程）。
+> 本项目已迁移到 **Cloudflare Workers + OpenNext**（`@opennextjs/cloudflare`），不再使用 Cloudflare Pages / `@cloudflare/next-on-pages`。
+> 一键命令：`npm run build && npm run cf:build && npm run cf:deploy`（需先 `wrangler login`）。
 
 ### 3.0 前置准备（3 件事）
 
@@ -273,209 +273,58 @@ npx wrangler r2 bucket create my-blog-uploads
 
 > 📌 **R2 免费额度**：10 GB 存储 + 每月 100 万次 Class A 操作 + 1000 万次 Class B 操作，对个人博客完全够用。
 
-### 3.2 方式 A：Dashboard 连接 Git 仓库自动部署（推荐 ✅）
-
-#### 第 1 步：新建 Pages 项目
-
-1. 登录 Cloudflare Dashboard → 左侧点 **Workers & Pages**
-2. 右上角 **Create application** → 顶部切到 **Pages** 标签 → 点 **Connect to Git**
-3. 选 GitHub → 授权仓库 `Vvv1940905115/my-blog` → **Begin setup**
-
-#### 第 2 步：填写 Build & deployments 构建配置（⚠️ 不要填错）
-
-| 输入框 | 填什么 | 说明 |
-|---|---|---|
-| **Project name** | `my-blog`（随意但最好和 wrangler.jsonc 一致） | 决定默认分配域名 `{project}.pages.dev` |
-| **Production branch** | `main` | 保持默认 |
-| **Framework preset** | 选 **Next.js** | 会自动填对部分字段 |
-| **Build command** | `npm run build && npm run cf:build` | 先 `next build`，再 `next-on-pages` 转 Pages 格式 |
-| **Build output directory** | `.vercel/output/static` | 填这个！**绝对不能填 `.next`！** |
-| **Root directory** | `/`（留空） | 如果仓库不是根目录才填 |
-| **Environment variables (advanced)** | 👇 下面一堆，展开 Add variables 一个个加 |
-
-#### 第 3 步：在 Environment variables 里加下面一堆变量
-
-> 🌳 **位置说明**：Environment variables (advanced) 就在 Build command 输入框下面，是个可折叠区块，点「Add variable」绿色按钮逐个添加。
->
-> 分 **2 种**：
-> - Normal（普通变量）：所有人可见，用在非敏感内容
-> - Encrypt（加密变量 / Secrets）：敏感数据，保存后无法再看到明文（Cloudflare 建议：AUTH_SECRET / OAuth Client Secret / MAIL_API_KEY 一定要加密）
-
-**✅ 普通变量（9 个）：**
+### 3.2 一键部署（推荐 ✅）
 
 ```bash
-ALLOWED_USERNAMES       = Vvv1940905115,dataspac
-NEXT_PUBLIC_USE_CF_STORAGE = true
-NODE_ENV                = production
-GITHUB_CLIENT_ID        = ________________________（你的 GitHub OAuth Client ID）
-GITEE_CLIENT_ID         = ________________________（你的 Gitee Client ID，不用就空）
-MAIL_API_URL            = https://api.resend.com/emails
-MAIL_TO                 = 1940905115@qq.com（改成你自己收件邮箱）
-MAIL_FROM               = onboarding@resend.dev（Resend 验证域名后改自己的）
-```
-
-**🔒 加密变量（至少 2 个，Encrypt 打勾）：**
-
-```bash
-AUTH_SECRET             = 32位以上随机字符串（node -e 生成）
-GITHUB_CLIENT_SECRET    = ________________________（你的 GitHub OAuth Client Secret）
-
-# 可选加密变量（用到才加）：
-GITEE_CLIENT_SECRET     = ________________________
-MAIL_API_KEY            = ________________________（Resend API Key）
-```
-
-> 💡 **`setup-secrets.mjs` 一键脚本**（可选）：若你在命令行有 CLOUDFLARE_API_TOKEN，直接编辑脚本里 `CONFIG.secrets` 填好值后跑：
-> ```bash
-> node setup-secrets.mjs
-> ```
-> 自动把加密变量写入 Pages 项目并触发重新部署。
-
-#### 第 4 步：Save and Deploy 等首次构建
-
-点 **Save and Deploy** → Cloudflare 会开始 `npm install → npm run build → npm run cf:build → 部署`，一般 **2~5 分钟**。
-
-> ❌ 常见首次构建失败原因：
-> 1. **Build output directory 填错**（写 `.next` 或 `out`）→ 一定要改成 `.vercel/output/static`
-> 2. **package-lock.json 与 package.json 版本不一致**（本机 npm install 过但没 push lockfile）
-> 3. **Node.js 版本过低**（Cloudflare 默认 Node 20，一般没问题，可在 Settings → Builds & deployments → Environment variables 加 `NODE_VERSION=20`）
-
-#### 第 5 步（⭐ 最关键！）：绑定 D1 & R2 到 Pages Functions
-
-构建完成还没完，**必须绑定 D1 和 R2，否则 `/api/*` 全报 `Binding "DB" not found` 500 错误**。
-
-🌳 **精确位置**：回到 Pages 项目页面 → 顶部 **Settings** 标签（不是 Cloudflare 全局 Settings，是 Pages 项目自己的 Settings）→ 左侧菜单 **Functions**。
-
-滚到下面按如下 2 次 Add binding：
-
-① **D1 database bindings** → Add binding：
-
-| 字段 | 值 |
-|---|---|
-| Variable name | 必须填 `DB`（大小写严格） |
-| D1 database | 选刚才创建的 `my-blog-db` |
-
-② **R2 bucket bindings** → Add binding：
-
-| 字段 | 值 |
-|---|---|
-| Variable name | 必须填 `UPLOADS`（大小写严格） |
-| R2 Bucket | 选刚才创建的 `my-blog-uploads` |
-
-③ （可选）**Kv namespace bindings / AI bindings**：本项目不需要。
-
-#### 第 6 步：重新部署让绑定生效
-
-绑定配置不会对已经存在的部署自动生效，**必须触发一次重新部署**，3 种方法任选其一：
-
-| 方法 | 操作 |
-|---|---|
-| ① Git push（推荐） | `git commit --allow-empty -m "redeploy: bind D1/R2" && git push` |
-| ② Dashboard Redeploy | Pages 项目 → Deployments → 最新那条点 「⋯」→ **Retry deployment** |
-| ③ CLI 触发 | `node setup-secrets.mjs`（脚本最后会自动调 API 触发） |
-
-✅ 完成！你的博客现在可以访问 `https://{project}.pages.dev` 了。
-
-#### 第 7 步（可选）：绑定自定义域名
-
-Pages 项目 → **Custom domains** → **Set up a custom domain** → 输入 `www.bfbrion.top` → 点 **Continue** → Cloudflare 会自动配置 DNS 记录。
-
-如果你把根域名（`bfbrion.top`）也指过来，本项目 `next.config.mjs` 里已经写好 301 跳转：
-```
-https://bfbrion.top/* → https://www.bfbrion.top/*
-```
-不用额外配置。
-
----
-
-### 3.3 方式 B：命令行手动部署
-
-> 适合不想连接 Git、或在 CI/CD 里跑的情况。前提是 `wrangler login` 已登录。
-
-#### 3.3.1 本地构建
-
-```bash
-# ① 先做普通 Next 构建
+# ① 构建（next build → OpenNext 输出 .open-next/）
 npm run build
-
-# ② 用 @cloudflare/next-on-pages 转成 Pages 格式（核心步骤）
 npm run cf:build
-```
 
-构建产物输出目录：`.vercel/output/static`（别手改里面的 `_worker.js`！）
+# ② 写入加密变量（敏感信息，仅需一次；命令交互式让你粘贴）
+npx wrangler secret put AUTH_SECRET
+npx wrangler secret put GITHUB_CLIENT_SECRET
+# npx wrangler secret put GITEE_CLIENT_SECRET
+# npx wrangler secret put MAIL_API_KEY
 
-#### 3.3.2 `wrangler.jsonc` 配置确认
-
-项目根目录已存在 [wrangler.jsonc](file:///c:/Users/Brion/Desktop/my-blog/wrangler.jsonc)，请核对 3 处：
-
-```jsonc
-{
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "my-blog",
-  "compatibility_date": "2025-01-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "pages_build_output_dir": ".vercel/output/static", // ← 这里要对
-
-  "d1_databases": [
-    {
-      "binding": "DB",              // ← 不能变！
-      "database_name": "my-blog-db",
-      "database_id": "⚠️ 这里填你自己的 D1 database_id！从 wrangler d1 list 查"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "UPLOADS",         // ← 不能变！
-      "bucket_name": "my-blog-uploads",
-      "preview_bucket_name": "my-blog-uploads"
-    }
-  ],
-
-  // ⚠️ 注意：敏感变量（AUTH_SECRET / CLIENT_SECRET 等）不要写在这里！
-  // 它们通过 wrangler secret put 或 Dashboard 加密变量配置
-  "vars": {
-    "ALLOWED_USERNAMES": "Vvv1940905115,dataspac",
-    "NEXT_PUBLIC_USE_CF_STORAGE": "true",
-    "NODE_ENV": "production",
-    "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
-    "GITEE_CLIENT_ID": "565066cd1a4eec90253bf94103fc53e710e1875a9d893bf7694d65a63a376490",
-    "MAIL_API_URL": "https://api.resend.com/emails",
-    "MAIL_TO": "1940905115@qq.com",
-    "MAIL_FROM": "onboarding@resend.dev"
-  }
-}
-```
-
-#### 3.3.3 手动写入 Secrets（敏感变量）
-
-```bash
-# 依次输入（交互式）：
-npx wrangler pages project secret put AUTH_SECRET
-# > Enter a secret value: 【粘贴 32 位随机 hex】
-
-npx wrangler pages project secret put GITHUB_CLIENT_SECRET
-npx wrangler pages project secret put MAIL_API_KEY
-# （用到就加：GITEE_CLIENT_SECRET 等）
-```
-
-#### 3.3.4 执行部署
-
-```bash
+# ③ 部署到 Cloudflare Workers
 npm run cf:deploy
-# 等价于：
-# npx next-on-pages && npx wrangler pages deploy .vercel/output/static
+# 等价于：npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy
 ```
 
-输出里会有：
-```
-✨ Deployment complete!
-🌐 https://my-blog-xxxxxxx.pages.dev
-```
+部署成功会输出：`🌐 https://my-blog.<subdomain>.workers.dev`（或 `wrangler.jsonc` 里绑定的自定义域名 `www.bfbrion.top`）。
 
-> 🪟 **Windows `EPERM: symlink` 构建失败**？用 `deploy.js` 脚本（已内置 patch-symlink 自动回退复制）：
+> 🪟 **Windows `EPERM: symlink` 构建失败**？用 `node deploy.js`（已内置 `patch-symlink.cjs` 自动回退复制）：
 > ```bash
 > node deploy.js
 > ```
+
+### 3.3 绑定说明（D1 / R2）
+
+绑定关系已在仓库根目录 `wrangler.jsonc` 写死，**无需在 Dashboard 手动绑**：
+
+| 资源 | binding 名（严格大小写） | 说明 |
+|---|---|---|
+| D1 数据库 | `DB` | `my-blog-db`（database_id 已在 wrangler.jsonc 填好） |
+| R2 存储桶 | `UPLOADS` | `my-blog-uploads` |
+
+环境变量分两类：
+- **普通变量**（ALLOWED_USERNAMES / NEXT_PUBLIC_USE_CF_STORAGE / NODE_ENV / GITHUB_CLIENT_ID / GITEE_CLIENT_ID / MAIL_*）：已写在 `wrangler.jsonc` 的 `vars` 里。
+- **敏感变量**（AUTH_SECRET / *_CLIENT_SECRET / MAIL_API_KEY）：用 `wrangler secret put <NAME>` 注入（见 3.2 ②），不要写回 `wrangler.jsonc`。
+
+> 改了 `wrangler.jsonc` 的 `vars` 或 secret 后，重新跑 `npm run cf:deploy` 让配置生效。
+
+### 3.4 本地预览完整 Workers 环境
+
+```bash
+npm run cf:preview
+# = cf:build + wrangler dev（带 D1/R2 绑定）
+```
+
+---
+
+### 3.5 （可选）Dashboard / Git 自动部署
+
+如果想 push `main` 自动构建，可在 Cloudflare Dashboard → **Workers & Pages** → **Create** → 连接 GitHub 仓库 `Vvv1940905115/my-blog`，Build command 填 `npm run build && npm run cf:build`，并在项目 Settings → **Variables and Secrets** 里配好上面的普通变量与加密变量。D1/R2 绑定以 `wrangler.jsonc` 为准，无需额外手动绑。
 
 ---
 
@@ -589,6 +438,7 @@ npx wrangler d1 info my-blog-db
 | **Tabs 筛选栏** | `overflow-x-auto + .no-scrollbar`（横滑不显示滚动条） | WorksPageClient、后台作品管理 |
 | **最小触控 44×44** | 所有 `<button>` `<input>` 在 `max-width:767px` 强制 `min-height:44px` | globals.css |
 | **Hero 头像/标题** | `w-14 sm:w-[72px] md:w-[88px]`，`clamp()` 动态字号 | components/Hero.tsx + globals.css |
+| **首屏信息卡片（移动端）** | `max-width:767px` 下 `.hero-globe-inner` 设 `display:none`，手机端不显示毛玻璃卡片、完整展示 3D 地球；桌面端卡片在左、地球在右 | app/globals.css |
 | **详情页标题** | `text-xl sm:text-3xl leading-tight` 防止 2 行标题断行丑 | 文章页、视频页 |
 | **发布表单** | 正文+预览 `grid-cols-1 md:grid-cols-2`（手机上下堆叠对照） | components/PublishForm.tsx |
 | **弹窗 / Modal** | `items-end sm:items-center`（手机底部抽屉式，PC 居中） | ManageClient、作品管理编辑、删除确认 |
@@ -637,7 +487,6 @@ my-blog/
 │   │   └── works/                    #     公开作品 API（点赞/评论）
 │   │       └── [id]/(comments | like | route).ts
 │   ├── contact/page.tsx              #   /contact 访客留言
-│   ├── home/page.tsx                 #   /home 首页（/ 重定向到这）
 │   ├── login/page.tsx                #   /login OAuth 登录页
 │   ├── mgmt-7f3a-9b2c/               #   ⚡ 创作者后台（路径哈希防扫）
 │   │   ├── works/page.tsx            #     作品管理
@@ -656,7 +505,7 @@ my-blog/
 │   ├── globals.css                   #   ⭐ 全局样式 + Tailwind + 移动端适配
 │   ├── layout.tsx                    #   ⭐ 根布局（viewport、Navbar、Footer）
 │   ├── not-found.tsx                 #   404 页面
-│   └── page.tsx                      #   / → redirect to /home
+│   └── page.tsx                      #   / 首页（Hero + 最新作品）
 │
 ├── components/                       # React 组件（22 个）
 │   ├── AboutContent.tsx              #   关于我（Reveal 渐显）
@@ -665,7 +514,7 @@ my-blog/
 │   ├── ContactClient.tsx             #   留言表单（客户端提交）
 │   ├── EngagementBar.tsx             #   点赞/评论操作条
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
-│   ├── Hero.tsx                      #   首页 Hero（光斑动效）
+│   ├── Hero.tsx                      #   首页 Hero（3D 地球 globe.gl + 毛玻璃信息卡片）
 │   ├── LanguageProvider.tsx          #   中英双语上下文
 │   ├── ManageClient.tsx              #   作品管理移动端底部弹窗
 │   ├── ManageMessages.tsx            #   留言管理
@@ -717,7 +566,7 @@ my-blog/
 ├── next.config.mjs                   # Next.js 配置（重定向 + 安全头 + CSP）
 ├── tailwind.config.ts                # Tailwind 断点 xs/sm/md/lg
 ├── tsconfig.json
-├── wrangler.jsonc                    # ⭐ Cloudflare Pages + D1 + R2 配置
+├── wrangler.jsonc                    # ⭐ Cloudflare Workers + D1 + R2 配置（OpenNext）
 ├── package.json
 ├── cf_create.txt                     # wrangler pages project create 历史输出（默认域名参考）
 └── README.md
@@ -731,8 +580,8 @@ my-blog/
 |---|---|---|
 | `npm run dev` | `next dev -p 3000` | 日常本地开发 |
 | `npm run build` | `next build` | 仅做 Next 构建（检查编译错误） |
-| `npm run cf:build` | `npx @cloudflare/next-on-pages` | 把 `.next` 转成 Pages 格式 → 输出 `.vercel/output/static` |
-| `npm run cf:deploy` | `cf:build` + `wrangler pages deploy ...` | 方式 B：手动部署到 Pages |
+| `npm run cf:build` | `npx @opennextjs/cloudflare build` | 把 `.next` 转成 Workers 格式 → 输出 `.open-next/` |
+| `npm run cf:deploy` | `cf:build` + `wrangler deploy`（OpenNext） | 部署到 Cloudflare Workers |
 | `npm run cf:dev` | `wrangler pages dev --d1=DB=... --r2=UPLOADS=... -- npm run dev` | 本地开发同时直连云上 D1/R2 |
 | `npm run cf:preview` | `cf:build` + `wrangler pages dev ...` | 本地预览完整 Pages 环境 |
 | `npm run cf:typegen` | `wrangler types cloudflare-env.d.ts` | 根据 wrangler.jsonc 生成 D1/R2 TS 绑定类型 |
@@ -745,7 +594,7 @@ my-blog/
 
 ### ❌ Q1：构建失败 — `Error: EPERM: operation not permitted, symlink`（Windows 特有）
 
-**原因**：`next-on-pages` 构建时会 `fs.symlinkSync` 创建符号链接，普通用户权限被 Windows 拒绝。
+**原因**：OpenNext 构建时会 `fs.symlinkSync` 创建符号链接，普通用户权限被 Windows 拒绝。
 
 **3 种解决方式（按推荐程度）：**
 
@@ -884,24 +733,19 @@ git push
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│  Cloudflare Pages 首次部署 8 步走                          │
+│  Cloudflare Workers 部署（OpenNext）                        │
 ├────────────────────────────────────────────────────────────┤
-│  1. wrangler d1 create my-blog-db                        ←记 ID
+│  1. wrangler d1 create my-blog-db                        ←ID 填 wrangler.jsonc
 │  2. wrangler r2 bucket create my-blog-uploads
 │  3. wrangler d1 execute my-blog-db --remote \
 │        --file=./migrations/0001_init.sql
 │  4. wrangler d1 execute my-blog-db --remote \
 │        --file=./migrations/0002_add_owner_status.sql
-│  5. Dashboard → Workers & Pages → Create → Pages
-│        → Connect Git → Build command:
-│        npm run build && npm run cf:build
-│        Build output: .vercel/output/static
-│  6. Environment variables: ALLOWED_USERNAMES / AUTH_SECRET
-│        / NEXT_PUBLIC_USE_CF_STORAGE=true / OAuth IDs...
-│  7. Pages 项目 → Settings → Functions
-│        D1 binding:  DB = my-blog-db
-│        R2 binding:  UPLOADS = my-blog-uploads
-│  8. Redeploy → ✅ 访问 {project}.pages.dev
+│  5. npx wrangler login        （已登录可跳过）
+│  6. npx wrangler secret put AUTH_SECRET
+│        npx wrangler secret put GITHUB_CLIENT_SECRET
+│  7. npm run build && npm run cf:build
+│  8. npm run cf:deploy → ✅ 访问 my-blog.<sub>.workers.dev
 └────────────────────────────────────────────────────────────┘
 ```
 
