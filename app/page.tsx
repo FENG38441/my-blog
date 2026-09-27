@@ -5,7 +5,6 @@ import ProductSection from "@/components/ProductSection";
 import RechargeService from "@/components/RechargeService";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
-export const runtime = "edge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {

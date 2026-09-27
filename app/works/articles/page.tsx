@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getCreatorArticlesAsync } from "@/lib/data";
 import WorksPageClient from "@/components/WorksPageClient";
 import { getT } from "@/lib/i18n-server";
-export const runtime = "edge";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
