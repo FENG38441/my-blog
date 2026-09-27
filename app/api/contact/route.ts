@@ -3,7 +3,6 @@ import { getMessages, addMessage } from "@/lib/messages";
 import { sendContactMail, type SendResult } from "@/lib/mail";
 import { contactSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

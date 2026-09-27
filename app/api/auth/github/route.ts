@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomHex } from "@/lib/auth";
-export const runtime = "edge";
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.GITHUB_CLIENT_ID;

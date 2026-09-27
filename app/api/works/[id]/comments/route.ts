@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getCommentsAsync, addCommentAsync } from "@/lib/engagement";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-export const runtime = "edge";
 
 const COMMENT_RATE_STORE = "comment_api";
 const COMMENT_MAX_REQUESTS = 5;

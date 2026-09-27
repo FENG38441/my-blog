@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession, isOwner, OWNER_UID } from "@/lib/auth";
 import { getAllWorksAsync } from "@/lib/data";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-export const runtime = "edge";
 
 const ADMIN_RATE_STORE = "admin_api";
 const ADMIN_MAX_REQUESTS = 30;

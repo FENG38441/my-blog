@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession, isOwner } from "@/lib/auth";
 import { deleteMessage } from "@/lib/messages";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

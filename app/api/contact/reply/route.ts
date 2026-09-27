@@ -3,7 +3,6 @@ import { getSession } from "@/lib/auth";
 import { addMessage } from "@/lib/messages";
 import { replySchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { updateUserWorkAsync, deleteUserWorkAsync } from "@/lib/data";
-export const runtime = "edge";
 
 // 创作者更新作品（如设置/更换封面）
 export async function PATCH(
