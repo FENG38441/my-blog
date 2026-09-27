@@ -284,7 +284,7 @@ function WorkCard({
     color: statusColor(work.status),
   };
   const link = work.type === "video"
-    ? `/works/videos/${work.id}`
+    ? `/videos/${work.id}`
     : work.slug
     ? `/works/articles/${work.slug}`
     : "#";
