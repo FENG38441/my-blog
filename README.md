@@ -336,19 +336,30 @@ npm run cf:preview
 
 ---
 
-### 3.5 （可选）Git 自动部署（Workers Builds，推荐 ✅）
+### 3.5 Git 自动部署（Cloudflare Pages，推荐 ✅）
 
-本项目已接入 **Workers Builds**（Workers 的 Git 集成）：push 到 `main` 即自动构建部署，接入步骤：
+本项目已迁回 **Cloudflare Pages**（next-on-pages）：push 到 `main` 即自动构建部署。接入步骤：
 
-1. Cloudflare Dashboard → **Workers & Pages** → **my-blog** → **Settings** → **Builds** → **Connect**
-2. 选择 Git 提供商（GitHub）并授权，选中仓库 `Vvv1940905115/my-blog`
-3. 配置构建：
-   - **Branch**：`main`
-   - **Build command**：`npx opennextjs-cloudflare build`
-   - **Deploy command**：`npx wrangler deploy`
-4. 保存后每次 push 都会自动触发构建（CI 使用 Cloudflare 自动生成的 API token，无需手动登录）
+1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** 标签 → **导入现有 Git 存储库** → 连接 GitHub 并选中仓库 `Vvv1940905115/my-blog`
+2. 项目名称填 `my-blog-pages`（不能用 `my-blog`，与现有 Worker 重名）
+3. 构建配置：
+   - **生产分支**：`main`
+   - **框架预设**：Next.js（选后自动填充下面两项）
+   - **构建命令**：`npx @cloudflare/next-on-pages@1`
+   - **构建输出目录**：`.vercel/output/static`
+4. **首次构建前必须**点开「环境变量（高级）」添加 `NEXT_PUBLIC_USE_CF_STORAGE` = `true`（`NEXT_PUBLIC_` 前缀变量在构建期内联，部署后再加不生效）
+5. 点「保存并部署」，之后每次 push 自动触发构建
 
-> D1/R2 绑定与 `vars` 以仓库里的 `wrangler.jsonc` 为准；Secrets（AUTH_SECRET / *_CLIENT_SECRET / MAIL_API_KEY）需在 Worker 的 **Settings → Variables and Secrets** 里配置一次即可。
+首次部署成功后，还需在 Pages 项目的 **Settings** 里一次性配置（改动任意一项后需重新部署生效）：
+
+| 类型 | 名称 | 值 / 说明 |
+|---|---|---|
+| D1 绑定 | `DB` | `my-blog-db` |
+| R2 绑定 | `UPLOADS` | `my-blog-uploads` |
+| 变量 | `ALLOWED_USERNAMES` / `GITHUB_CLIENT_ID` / `GITEE_CLIENT_ID` / `MAIL_API_URL` / `MAIL_TO` / `MAIL_FROM` | 与原 Worker 相同 |
+| 加密 | `AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 与原 Worker 相同，需重新录入 |
+
+> 与 Workers（OpenNext）时代的差异：Pages 不读 `wrangler.jsonc`，绑定与变量全部在 Dashboard 配置；所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。切换自定义域名前，先到 Worker 的 **Settings → Domains & Routes** 解绑 `bfbrion.top` / `www.bfbrion.top`，再到 Pages 项目 **Custom domains** 添加同名域名。
 
 ---
 
@@ -598,7 +609,7 @@ my-blog/
 │   └── 0003_engagement_features.sql  #   浏览计数 work_views + 关注 follows
 │
 ├── public/                           # 静态资源
-│   ├── _redirects                    #   （Pages 时代遗留，Workers 下不生效）
+│   ├── _redirects                    #   Pages 重定向规则（迁回 Pages 后重新生效）
 │   └── robots.txt
 │
 ├── .env.example                      # ⭐ 环境变量模板（完整注释）
