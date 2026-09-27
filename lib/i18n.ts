@@ -357,6 +357,11 @@ const zh: Dict = {
   "mgmt.totalFans": "关注者总数",
   "mgmt.latestFans": "最新关注",
   "mgmt.emptyFans": "暂时还没有关注者",
+  "mgmt.commentsTitle": "评论管理",
+  "mgmt.commentsDesc": "管理全站评论，支持删除不当内容",
+  "mgmt.emptyComments": "暂无评论",
+  "mgmt.deleteComment": "删除",
+  "mgmt.confirmDeleteComment": "确认删除这条评论？",
 
   // 作品管理后台
   "adminWorks.title": "作品管理",
@@ -760,6 +765,11 @@ const hk: Dict = {
   "mgmt.totalFans": "關注者總數",
   "mgmt.latestFans": "最新關注",
   "mgmt.emptyFans": "暫時還沒有關注者",
+  "mgmt.commentsTitle": "評論管理",
+  "mgmt.commentsDesc": "管理全站評論，支援刪除不當內容",
+  "mgmt.emptyComments": "暫無評論",
+  "mgmt.deleteComment": "刪除",
+  "mgmt.confirmDeleteComment": "確認刪除這條評論？",
 
   // 作品管理後台
   "adminWorks.title": "作品管理",
@@ -1144,6 +1154,11 @@ const en: Dict = {
   "mgmt.totalFans": "Total Followers",
   "mgmt.latestFans": "Latest Followers",
   "mgmt.emptyFans": "No followers yet",
+  "mgmt.commentsTitle": "Comments",
+  "mgmt.commentsDesc": "Manage all comments across the site",
+  "mgmt.emptyComments": "No comments yet",
+  "mgmt.deleteComment": "Delete",
+  "mgmt.confirmDeleteComment": "Delete this comment?",
 
   "adminWorks.title": "Manage Works",
   "adminWorks.refresh": "Refresh",

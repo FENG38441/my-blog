@@ -694,3 +694,118 @@ export async function getFollowerAnalyticsAsync(): Promise<FollowerAnalytics> {
 
   return { total: dates.length, last7Days, last30Days, daily, hourly };
 }
+
+/* ---------------- 评论管理（后台） ---------------- */
+
+export interface AdminComment {
+  id: string;
+  workId: string;
+  workTitle: string;
+  workType: "video" | "article";
+  workSlug: string | null;
+  login: string;
+  name: string;
+  avatar: string;
+  content: string;
+  createdAt: string;
+}
+
+/** 获取全站评论（按时间倒序，最多 200 条），带作品信息 */
+export async function getAllCommentsAsync(limit = 200): Promise<AdminComment[]> {
+  if (storage.useD1) {
+    try {
+      const rows = (
+        await storage.db!
+          .prepare(
+            `SELECT c.id, c.work_id, c.login, c.name, c.avatar, c.content, c.created_at,
+                    w.title AS work_title, w.type AS work_type, w.slug AS work_slug
+             FROM comments c JOIN works w ON w.id = c.work_id
+             ORDER BY c.created_at DESC LIMIT ?1`
+          )
+          .bind(limit)
+          .all<{
+            id: string;
+            work_id: string;
+            login: string;
+            name: string;
+            avatar: string;
+            content: string;
+            created_at: string;
+            work_title: string;
+            work_type: string;
+            work_slug: string | null;
+          }>()
+      ).results;
+      return rows.map((r) => ({
+        id: r.id,
+        workId: r.work_id,
+        workTitle: r.work_title,
+        workType: r.work_type as "video" | "article",
+        workSlug: r.work_slug,
+        login: r.login,
+        name: r.name,
+        avatar: r.avatar,
+        content: r.content,
+        createdAt: r.created_at,
+      }));
+    } catch (e) {
+      console.warn("[D1] getAllComments 失败：", e);
+    }
+  }
+  // 本地 JSON 回退
+  const store = readLocal();
+  const [videos, articles] = await Promise.all([
+    getVideosAsync(),
+    Promise.resolve(getArticles()),
+  ]);
+  const titleOf = new Map<string, { title: string; type: "video" | "article"; slug: string | null }>();
+  for (const v of videos) titleOf.set(v.id, { title: v.title, type: "video", slug: null });
+  for (const a of articles)
+    titleOf.set(a.id, { title: a.title, type: "article", slug: a.slug });
+  const all: AdminComment[] = [];
+  for (const [workId, eng] of Object.entries(store)) {
+    const meta = titleOf.get(workId);
+    if (!meta) continue;
+    for (const c of eng.comments) {
+      all.push({
+        id: c.id,
+        workId,
+        workTitle: meta.title,
+        workType: meta.type,
+        workSlug: meta.slug,
+        login: c.login,
+        name: c.name,
+        avatar: c.avatar,
+        content: c.content,
+        createdAt: new Date(c.date).toISOString(),
+      });
+    }
+  }
+  return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+}
+
+/** 删除评论（D1 + 本地同步） */
+export async function deleteCommentAsync(id: string): Promise<boolean> {
+  let removed = false;
+  if (storage.useD1) {
+    try {
+      const res = await storage.db!
+        .prepare("DELETE FROM comments WHERE id = ?1")
+        .bind(id)
+        .run();
+      removed = (res as { meta: { changes: number } }).meta.changes > 0;
+    } catch (e) {
+      console.warn("[D1] deleteComment 失败：", e);
+    }
+  }
+  // 本地 JSON 同步删除
+  const store = readLocal();
+  let changed = false;
+  for (const [workId, eng] of Object.entries(store)) {
+    const before = eng.comments.length;
+    eng.comments = eng.comments.filter((c) => c.id !== id);
+    if (eng.comments.length !== before) changed = true;
+  }
+  if (changed) writeLocal(store);
+  return removed || changed;
+}
