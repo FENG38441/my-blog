@@ -99,7 +99,6 @@ export default function Navbar() {
       if (mobileToggleRef.current && mobileToggleRef.current.contains(target)) return;
       if (mobileMenuRef.current && !mobileMenuRef.current.contains(target)) {
         setMobileOpen(false);
-        setWorksMobileOpen(false);
         setLangMobileOpen(false);
       }
     };
@@ -171,7 +170,6 @@ export default function Navbar() {
   // 移动端导航跳转：关闭菜单后跨页走整页跳转；同页整页重载当前页面
   const go = (href: string) => {
     setMobileOpen(false);
-    setWorksMobileOpen(false);
     setLangMobileOpen(false);
     console.log("[Navbar] 点击导航:", href, "| 当前路径:", window.location.pathname);
     if (!isSamePage(href)) {
@@ -407,7 +405,6 @@ export default function Navbar() {
           aria-expanded={mobileOpen}
           onClick={() => {
             setMobileOpen((v) => !v);
-            setWorksMobileOpen(false);
             setLangMobileOpen(false);
           }}
         >
@@ -444,7 +441,6 @@ export default function Navbar() {
             className="fixed inset-0 top-14 sm:top-16 bg-black/30 md:hidden z-40"
             onClick={() => {
               setMobileOpen(false);
-              setWorksMobileOpen(false);
               setLangMobileOpen(false);
             }}
           />
