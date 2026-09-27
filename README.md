@@ -1,10 +1,10 @@
 # 创作者个人博客系统（Next.js 15 + Cloudflare Workers 全栈部署）
 
-> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、作品分析 & 粉丝分析看板、资源工具导航、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Workers + D1 + R2 全栈 Edge 运行时（经由 OpenNext 打包）。
+> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、作品分析 & 粉丝分析看板、资源工具导航、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Workers + D1 + R2（经由 OpenNext 打包，Workers 运行时 + Node.js 兼容层 nodejs_compat）。
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
-> 线上演示：🌐 https://www.bfbrion.top （默认分配域名：https://my-blog-1vf.pages.dev
+> 线上演示：🌐 https://www.bfbrion.top（自定义域名，https://bfbrion.top 同站） · Workers 默认分配域名：https://my-blog.<subdomain>.workers.dev
 
 ---
 
@@ -14,7 +14,7 @@
 2. [功能模块清单](#功能模块清单)
 3. [快速开始（本地开发）](#1-快速开始本地开发)
 4. [环境变量详解](#2-环境变量详解)
-5. [部署到 Cloudflare Pages（完整版）](#3-部署到-cloudflare-pages完整版)
+5. [部署到 Cloudflare Workers（OpenNext）](#3-部署到-cloudflare-workersopennext)
 6. [OAuth 应用创建详解](#4-oauth-应用创建详解)
 7. [D1 数据库迁移](#5-d1-数据库迁移)
 8. [移动端响应式适配说明](#6-移动端响应式适配说明)
@@ -29,7 +29,7 @@
 
 | 层级 | 技术 | 说明 |
 |---|---|---|
-| 框架 | **Next.js 15.5.18 (App Router)** | 全栈 React，Edge Runtime 兼容 |
+| 框架 | **Next.js 15.5.18 (App Router)** | 全栈 React，经 OpenNext 跑在 Workers 运行时（nodejs_compat） |
 | 语言 | **TypeScript 5.5** | 严格类型安全 |
 | 样式 | **Tailwind CSS 3.4** | 原子化 CSS，自定义断点 xs(380)/sm(640)/md(768)/lg(1024) |
 | 3D 地球 | **globe.gl 2.x + three 0.186** | 首屏 Hero 写实蓝色大理石地球（带飞线/涟漪/自转） |
@@ -48,7 +48,7 @@
 
 ## 功能模块清单
 
-### 🎨 前端页面（22 个路由）
+### 🎨 前端页面（23 个路由）
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
@@ -63,13 +63,14 @@
 | `/contact` | 访客留言 | 否 | 表单 → 邮件通知 + D1 存库 |
 | `/login` | OAuth 登录 | 否 | GitHub / Gitee 双按钮 |
 | `/profile` | 个人资料 | 需登录 | 从 OAuth 拉取用户信息、仓库、组织 |
-| `/publish` | 发布作品 | 白名单 | 视频 / 文章切换，Markdown 实时预览 |
+| `/publish` | 旧发布入口 | 否 | 仅重定向到后台发布页（兼容旧链接） |
+| `/mgmt-7f3a-9b2c/publish` | 发布作品 | 白名单 | 视频 / 文章切换，Markdown 实时预览 |
 | `/mgmt-7f3a-9b2c/works` | 作品管理 | 白名单 | 状态筛选 / 上下架 / 编辑 / 删除 |
 | `/mgmt-7f3a-9b2c/analytics` | 作品分析 | 白名单 | 全部作品浏览 / 点赞 / 评论数据汇总 + 排行 |
 | `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
 
-### 🔧 后端 API（20+ 端点，Edge Runtime）
+### 🔧 后端 API（20+ 端点，Workers Runtime）
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -108,7 +109,10 @@
 | Git | 最新版 | `git --version` |
 |（可选）Wrangler CLI | `4.x` | `npx wrangler --version` |
 
-> **Windows 用户特别提示**：Windows 下 OpenNext 构建需要 fs.symlinkSync 权限（开发者模式或管理员运行终端），若报 `EPERM: operation not permitted on symlink`，本项目已内置 `patch-symlink.cjs` 自动回退到复制文件，也可用 `deploy.js` 构建脚本。
+> **Windows 用户特别提示**：Windows 下 OpenNext 构建需要 fs.symlinkSync 权限（开发者模式或管理员运行终端），若报 `EPERM: operation not permitted on symlink`，本项目已内置 [patch-symlink-preload.js](patch-symlink-preload.js)（自动回退到复制文件），构建/部署前设置：
+> ```powershell
+> $env:NODE_OPTIONS='--require d:\my-blog\patch-symlink-preload.js'   # 换成你的项目绝对路径
+> ```
 
 ### 1.2 克隆 & 安装依赖
 
@@ -238,7 +242,7 @@ MAIL_FROM=onboarding@resend.dev
 #  5. 存储开关
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 NEXT_PUBLIC_USE_CF_STORAGE=false
-# 本地开发保持 false；部署到 Cloudflare Pages 后设为 true
+# 本地开发保持 false；部署到 Cloudflare Workers 后设为 true（wrangler.jsonc 的 vars 已配置）
 ```
 
 ---
@@ -301,10 +305,12 @@ npm run cf:deploy
 
 部署成功会输出：`🌐 https://my-blog.<subdomain>.workers.dev`（或 `wrangler.jsonc` 里绑定的自定义域名 `www.bfbrion.top`）。
 
-> 🪟 **Windows `EPERM: symlink` 构建失败**？用 `node deploy.js`（已内置 `patch-symlink.cjs` 自动回退复制）：
-> ```bash
-> node deploy.js
+> 🪟 **Windows `EPERM: symlink` 构建失败**？先设置 preload 补丁环境变量（自动回退到复制文件）再构建部署：
+> ```powershell
+> $env:NODE_OPTIONS='--require d:\my-blog\patch-symlink-preload.js'
+> npm run cf:deploy
 > ```
+> 或开启 Windows「开发者模式」一劳永逸（见 FAQ Q1）。
 
 ### 3.3 绑定说明（D1 / R2）
 
@@ -325,14 +331,24 @@ npm run cf:deploy
 
 ```bash
 npm run cf:preview
-# = cf:build + wrangler dev（带 D1/R2 绑定）
+# = cf:build + opennextjs-cloudflare preview（带 D1/R2 绑定的本地 Workers 环境）
 ```
 
 ---
 
-### 3.5 （可选）Dashboard / Git 自动部署
+### 3.5 （可选）Git 自动部署（Workers Builds，推荐 ✅）
 
-如果想 push `main` 自动构建，可在 Cloudflare Dashboard → **Workers & Pages** → **Create** → 连接 GitHub 仓库 `Vvv1940905115/my-blog`，Build command 填 `npm run build && npm run cf:build`，并在项目 Settings → **Variables and Secrets** 里配好上面的普通变量与加密变量。D1/R2 绑定以 `wrangler.jsonc` 为准，无需额外手动绑。
+本项目已接入 **Workers Builds**（Workers 的 Git 集成）：push 到 `main` 即自动构建部署，接入步骤：
+
+1. Cloudflare Dashboard → **Workers & Pages** → **my-blog** → **Settings** → **Builds** → **Connect**
+2. 选择 Git 提供商（GitHub）并授权，选中仓库 `Vvv1940905115/my-blog`
+3. 配置构建：
+   - **Branch**：`main`
+   - **Build command**：`npx opennextjs-cloudflare build`
+   - **Deploy command**：`npx wrangler deploy`
+4. 保存后每次 push 都会自动触发构建（CI 使用 Cloudflare 自动生成的 API token，无需手动登录）
+
+> D1/R2 绑定与 `vars` 以仓库里的 `wrangler.jsonc` 为准；Secrets（AUTH_SECRET / *_CLIENT_SECRET / MAIL_API_KEY）需在 Worker 的 **Settings → Variables and Secrets** 里配置一次即可。
 
 ---
 
@@ -388,7 +404,7 @@ npm run cf:preview
 
 ## 5. D1 数据库迁移
 
-所有迁移 SQL 在 [migrations/](file:///c:/Users/Brion/Desktop/my-blog/migrations/) 目录。
+所有迁移 SQL 在 [migrations/](migrations/) 目录。
 
 | 文件 | 功能 |
 |---|---|
@@ -424,7 +440,7 @@ npx wrangler d1 info my-blog-db
 
 ### 6.1 Tailwind 自定义断点（5 档）
 
-[tailwind.config.ts](file:///c:/Users/Brion/Desktop/my-blog/tailwind.config.ts#L9-L16)
+[tailwind.config.ts](tailwind.config.ts#L9-L16)
 
 | 断点名 | 宽度 | 对应设备 | 示例 |
 |---|---|---|---|
@@ -438,10 +454,10 @@ npx wrangler d1 info my-blog-db
 
 | 模块 | 适配策略 | 涉及文件 |
 |---|---|---|
-| **Viewport 移动端标签** | `width=device-width, initialScale=1, viewportFit=cover` | [app/layout.tsx](file:///c:/Users/Brion/Desktop/my-blog/app/layout.tsx#L24-L30) |
-| **刘海屏安全区** | `env(safe-area-inset-left/right)` 全局 body padding | [app/globals.css](file:///c:/Users/Brion/Desktop/my-blog/app/globals.css#L582-L607) |
+| **Viewport 移动端标签** | `width=device-width, initialScale=1, viewportFit=cover` | [app/layout.tsx](app/layout.tsx#L24-L30) |
+| **刘海屏安全区** | `env(safe-area-inset-left/right)` 全局 body padding | [app/globals.css](app/globals.css#L582-L607) |
 | **iOS 字体防放大** | `-webkit-text-size-adjust:100%`，输入框 `font-size:16px` | globals.css |
-| **导航栏** | `md:hidden` 汉堡菜单 + 遮罩 + 外部点击关闭 + 滚动锁定 | [components/Navbar.tsx](file:///c:/Users/Brion/Desktop/my-blog/components/Navbar.tsx#L185-L213) |
+| **导航栏** | `md:hidden` 汉堡菜单 + 遮罩 + 外部点击关闭 + 滚动锁定 | [components/Navbar.tsx](components/Navbar.tsx#L185-L213) |
 | **全局容器** | `px-4 sm:px-6 lg:px-0 max-w-container mx-auto` | layout.tsx |
 | **卡片网格** | `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6` | Home、Works、RelatedVideos |
 | **Tabs 筛选栏** | `overflow-x-auto + .no-scrollbar`（横滑不显示滚动条） | WorksPageClient、后台作品管理 |
@@ -477,7 +493,7 @@ my-blog/
 ├── app/                              # ⭐ Next.js App Router（页面 + API 同目录）
 │   ├── about/                        #   /about 关于我
 │   │   └── page.tsx
-│   ├── api/                          #   📡 API Routes（全 Edge Runtime）
+│   ├── api/                          #   📡 API Routes（Workers Runtime）
 │   │   ├── admin/works/              #     作品管理 CRUD（白名单）
 │   │   │   ├── [id]/route.ts
 │   │   │   └── route.ts
@@ -505,10 +521,12 @@ my-blog/
 │   ├── mgmt-7f3a-9b2c/               #   ⚡ 创作者后台（路径哈希防扫）
 │   │   ├── analytics/page.tsx        #     作品分析看板
 │   │   ├── followers/page.tsx        #     粉丝分析（头像墙）
+│   │   ├── publish/page.tsx          #     发布作品（Markdown 实时预览）
 │   │   ├── works/page.tsx            #     作品管理
+│   │   ├── layout.tsx                #     后台布局（创作者 Tabs 导航）
 │   │   └── page.tsx                  #     留言管理
 │   ├── profile/page.tsx              #   /profile 个人资料
-│   ├── publish/page.tsx              #   /publish 发布作品
+│   ├── publish/page.tsx              #   /publish 旧发布入口（重定向到后台）
 │   ├── r2/[key]/route.ts             #   R2 文件代理（Range 支持）
 │   ├── resources/page.tsx            #   /resources 资源导航
 │   ├── videos/[slug]/page.tsx        #   /videos/xxx 视频详情
@@ -523,12 +541,13 @@ my-blog/
 │   ├── not-found.tsx                 #   404 页面
 │   └── page.tsx                      #   / 首页（Hero + 最新作品）
 │
-├── components/                       # React 组件（30 个）
+├── components/                       # React 组件
+│   ├── creator/
+│   │   └── CreatorTabs.tsx           #   创作者后台 Tabs 导航（关于页/后台复用）
 │   ├── AboutContent.tsx              #   关于我（Reveal 渐显）
 │   ├── ArticleCard.tsx               #   文章卡片
 │   ├── BrandIcon.tsx                 #   官方品牌图标（simple-icons）
 │   ├── ContactClient.tsx             #   留言表单（客户端提交）
-│   ├── CreatorLinks.tsx              #   创作者后台入口按钮组（关于页）
 │   ├── EngagementBar.tsx             #   点赞/评论/浏览操作条
 │   ├── FollowButton.tsx              #   关注 / 取关按钮
 │   ├── FollowSection.tsx             #   首页关注创作者板块
@@ -558,7 +577,7 @@ my-blog/
 │   ├── user-works.json
 │   └── resources.json
 │
-├── lib/                              # 业务逻辑库（Edge 兼容）
+├── lib/                              # 业务逻辑库（Workers 兼容）
 │   ├── auth.ts                       #   认证 & 会话 & 白名单 & Cookie HMAC
 │   ├── data.ts                       #   作品数据统一接口（D1 ↔ JSON）
 │   ├── db.ts                         #   D1 访问层（带 try-catch 本地回退）
@@ -579,23 +598,21 @@ my-blog/
 │   └── 0003_engagement_features.sql  #   浏览计数 work_views + 关注 follows
 │
 ├── public/                           # 静态资源
-│   ├── _redirects                    #   Pages 重定向（可加自定义规则）
+│   ├── _redirects                    #   （Pages 时代遗留，Workers 下不生效）
 │   └── robots.txt
 │
 ├── .env.example                      # ⭐ 环境变量模板（完整注释）
-├── deploy.js                         # ⭐ Windows 一键部署脚本（自动 patch symlink）
-├── deploy-pages.js                   # 直接上传 Pages 资产脚本（传 CLOUDFLARE_API_TOKEN）
-├── setup-secrets.mjs                 # 加密变量一键写入脚本（Cloudflare API）
-├── patch-symlink.cjs                 # Windows symlink EPERM 补丁
-├── build-patched.js                  # 旧版 vercel build → next-on-pages 过渡脚本
+├── patch-symlink-preload.js          # ⭐ Windows symlink EPERM 补丁（NODE_OPTIONS preload 加载）
 ├── middleware.ts                     # ⚡ 路由守卫（白名单 3 层保护第 1 层）
 ├── next.config.mjs                   # Next.js 配置（重定向 + 安全头 + CSP）
 ├── tailwind.config.ts                # Tailwind 断点 xs/sm/md/lg
 ├── tsconfig.json
-├── wrangler.jsonc                    # ⭐ Cloudflare Workers + D1 + R2 配置（OpenNext）
+├── wrangler.jsonc                    # ⭐ Cloudflare Workers + D1 + R2 配置（OpenNext + 自定义域名）
 ├── package.json
-├── cf_create.txt                     # wrangler pages project create 历史输出（默认域名参考）
 └── README.md
+
+（历史遗留，可忽略：deploy.js / deploy-pages.js / build-patched.js / patch-symlink.cjs
+ 为 Cloudflare Pages 时代的过渡脚本，当前部署流程不使用；cf_create.txt 为 Pages 项目创建历史输出）
 ```
 
 ---
@@ -606,10 +623,9 @@ my-blog/
 |---|---|---|
 | `npm run dev` | `next dev -p 3000` | 日常本地开发 |
 | `npm run build` | `next build` | 仅做 Next 构建（检查编译错误） |
-| `npm run cf:build` | `npx @opennextjs/cloudflare build` | 把 `.next` 转成 Workers 格式 → 输出 `.open-next/` |
-| `npm run cf:deploy` | `cf:build` + `wrangler deploy`（OpenNext） | 部署到 Cloudflare Workers |
-| `npm run cf:dev` | `wrangler pages dev --d1=DB=... --r2=UPLOADS=... -- npm run dev` | 本地开发同时直连云上 D1/R2 |
-| `npm run cf:preview` | `cf:build` + `wrangler pages dev ...` | 本地预览完整 Pages 环境 |
+| `npm run cf:build` | `opennextjs-cloudflare build` | 把 `.next` 转成 Workers 格式 → 输出 `.open-next/` |
+| `npm run cf:preview` | `opennextjs-cloudflare preview` | 构建 + 本地预览完整 Workers 环境（带 D1/R2 绑定） |
+| `npm run cf:deploy` | `opennextjs-cloudflare deploy` | 构建 + 部署到 Cloudflare Workers |
 | `npm run cf:typegen` | `wrangler types cloudflare-env.d.ts` | 根据 wrangler.jsonc 生成 D1/R2 TS 绑定类型 |
 | `npm run lint` | `next lint` | ESLint 检查（推荐 push 前跑一次） |
 | `npm start` | `next start` | 本地生产模式启动（一般不用） |
@@ -626,7 +642,7 @@ my-blog/
 
 | 方案 | 操作 |
 |---|---|
-| ✅ 方案 A（最快） | 直接跑 `node deploy.js`，项目自带 `patch-symlink.cjs` 自动回退到 cpSync 复制目录 |
+| ✅ 方案 A（最快） | 构建前设置 `$env:NODE_OPTIONS='--require <项目路径>\patch-symlink-preload.js'`（PowerShell），自动回退到复制目录 |
 | ✅ 方案 B（最稳） | 打开「开发者模式」：Windows 设置 → 隐私和安全性 → 面向开发人员 → **开发人员模式** 开启 → 重开终端 |
 | 方案 C（临时） | 用管理员权限运行 CMD / PowerShell（不推荐，日常开发别总用管理员） |
 
@@ -634,17 +650,13 @@ my-blog/
 
 ### ❌ Q2：部署后打开 500 — `Binding "DB" not found: {DB}`
 
-**原因**：Pages Functions 里没绑定 D1 变量名，或变量名不是严格的大写 `DB`。
+**原因**：Worker 里没绑定 D1 变量名，或变量名不是严格的大写 `DB`。
 
 **精确修复步骤**：
 
-1. Pages 项目 → **Settings**（注意是 Pages 项目子页面的顶部 Settings Tab，不是 Cloudflare 全局 Settings）
-2. 左侧选 **Functions**
-3. 滚到 **D1 database bindings** → **Add binding**：
-   - Variable name：**严格填 `DB`（两个大写字母）**
-   - D1 database：选 `my-blog-db`
-4. 顺便检查 **R2 bucket bindings** → Add binding → Variable name 严格 `UPLOADS`
-5. 一定要 **Redeploy**（Deployments → ⋯ → Retry），绑定不会对旧部署生效
+1. 确认仓库根目录 `wrangler.jsonc` 里有 `"d1_databases"` 配置且 `binding` 为严格 `DB`（本项目已配好）
+2. 重新跑 `npm run cf:deploy`（Workers Builds 则 push 触发重新构建），绑定以 `wrangler.jsonc` 为准
+3. 也可在 Dashboard → **Workers & Pages** → **my-blog** → **Settings** → **Bindings** 核对 D1 与 R2 绑定是否存在
 
 ---
 
@@ -657,7 +669,11 @@ my-blog/
 # 生成新的
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
-复制 → Cloudflare Pages 项目 → Settings → Environment variables → **Add variable** → 名字 `AUTH_SECRET`，勾 **Encrypt** → 粘贴值 → 保存 → 重新部署。
+复制 → 注入到 Worker（二选一）：
+```bash
+npx wrangler secret put AUTH_SECRET
+```
+或 Dashboard → **Workers & Pages** → **my-blog** → **Settings** → **Variables and Secrets** → **Add** → Type 选 **Secret** → 名字 `AUTH_SECRET` → 粘贴值 → 保存 → 重新部署。
 
 ---
 
@@ -696,15 +712,15 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | 检查点 | 怎么确认 | 修复 |
 |---|---|---|
 | ① 你登录了没？ | 顶部导航栏左侧显示名字还是「登录」 | 点登录先走一次 OAuth |
-| ② 用户名在白名单吗？ | `ALLOWED_USERNAMES=Vvv1940905115,dataspac` 逗号分隔，**大小写敏感**！ | 在 Pages Environment variables 里修正你的 login 名 |
-| ③ 环境变量生效了吗？ | Dashboard → Pages 项目 → **Deployments** → 点最新 deployment ID → Environment variables 确认读到了 `ALLOWED_USERNAMES` | 改完变量一定要**重新部署** |
+| ② 用户名在白名单吗？ | `ALLOWED_USERNAMES=Vvv1940905115,dataspac` 逗号分隔，**大小写敏感**！ | 在 `wrangler.jsonc` 的 `vars` 里修正你的 login 名 |
+| ③ 环境变量生效了吗？ | Dashboard → **Workers & Pages** → **my-blog** → **Settings** → **Variables and Secrets** 确认读到了 `ALLOWED_USERNAMES` | 改完变量一定要**重新部署**（`npm run cf:deploy` 或 push 触发） |
 
 ---
 
 ### ❌ Q7：手机访问样式错乱 — Hero 溢出 / 卡片横向滚动条
 
 **最常见 3 原因**：
-1. **没写 viewport meta**：本项目 [app/layout.tsx](file:///c:/Users/Brion/Desktop/my-blog/app/layout.tsx#L24-L30) 已通过 Next.js `viewport` 导出标准配置，确认你打开的是线上最新部署。
+1. **没写 viewport meta**：本项目 [app/layout.tsx](app/layout.tsx#L24-L30) 已通过 Next.js `viewport` 导出标准配置，确认你打开的是线上最新部署。
 2. **硬编码宽度**：某处组件你自己改了 `w-[640px]` 这种固定宽度 → 改成 `max-w-[640px] w-full`。
 3. **缓存**：手机浏览器缓存了旧版 CSS，微信内置浏览器 / Safari 手动清除缓存或开无痕模式。
 
@@ -716,11 +732,11 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 1. R2 binding 名是不是严格 `UPLOADS`？
 2. `NEXT_PUBLIC_USE_CF_STORAGE` 是否设为 `true`？
 3. 直接上 Cloudflare Dashboard → **R2** → 点 `my-blog-uploads` 桶 → 确认文件真实存在（文件名 / key 正确，大小写敏感）
-4. Pages 重新部署一次
+4. Worker 重新部署一次（`npm run cf:deploy` 或 push 触发 Workers Builds）
 
 ---
 
-### ❌ Q9：Cloudflare Pages `npm ci` 安装依赖失败 — `lockfile` 报错
+### ❌ Q9：Workers Builds（Git 自动构建）`npm ci` 安装依赖失败 — `lockfile` 报错
 
 **原因**：你改了 `package.json`（比如加依赖、改版本）但忘了 push 同步更新的 `package-lock.json`。
 
@@ -731,7 +747,7 @@ git add package-lock.json package.json
 git commit -m "chore: sync package-lock with dependencies"
 git push
 ```
-**不要**删 `package-lock.json`，Cloudflare Pages 默认跑 `npm ci`，没有 lockfile 会失败或构建结果不确定。
+**不要**删 `package-lock.json`，Workers Builds 默认跑 `npm ci`，没有 lockfile 会失败或构建结果不确定。
 
 ---
 
@@ -751,7 +767,7 @@ git push
 | 8️⃣ Zod Schema 校验 | 所有 API 入参通过 zod schema 校验，拒绝畸形请求 |
 | 9️⃣ 评论/留言 XSS | 评论内容 React 渲染不做 innerHTML；留言通过邮件 API 发送前转义 |
 | 🔟 根域 301 跳转 | `bfbrion.top → www.bfbrion.top`，避免 Cookie 跨子域问题 |
-| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY）通过 Cloudflare Pages Encrypt 加密存储，`wrangler.jsonc` 不写明文 |
+| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY）通过 `wrangler secret put` 或 Dashboard **Variables and Secrets** 加密存储，`wrangler.jsonc` 不写明文 |
 
 ---
 
