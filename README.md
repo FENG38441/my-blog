@@ -1,6 +1,6 @@
 # 创作者个人博客系统（Next.js 15 + Cloudflare Workers 全栈部署）
 
-> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、资源工具导航、中英双语切换**，100% 跑在 Cloudflare Workers + D1 + R2 全栈 Edge 运行时（经由 OpenNext 打包）。
+> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、作品分析 & 粉丝分析看板、资源工具导航、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Workers + D1 + R2 全栈 Edge 运行时（经由 OpenNext 打包）。
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
@@ -48,12 +48,12 @@
 
 ## 功能模块清单
 
-### 🎨 前端页面（20 个路由）
+### 🎨 前端页面（22 个路由）
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
-| `/` | 首页 | 否 | Hero（3D 地球）+ 最新作品 6 篇 |
-| `/about` | 关于我 | 否 | 个人介绍（Reveal 渐显） |
+| `/` | 首页 | 否 | Hero（3D 地球）+ 最新作品 6 篇 + 关注创作者板块 |
+| `/about` | 关于我 | 否 | 个人介绍 + 一键分享 + 关注按钮 + 粉丝头像墙（Reveal 渐显） |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/videos` | 视频作品 | 否 | 响应式网格 1/2/3 列 |
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
@@ -65,9 +65,11 @@
 | `/profile` | 个人资料 | 需登录 | 从 OAuth 拉取用户信息、仓库、组织 |
 | `/publish` | 发布作品 | 白名单 | 视频 / 文章切换，Markdown 实时预览 |
 | `/mgmt-7f3a-9b2c/works` | 作品管理 | 白名单 | 状态筛选 / 上下架 / 编辑 / 删除 |
+| `/mgmt-7f3a-9b2c/analytics` | 作品分析 | 白名单 | 全部作品浏览 / 点赞 / 评论数据汇总 + 排行 |
+| `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
 
-### 🔧 后端 API（15+ 端点，Edge Runtime）
+### 🔧 后端 API（20+ 端点，Edge Runtime）
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -75,6 +77,12 @@
 | GET/POST | `/api/works/[id]` | 作品详情 | 公开 |
 | POST | `/api/works/[id]/like` | 点赞 / 取消 | 登录 |
 | GET/POST | `/api/works/[id]/comments` | 评论列表 / 提交 | 登录 |
+| POST | `/api/works/[id]/view` | 浏览计数上报（按 cookie 去重） | 公开 |
+| GET | `/api/engagement/summary` | 全站作品互动统计（浏览/点赞/评论） | 公开 |
+| GET/POST | `/api/follow` | 关注信息查询 / 关注切换 | 公开 / 登录（限流 10 次/分） |
+| GET | `/api/followers` | 关注者列表 + 总数 | 公开 |
+| GET | `/api/comments/latest` | 最新 5 条评论（含作品信息） | 公开 |
+| GET | `/api/site/stats` | 全站总浏览 + 已发布作品数 | 公开 |
 | POST | `/api/contact` | 留言提交 | 公开 |
 | POST | `/api/contact/[id]` | 留言回复 | 白名单 |
 | POST | `/api/upload` | 文件上传（视频/图片） | 白名单 |
@@ -386,6 +394,7 @@ npm run cf:preview
 |---|---|
 | `0001_init.sql` | 创建 4 张表：works / messages / likes / comments |
 | `0002_add_owner_status.sql` | 给 works 加 owner_id（归属）和 status（published / draft / unpublished）字段 |
+| `0003_engagement_features.sql` | 互动功能扩展：`work_views`（作品浏览计数）+ `follows`（本站关注者） |
 
 每次新增迁移文件后，同时跑本地 + 远程：
 
@@ -477,18 +486,25 @@ my-blog/
 │   │   │   ├── github/route.ts
 │   │   │   ├── gitee/callback/route.ts
 │   │   │   └── gitee/route.ts
+│   │   ├── comments/latest/route.ts  #     最新 5 条评论（含作品信息）
 │   │   ├── contact/                  #     留言 + 回复（白名单）
 │   │   │   ├── [id]/route.ts
 │   │   │   ├── reply/route.ts
 │   │   │   └── route.ts
+│   │   ├── engagement/summary/route.ts  #  全站作品互动统计
+│   │   ├── follow/route.ts           #     关注信息查询 / 关注切换
+│   │   ├── followers/route.ts        #     关注者列表 + 总数
 │   │   ├── logout/route.ts
 │   │   ├── me/route.ts
+│   │   ├── site/stats/route.ts       #     全站总浏览 + 已发布作品数
 │   │   ├── upload/route.ts           #     视频/图片上传 → R2
-│   │   └── works/                    #     公开作品 API（点赞/评论）
-│   │       └── [id]/(comments | like | route).ts
+│   │   └── works/                    #     公开作品 API（浏览/点赞/评论）
+│   │       └── [id]/(comments | like | view | route).ts
 │   ├── contact/page.tsx              #   /contact 访客留言
 │   ├── login/page.tsx                #   /login OAuth 登录页
 │   ├── mgmt-7f3a-9b2c/               #   ⚡ 创作者后台（路径哈希防扫）
+│   │   ├── analytics/page.tsx        #     作品分析看板
+│   │   ├── followers/page.tsx        #     粉丝分析（头像墙）
 │   │   ├── works/page.tsx            #     作品管理
 │   │   └── page.tsx                  #     留言管理
 │   ├── profile/page.tsx              #   /profile 个人资料
@@ -507,15 +523,20 @@ my-blog/
 │   ├── not-found.tsx                 #   404 页面
 │   └── page.tsx                      #   / 首页（Hero + 最新作品）
 │
-├── components/                       # React 组件（22 个）
+├── components/                       # React 组件（30 个）
 │   ├── AboutContent.tsx              #   关于我（Reveal 渐显）
 │   ├── ArticleCard.tsx               #   文章卡片
 │   ├── BrandIcon.tsx                 #   官方品牌图标（simple-icons）
 │   ├── ContactClient.tsx             #   留言表单（客户端提交）
-│   ├── EngagementBar.tsx             #   点赞/评论操作条
+│   ├── CreatorLinks.tsx              #   创作者后台入口按钮组（关于页）
+│   ├── EngagementBar.tsx             #   点赞/评论/浏览操作条
+│   ├── FollowButton.tsx              #   关注 / 取关按钮
+│   ├── FollowSection.tsx             #   首页关注创作者板块
+│   ├── FollowerWall.tsx              #   粉丝头像墙（关于页）
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
-│   ├── Hero.tsx                      #   首页 Hero（3D 地球 globe.gl + 毛玻璃信息卡片）
-│   ├── LanguageProvider.tsx          #   中英双语上下文
+│   ├── GlobeScene.tsx                #   3D 地球场景（globe.gl 渲染）
+│   ├── Hero.tsx                      #   首页 Hero（3D 地球 + 毛玻璃信息卡片）
+│   ├── LanguageProvider.tsx          #   三语上下文（简/繁/EN）
 │   ├── ManageClient.tsx              #   作品管理移动端底部弹窗
 │   ├── ManageMessages.tsx            #   留言管理
 │   ├── MarkdownPreview.tsx           #   发布页 Markdown 实时预览
@@ -525,8 +546,11 @@ my-blog/
 │   ├── PublishForm.tsx               #   发布表单（视频/文章切换）
 │   ├── ResourceCard.tsx              #   资源卡片（品牌色）
 │   ├── Reveal.tsx                    #   渐显动画容器
+│   ├── ProductSection.tsx            #   首页产品展示板块
+│   ├── RechargeService.tsx           #   充值服务卡片
 │   ├── VideoCard.tsx                 #   视频卡片
 │   ├── VideoPlayer.tsx               #   ⭐ 视频播放器（懒加载+Range）
+│   ├── WorkStats.tsx                 #   作品浏览/点赞/评论统计展示
 │   ├── WorksPageClient.tsx           #   作品列表 Tabs 横滑筛选
 │   └── WorksVideoCard.tsx            #   作品页视频卡片
 │
@@ -538,19 +562,21 @@ my-blog/
 │   ├── auth.ts                       #   认证 & 会话 & 白名单 & Cookie HMAC
 │   ├── data.ts                       #   作品数据统一接口（D1 ↔ JSON）
 │   ├── db.ts                         #   D1 访问层（带 try-catch 本地回退）
-│   ├── engagement.ts                 #   点赞 + 评论
+│   ├── engagement.ts                 #   点赞 + 评论 + 关注 + 浏览统计
 │   ├── file-check.ts                 #   文件上传魔数校验（防伪造）
-│   ├── i18n-server.ts / i18n.ts      #   中英双语翻译字典
+│   ├── i18n-server.ts / i18n.ts      #   三语翻译字典（简/繁/EN）
 │   ├── mail.ts                       #   邮件三通道（Resend/MailChannels/SMTP）
 │   ├── messages.ts                   #   留言 + 回复
 │   ├── rate-limit.ts                 #   按 IP 限流
 │   ├── slug.ts                       #   文章 slug 生成（日期+拼音）
 │   ├── storage.ts                    #   存储（R2 ↔ public/uploads 回退）
-│   └── validation.ts                 #   Zod schema 校验
+│   ├── validation.ts                 #   Zod schema 校验
+│   └── youtube.ts                    #   YouTube 频道数据抓取（带缓存）
 │
 ├── migrations/                       # D1 数据库迁移
 │   ├── 0001_init.sql                 #   4 张核心表
-│   └── 0002_add_owner_status.sql     #   作品归属 & 状态字段
+│   ├── 0002_add_owner_status.sql     #   作品归属 & 状态字段
+│   └── 0003_engagement_features.sql  #   浏览计数 work_views + 关注 follows
 │
 ├── public/                           # 静态资源
 │   ├── _redirects                    #   Pages 重定向（可加自定义规则）
