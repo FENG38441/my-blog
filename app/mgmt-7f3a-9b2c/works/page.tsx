@@ -292,7 +292,15 @@ function WorkCard({
   return (
     <div className="bg-white rounded-lg shadow overflow-hidden">
       {work.coverImage && (
-        <div className="relative aspect-video bg-gray-100 overflow-hidden">
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`relative block aspect-video bg-gray-100 overflow-hidden ${
+            link === "#" ? "cursor-default" : "cursor-pointer"
+          }`}
+          onClick={link === "#" ? (e) => e.preventDefault() : undefined}
+        >
           <Image
             src={work.coverImage}
             alt={work.title}
@@ -301,7 +309,7 @@ function WorkCard({
             className="object-cover"
             onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
           />
-        </div>
+        </a>
       )}
       <div className="p-3 sm:p-4">
         <div className="flex items-start justify-between mb-2 gap-2">
