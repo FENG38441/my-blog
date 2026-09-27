@@ -384,148 +384,19 @@ body {
   .hero-globe-inner { display: none; }
 }
 
-/* 毛玻璃卡片（Glassmorphism）：白色半透明，悬浮在地球正中 */
-.hero-glass {
+/* 左侧栏：毛玻璃简介卡 + 关注本站卡纵向堆叠，整体位于地球左手边 */
+.hero-side {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.85rem;
-  /* 卡片恢复鼠标交互（外层 .hero-globe-inner 已设为穿透） */
-  pointer-events: auto;
+  gap: 1rem;
   width: 100%;
-  max-width: 34rem;
-  padding: 1.9rem 1.5rem;
-  border-radius: 1.25rem;
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.66) 0%,
-    rgba(241, 245, 249, 0.55) 100%
-  );
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow:
-    /* 投影收窄：远缘控制在卡片底 +26px 内，避免越过 Hero 底边被硬切成横线 */
-    0 16px 36px -26px rgba(15, 23, 42, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  animation: glassIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  max-width: 27rem;
+  /* 栏内空白区域不拦截鼠标：事件穿透到地球画布，保证地球可拖拽；
+     仅卡片本身（直接子元素）恢复交互 */
+  pointer-events: none;
 }
-
-@media (min-width: 768px) {
-  .hero-glass {
-    align-items: flex-start;
-    text-align: left;
-    max-width: 27rem;
-    padding: 2.2rem 2.2rem;
-  }
-}
-
-.hero-avatar {
-  padding: 3px;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, #38bdf8, #818cf8);
-  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.12);
-  animation: avatarIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both,
-    float 6s ease-in-out 1s infinite;
-}
-
-.hero-title {
-  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  /* 卡片位于左侧浅色天空区，文字需改为深蓝以保证对比度 */
-  background: linear-gradient(90deg, #0b3a5e, #0e7490 60%, #0284c7);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: titleReveal 1s cubic-bezier(0.2, 0.8, 0.2, 1) both,
-    shine 6s linear 1s infinite;
-}
-@media (min-width: 640px) {
-  .hero-title {
-    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-    line-height: 1.1;
-  }
-}
-
-.hero-desc {
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: #1c3f56;
-  animation: fadeUp 0.9s ease both;
-  animation-delay: 0.35s;
-}
-@media (min-width: 640px) {
-  .hero-desc {
-    font-size: 0.98rem;
-  }
-}
-
-.hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.3rem;
-  padding: 0.7rem 1.35rem;
-  border-radius: 0.8rem;
-  background: linear-gradient(120deg, #2dd4bf, #06b6d4 55%, #0ea5e9);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.93rem;
-  text-shadow: 0 1px 4px rgba(8, 51, 68, 0.3);
-  box-shadow: 0 12px 34px -12px rgba(6, 182, 212, 0.75);
-  animation: fadeUp 0.9s ease both;
-  animation-delay: 0.5s;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  touch-action: manipulation;
-  min-height: 44px;
-}
-.hero-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 44px -12px rgba(6, 182, 212, 0.9);
-}
-.hero-cta-icon {
-  transition: transform 0.25s ease;
-}
-.hero-cta:hover .hero-cta-icon {
-  transform: translateX(4px);
-}
-
-/* 交互提示（触屏端纵向滑动仍可滚动页面） */
-.globe-hint {
-  margin-top: 0.15rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  color: #4a6779;
-}
-
-@keyframes glassIn {
-  from { opacity: 0; transform: translateY(24px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
-
-/* 关键帧 */
-@keyframes avatarIn {
-  from { opacity: 0; transform: scale(0.6); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-@keyframes titleReveal {
-  from { opacity: 0; transform: translateY(20px); filter: blur(6px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-@keyframes shine {
-  to { background-position: 200% center; }
-}
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+.hero-side > * {
+  pointer-events: auto;
 }
 
 /* ============================================================
@@ -553,34 +424,6 @@ body {
    落到视口之外，球体不再是"平顶"。暗色下无需遮挡，关掉浅色的白色边晕即可 */
 .dark .globe-veil {
   background: none;
-}
-
-/* 毛玻璃卡片：白色磨砂 → 深蓝磨砂 */
-.dark .hero-glass {
-  background: linear-gradient(
-    160deg,
-    rgba(15, 23, 42, 0.62) 0%,
-    rgba(8, 47, 73, 0.5) 100%
-  );
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  box-shadow:
-    /* 投影收窄：远缘控制在卡片底 +26px 内，避免越过 Hero 底边被硬切成横线 */
-    0 16px 36px -26px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(148, 163, 184, 0.12);
-}
-
-/* 标题：深蓝渐变 → 青白渐变（只覆盖 background-image，
-   避免 background 简写把基础规则的 background-clip:text 重置为 border-box） */
-.dark .hero-title {
-  background-image: linear-gradient(90deg, #f0f9ff, #7dd3fc 55%, #a5b4fc);
-}
-
-/* 描述 / 提示：改为浅色 */
-.dark .hero-desc {
-  color: rgba(226, 232, 240, 0.85);
-}
-.dark .globe-hint {
-  color: #94a3b8;
 }
 
 /* 球体铺到页面顶端后会出现在导航后方，需要一层同色压暗保证导航文字可读。
@@ -691,32 +534,12 @@ button:hover,
   box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
 }
 
-/* 首页"睇下作品"按钮：渐变荧光 + 悬停增强辉光 */
-.hero-cta {
-  background: linear-gradient(120deg, #67e8f9, #38bdf8 55%, #818cf8) !important;
-  color: #04101f !important;
-}
-
-.hero-cta:hover {
-  background: linear-gradient(120deg, #7dd3fc, #4cc3f7 55%, #93a5fd) !important;
-  color: #04101f !important;
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 16px 40px -10px rgba(79, 200, 255, 0.7);
-}
-
 /* ============================================================
    头像呼吸发光动画
    ============================================================ */
 .avatar,
 .profile-img {
   animation: avatarGlow 2.5s ease-in-out infinite;
-}
-
-/* 首页头像保留原有浮动动画，叠加呼吸发光 */
-.hero-avatar {
-  animation: avatarIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both,
-             float 6s ease-in-out 1s infinite,
-             avatarGlow 2.5s ease-in-out 1s infinite;
 }
 
 @keyframes avatarGlow {

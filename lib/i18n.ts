@@ -4,7 +4,7 @@ type Dict = Record<string, string>;
 
 const zh: Dict = {
   // 站点
-  "site.desc": "个人博客：展示视频教程与作品集，支持站内直接播放。",
+  "site.desc": "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
 
   // 导航
   "nav.home": "首页",
@@ -12,8 +12,7 @@ const zh: Dict = {
   "nav.contact": "留言联系",
   "nav.about": "关于",
   "nav.resources": "资源工具",
-  "nav.works": "作品",
-  "nav.worksAll": "全部作品",
+  "nav.works": "YouTube影片",
   "nav.worksVideo": "视频",
   "nav.worksArticle": "文章",
   "nav.publish": "发布作品",
@@ -24,7 +23,7 @@ const zh: Dict = {
   // 首页
   "home.heroTitle": "你好，我是 Brion",
   "home.heroDesc":
-    "专注 PR/AE 与 ComfyUI 开源插件开发、AI、剪辑与全栈技术自学分享。本站仅记录个人创作、开源工具与剪辑学习心得，内容仅供同好交流学习。",
+    "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学分享。这个网站只记录我的个人创作。",
   "home.viewWorks": "查看作品",
   "home.globeHint": "拖动旋转 · 滚轮缩放",
   "home.latestWorks": "最新作品",
@@ -49,9 +48,12 @@ const zh: Dict = {
   "recharge.topup": "充值",
 
   // 关于
-  "about.tagline": "PR/AE 开源插件开发者 · 全栈 · 剪辑思维",
+  "about.manageWorks": "作品管理",
+  "about.worksAnalytics": "作品分析",
+  "about.fansAnalytics": "粉丝分析",
+  "about.tagline": "开源插件开发者 · 全栈 · VPS / AI / 剪片",
   "about.desc":
-    "你好，我是 Brion，专注 PR/AE 与 ComfyUI 开源插件开发、AI、剪辑与全栈技术自学分享。本站仅记录个人创作、开源工具与剪辑学习心得，不提供任何有偿服务、不接单、无商务合作渠道，内容仅供同好交流学习。",
+    "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
   "about.biz1Title": "🎬 技术流剪辑",
   "about.biz1Desc": "剪辑自学笔记，分享叙事镜头、画面剪辑的个人学习思路",
   "about.biz2Title": "🧩 AE / PR 脚本插件",
@@ -79,6 +81,34 @@ const zh: Dict = {
   // 资源工具
   "resources.title": "资源工具",
   "resources.desc": "整理分享海外与国内常用的工具、平台与网站，涵盖 AI、跨境、自媒体、剪辑等领域。",
+
+  // 关注我（YouTube）
+  "follow.title": "关注本站",
+  "follow.views": "总浏览",
+  "follow.viewCount": "浏览次数",
+  "follow.works": "作品",
+  "follow.followers": "关注者",
+  "follow.followersCount": "关注者（{n} 人）",
+  "follow.followSite": "关注本站",
+  "follow.followed": "已关注",
+  "follow.followLogin": "登录后关注",
+  "follow.kuaishou": "快手频道",
+  "follow.subscribe": "订阅频道",
+  "follow.latest": "最新评论",
+  "follow.onWork": "评论于",
+  "follow.commentEmpty": "还没有评论，去作品页抢沙发 →",
+  "follow.goComment": "去评论",
+  "follow.leave": "我要留言",
+  "follow.loading": "加载中…",
+  "stat.views": "浏览",
+  "stat.likes": "点赞",
+  "stat.comments": "评论",
+  "nav.search": "搜索作品",
+
+  // 分享
+  "share.title": "分享",
+  "share.copyLink": "获取链接",
+  "share.x": "X（原 Twitter）",
 
   // 留言联系
   "contact.title": "留言联系",
@@ -269,7 +299,7 @@ const zh: Dict = {
     "授权接口访问异常，通常是本地网络无法连接。请检查网络或配置后重试。",
 
   // 站点标题后缀
-  "site.titleSuffix": "prae 插件与视频教程",
+  "site.titleSuffix": "VPS · AI · 剪片 · 全栈自学",
 
   // 产品区
   "product.sectionTitle": "从想法到可用产品",
@@ -313,6 +343,22 @@ const zh: Dict = {
   "mgmt.enter": "进入",
   "mgmt.currentAccount": "当前登录账号：",
   "mgmt.channel": "渠道：",
+  "mgmt.analyticsTitle": "作品分析",
+  "mgmt.analyticsSubtitle": "各作品的浏览、点赞与评论数据",
+  "mgmt.totalWorks": "作品总数",
+  "mgmt.colWork": "作品",
+  "mgmt.colType": "类型",
+  "mgmt.colStatus": "状态",
+  "mgmt.colViews": "浏览",
+  "mgmt.colLikes": "点赞",
+  "mgmt.colComments": "评论",
+  "mgmt.emptyWorks": "暂无作品数据",
+  "mgmt.backDashboard": "返回创作者中心",
+  "mgmt.fansTitle": "粉丝分析",
+  "mgmt.fansSubtitle": "关注者总数与最新关注列表",
+  "mgmt.totalFans": "关注者总数",
+  "mgmt.latestFans": "最新关注",
+  "mgmt.emptyFans": "暂时还没有关注者",
 
   // 作品管理后台
   "adminWorks.title": "作品管理",
@@ -363,7 +409,7 @@ const zh: Dict = {
 
 const hk: Dict = {
   // 站点
-  "site.desc": "個人網誌：展示教學影片同埋作品集，支持喺網站入面直接播放。",
+  "site.desc": "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
 
   // 导航
   "nav.home": "首頁",
@@ -371,8 +417,7 @@ const hk: Dict = {
   "nav.contact": "留言聯絡",
   "nav.about": "關於",
   "nav.resources": "資源工具",
-  "nav.works": "作品",
-  "nav.worksAll": "全部作品",
+  "nav.works": "YouTube影片",
   "nav.worksVideo": "影片",
   "nav.worksArticle": "文章",
   "nav.publish": "發佈作品",
@@ -383,7 +428,7 @@ const hk: Dict = {
   // 首页
   "home.heroTitle": "你好，我係 Brion",
   "home.heroDesc":
-    "專注 PR/AE 同 ComfyUI 開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作、開源工具同埋剪片學習心得，內容只係供同好交流學習。",
+    "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
   "home.viewWorks": "睇下作品",
   "home.globeHint": "拖曳旋轉 · 滾輪縮放",
   "home.latestWorks": "最新作品",
@@ -408,9 +453,12 @@ const hk: Dict = {
   "recharge.topup": "儲值",
 
   // 关于
-  "about.tagline": "PR/AE 開源插件開發者 · 全棧 · 剪片思維",
+  "about.manageWorks": "作品管理",
+  "about.worksAnalytics": "作品分析",
+  "about.fansAnalytics": "粉絲分析",
+  "about.tagline": "開源插件開發者 · 全棧 · VPS / AI / 剪片",
   "about.desc":
-    "你好，我係 Brion，專注 PR/AE 同 ComfyUI 開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作、開源工具同埋剪片學習心得，唔提供任何有償服務、唔接單、無商業合作渠道，內容只係供同好交流學習。",
+    "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
   "about.biz1Title": "🎬 技術流剪片",
   "about.biz1Desc": "剪片自學筆記，分享敘事鏡頭、畫面剪接嘅個人學習思路",
   "about.biz2Title": "🧩 AE / PR 腳本插件",
@@ -438,6 +486,34 @@ const hk: Dict = {
   // 资源工具
   "resources.title": "資源工具",
   "resources.desc": "整理分享海外同國內常用嘅工具、平台同網站，涵蓋 AI、跨境、自媒體、剪片等領域。",
+
+  // 關注我（YouTube）
+  "follow.title": "關注本站",
+  "follow.views": "總瀏覽",
+  "follow.viewCount": "瀏覽次數",
+  "follow.works": "作品",
+  "follow.followers": "關注者",
+  "follow.followersCount": "關注者（{n} 人）",
+  "follow.followSite": "關注本站",
+  "follow.followed": "已關注",
+  "follow.followLogin": "登入後關注",
+  "follow.kuaishou": "快手頻道",
+  "follow.subscribe": "訂閲頻道",
+  "follow.latest": "最新評論",
+  "follow.onWork": "評論於",
+  "follow.commentEmpty": "仲未有評論，去作品頁搶頭位 →",
+  "follow.goComment": "去評論",
+  "follow.leave": "我要留言",
+  "follow.loading": "載入中…",
+  "stat.views": "瀏覽",
+  "stat.likes": "點讚",
+  "stat.comments": "評論",
+  "nav.search": "搜尋作品",
+
+  // 分享
+  "share.title": "分享",
+  "share.copyLink": "獲取連結",
+  "share.x": "X（原 Twitter）",
 
   // 留言联系
   "contact.title": "留言聯絡",
@@ -628,7 +704,7 @@ const hk: Dict = {
     "授權接口訪問異常，通常係本地網絡連唔到。請檢查網絡或者設定之後再試。",
 
   // 站點標題後綴
-  "site.titleSuffix": "prae 插件同影片教學",
+  "site.titleSuffix": "VPS · AI · 剪片 · 全棧自學",
 
   // 產品區
   "product.sectionTitle": "由諗法到可用產品",
@@ -672,6 +748,22 @@ const hk: Dict = {
   "mgmt.enter": "進入",
   "mgmt.currentAccount": "目前登入帳號：",
   "mgmt.channel": "渠道：",
+  "mgmt.analyticsTitle": "作品分析",
+  "mgmt.analyticsSubtitle": "各作品的瀏覽、點讚與評論數據",
+  "mgmt.totalWorks": "作品總數",
+  "mgmt.colWork": "作品",
+  "mgmt.colType": "類型",
+  "mgmt.colStatus": "狀態",
+  "mgmt.colViews": "瀏覽",
+  "mgmt.colLikes": "點讚",
+  "mgmt.colComments": "評論",
+  "mgmt.emptyWorks": "暫無作品數據",
+  "mgmt.backDashboard": "返回創作者中心",
+  "mgmt.fansTitle": "粉絲分析",
+  "mgmt.fansSubtitle": "關注者總數與最新關注列表",
+  "mgmt.totalFans": "關注者總數",
+  "mgmt.latestFans": "最新關注",
+  "mgmt.emptyFans": "暫時還沒有關注者",
 
   // 作品管理後台
   "adminWorks.title": "作品管理",
@@ -721,15 +813,14 @@ const hk: Dict = {
 };
 
 const en: Dict = {
-  "site.desc": "Personal blog showcasing video tutorials and works, playable right here.",
+  "site.desc": "Sharing VPS tips, residential IP, proxy setup, open-source plugin dev, AI, video editing and self-taught full-stack skills. This site only records my personal creations.",
 
   "nav.home": "Home",
   "nav.product": "Products",
   "nav.contact": "Contact",
   "nav.about": "About",
   "nav.resources": "Resources",
-  "nav.works": "Works",
-  "nav.worksAll": "All Works",
+  "nav.works": "YouTube Videos",
   "nav.worksVideo": "Videos",
   "nav.worksArticle": "Articles",
   "nav.publish": "Publish",
@@ -739,7 +830,7 @@ const en: Dict = {
 
   "home.heroTitle": "Hi, I'm Brion",
   "home.heroDesc":
-    "Focused on PR/AE and ComfyUI open-source plugin development, plus AI, editing and full-stack self-learning sharing. This site only records my personal creations, open-source tools and editing notes — for fellow enthusiasts to learn together.",
+    "Sharing VPS tips, residential IPs, censorship-circumvention setups, open-source plugin development, AI, video editing and full-stack self-learning. This site only records my personal creations.",
   "home.viewWorks": "View Works",
   "home.globeHint": "Drag to rotate · Scroll to zoom",
   "home.latestWorks": "Latest Works",
@@ -764,9 +855,12 @@ const en: Dict = {
     "Open to enterprise teams, individuals, educational institutions and developer communities — contact support to confirm plans and offers.",
   "recharge.topup": "Top-up",
 
-  "about.tagline": "PR/AE open-source plugin developer · Full-stack · Editing mindset",
+  "about.manageWorks": "Works Admin",
+  "about.worksAnalytics": "Works Analytics",
+  "about.fansAnalytics": "Fans Analytics",
+  "about.tagline": "Open-source plugin developer · Full-stack · VPS / AI / video editing",
   "about.desc":
-    "Hi, I'm Brion, focused on PR/AE and ComfyUI open-source plugin development, plus AI, editing and full-stack self-learning sharing. This site only records my personal creations, open-source tools and editing learning notes — no paid services, no commissions, no business cooperation. Content is for fellow enthusiasts to learn together.",
+    "Sharing VPS tips, residential IP, proxy setup, open-source plugin dev, AI, video editing and self-taught full-stack skills. This site only records my personal creations.",
   "about.biz1Title": "🎬 Technical Editing",
   "about.biz1Desc": "Self-study notes on editing: sharing personal thoughts on narrative shots and visual editing.",
   "about.biz2Title": "🧩 AE / PR Scripts & Plugins",
@@ -793,6 +887,34 @@ const en: Dict = {
   // Resources
   "resources.title": "Resources",
   "resources.desc": "Curated collection of overseas and domestic tools, platforms and websites — covering AI, cross-border e-commerce, self-media, editing and more.",
+
+  // Follow me (YouTube)
+  "follow.title": "Follow this site",
+  "follow.views": "Total views",
+  "follow.viewCount": "Views",
+  "follow.works": "Works",
+  "follow.followers": "Followers",
+  "follow.followersCount": "Followers ({n})",
+  "follow.followSite": "Follow",
+  "follow.followed": "Following",
+  "follow.followLogin": "Log in to follow",
+  "follow.kuaishou": "Kuaishou Channel",
+  "follow.subscribe": "Subscribe",
+  "follow.latest": "Latest comments",
+  "follow.onWork": "on",
+  "follow.commentEmpty": "No comments yet — be the first!",
+  "follow.goComment": "Join the discussion",
+  "follow.leave": "Leave a message",
+  "follow.loading": "Loading…",
+  "stat.views": "views",
+  "stat.likes": "likes",
+  "stat.comments": "comments",
+  "nav.search": "Search works",
+
+  // Share
+  "share.title": "Share",
+  "share.copyLink": "Copy link",
+  "share.x": "X (formerly Twitter)",
 
   "contact.title": "Contact",
   "contact.desc":
@@ -971,7 +1093,7 @@ const en: Dict = {
   "oauth.oauth_fail":
     "Authorization API error, usually because the local network cannot reach the OAuth provider. Check your network or config and retry.",
 
-  "site.titleSuffix": "prae Plugins & Video Tutorials",
+  "site.titleSuffix": "VPS · AI · Video & Full-stack",
 
   "product.sectionTitle": "From Idea to Working Product",
   "product.sectionDesc":
@@ -1012,6 +1134,22 @@ const en: Dict = {
   "mgmt.enter": "Enter",
   "mgmt.currentAccount": "Current account:",
   "mgmt.channel": "Channel:",
+  "mgmt.analyticsTitle": "Works Analytics",
+  "mgmt.analyticsSubtitle": "Views, likes and comments for each work",
+  "mgmt.totalWorks": "Total Works",
+  "mgmt.colWork": "Work",
+  "mgmt.colType": "Type",
+  "mgmt.colStatus": "Status",
+  "mgmt.colViews": "Views",
+  "mgmt.colLikes": "Likes",
+  "mgmt.colComments": "Comments",
+  "mgmt.emptyWorks": "No work data yet",
+  "mgmt.backDashboard": "Back to Creator Center",
+  "mgmt.fansTitle": "Fans Analytics",
+  "mgmt.fansSubtitle": "Total followers and latest follows",
+  "mgmt.totalFans": "Total Followers",
+  "mgmt.latestFans": "Latest Followers",
+  "mgmt.emptyFans": "No followers yet",
 
   "adminWorks.title": "Manage Works",
   "adminWorks.refresh": "Refresh",

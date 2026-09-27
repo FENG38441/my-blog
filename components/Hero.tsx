@@ -1,26 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
-import { FaArrowRight } from "react-icons/fa";
+import type { ReactNode } from "react";
 import { useI18n } from "@/components/LanguageProvider";
 import GlobeScene from "@/components/GlobeScene";
 
 interface HeroProps {
-  title: string;
-  desc: string;
-  cta: string;
-  ctaHref: string;
-  avatar: string;
+  children?: ReactNode;
 }
 
-export default function Hero({
-  title,
-  desc,
-  cta,
-  ctaHref,
-  avatar,
-}: HeroProps) {
+export default function Hero({ children }: HeroProps) {
   const { t } = useI18n();
   return (
     <section className="hero-globe" aria-label={t("hero.siteIntro")}>
@@ -32,38 +20,9 @@ export default function Hero({
       {/* 边缘渐隐遮罩，让地球与深色背景融为一体 */}
       <div className="globe-veil" aria-hidden="true" />
 
-      {/* 毛玻璃信息卡片 */}
+      {/* 左侧栏：关注本站卡，位于地球左手边 */}
       <div className="hero-globe-inner">
-        <div className="hero-glass">
-          <Link
-            href={ctaHref}
-            className="hero-avatar"
-            aria-label={cta}
-            title={cta}
-          >
-            <Image
-              src={avatar}
-              alt=""
-              width={64}
-              height={64}
-              className="rounded-full object-cover w-14 h-14 sm:w-[72px] sm:h-[72px] md:w-[88px] md:h-[88px]"
-              priority
-            />
-          </Link>
-
-          <h1 className="hero-title">{title}</h1>
-
-          <p className="hero-desc">{desc}</p>
-
-          <Link href={ctaHref} className="hero-cta">
-            {cta}
-            <FaArrowRight className="hero-cta-icon w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </Link>
-
-          <p className="globe-hint" aria-hidden="true">
-            {t("home.globeHint")}
-          </p>
-        </div>
+        <div className="hero-side">{children}</div>
       </div>
     </section>
   );

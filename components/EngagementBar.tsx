@@ -18,6 +18,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
   const { t } = useI18n();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
+  const [views, setViews] = useState<number | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [comment, setComment] = useState("");
   const [authed, setAuthed] = useState<null | { visitor: boolean }>(null);
@@ -34,6 +35,14 @@ export default function EngagementBar({ workId }: { workId: string }) {
       .then((d) => {
         setLiked(!!d.liked);
         setLikeCount(d.count || 0);
+      })
+      .catch(() => {});
+
+    // 打开详情页即记录一次浏览（服务端按 cookie 去重），并回显浏览次数
+    fetch(`/api/works/${workId}/view`, { method: "POST" })
+      .then((r) => r.json() as Promise<{ views?: number }>)
+      .then((d) => {
+        if (typeof d.views === "number") setViews(d.views);
       })
       .catch(() => {});
 
@@ -84,7 +93,19 @@ export default function EngagementBar({ workId }: { workId: string }) {
 
   return (
     <div className="mt-8 bg-white rounded-xl shadow p-4 sm:p-6">
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex flex-wrap items-center gap-4 mb-6">
+        {views !== null && (
+          <span
+            className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium bg-gray-100 text-gray-700"
+            title={t("stat.views")}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            {t("stat.views")} {views.toLocaleString()}
+          </span>
+        )}
         <button
           onClick={toggleLike}
           className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${

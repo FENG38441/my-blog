@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Article } from "@/lib/data";
 import { useI18n } from "@/components/LanguageProvider";
+import WorkStats from "@/components/WorkStats";
+import ShareMenu from "@/components/ShareMenu";
 
 interface Props {
   article: Article;
@@ -51,6 +53,13 @@ export default function ArticleCard({ article }: Props) {
             ))}
           </div>
         )}
+        <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between gap-2">
+          <WorkStats workId={article.id} />
+          <ShareMenu
+            path={`/works/articles/${article.slug}`}
+            title={article.title}
+          />
+        </div>
       </div>
     </Link>
   );

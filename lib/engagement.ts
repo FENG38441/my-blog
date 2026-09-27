@@ -1,4 +1,5 @@
 import { storage } from "@/lib/db";
+import { getVideosAsync, getArticles } from "@/lib/data";
 
 // Node.js built-ins - only available in Node.js runtime, not in Edge/Workers
 let _fs: typeof import("fs") | null = null;
@@ -43,9 +44,46 @@ export interface Comment {
 interface WorkEngagement {
   likes: string[]; // 点赞用户的 GitHub login（唯一）
   comments: Comment[];
+  views?: number; // 浏览次数（匿名计数）
 }
 
 type EngagementStore = Record<string, WorkEngagement>;
+
+/* ---------------- 本站关注者（本地 JSON 回退） ---------------- */
+
+interface Follower {
+  login: string;
+  name: string;
+  avatar: string;
+  createdAt: string;
+}
+
+function getFollowsFilePath() {
+  return getPath()!.join(getProjectRoot(), "data", "follows.json");
+}
+
+function readFollowsLocal(): Follower[] {
+  if (!ensureNodeModules()) return [];
+  try {
+    if (!(getFs()?.existsSync(getFollowsFilePath()) ?? false)) return [];
+    const raw = JSON.parse(getFs()!.readFileSync(getFollowsFilePath(), "utf-8"));
+    return Array.isArray(raw?.followers) ? raw.followers : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeFollowsLocal(followers: Follower[]) {
+  try {
+    if (!ensureNodeModules()) return;
+    const fp = getFollowsFilePath();
+    const dir = getPath()!.dirname(fp);
+    if (!(getFs()?.existsSync(dir) ?? false)) getFs()?.mkdirSync(dir, { recursive: true });
+    getFs()!.writeFileSync(fp, JSON.stringify({ followers }, null, 2), "utf-8");
+  } catch {
+    // workerd 沙箱不可写：以 D1 为准
+  }
+}
 
 function getFilePath() {
   return getPath()!.join(getProjectRoot(), "data", "engagement.json");
@@ -77,7 +115,8 @@ function writeLocal(store: EngagementStore) {
 }
 
 function ensureLocal(store: EngagementStore, workId: string): WorkEngagement {
-  if (!store[workId]) store[workId] = { likes: [], comments: [] };
+  if (!store[workId]) store[workId] = { likes: [], comments: [], views: 0 };
+  if (typeof store[workId].views !== "number") store[workId].views = 0;
   return store[workId];
 }
 
@@ -300,4 +339,283 @@ async function addCommentD1(workId: string, c: Comment) {
     )
     .bind(c.id, workId, c.login, c.name, c.avatar, c.content, createdAt)
     .run();
+}
+
+/* ---------------- 浏览次数 ---------------- */
+
+/** 记录一次浏览（D1 环境写 work_views 表，本地环境写 JSON） */
+export async function recordViewAsync(workId: string): Promise<number> {
+  if (storage.useD1) {
+    try {
+      const db = storage.db!;
+      await db
+        .prepare(
+          `INSERT INTO work_views(work_id,count,updated_at) VALUES (?1,1,?2)
+           ON CONFLICT(work_id) DO UPDATE SET count = count + 1, updated_at = ?2`
+        )
+        .bind(workId, new Date().toISOString())
+        .run();
+      const rows = (
+        await db
+          .prepare("SELECT count FROM work_views WHERE work_id = ?1")
+          .bind(workId)
+          .all<{ count: number }>()
+      ).results;
+      return rows[0]?.count ?? 0;
+    } catch (e) {
+      console.warn("[D1] recordView 失败：", e);
+      return 0;
+    }
+  }
+  const store = readLocal();
+  const eng = ensureLocal(store, workId);
+  eng.views = (eng.views ?? 0) + 1;
+  writeLocal(store);
+  return eng.views ?? 0;
+}
+
+/** 获取单个作品浏览次数 */
+export async function getWorkViewsAsync(workId: string): Promise<number> {
+  if (storage.useD1) {
+    try {
+      const db = storage.db!;
+      const rows = (
+        await db
+          .prepare("SELECT count FROM work_views WHERE work_id = ?1")
+          .bind(workId)
+          .all<{ count: number }>()
+      ).results;
+      return rows[0]?.count ?? 0;
+    } catch (e) {
+      console.warn("[D1] getWorkViews 失败：", e);
+    }
+  }
+  return readLocal()[workId]?.views ?? 0;
+}
+
+export interface WorkStats {
+  views: number;
+  likes: number;
+  comments: number;
+}
+
+/** 全站作品互动统计（卡片批量展示用）：workId → { views, likes, comments } */
+export async function getAllWorkStatsAsync(): Promise<Record<string, WorkStats>> {
+  const result: Record<string, WorkStats> = {};
+  if (storage.useD1) {
+    try {
+      const db = storage.db!;
+      const views = (
+        await db.prepare("SELECT work_id, count FROM work_views").all<{ work_id: string; count: number }>()
+      ).results;
+      const likes = (
+        await db.prepare("SELECT work_id, COUNT(*) AS n FROM likes GROUP BY work_id").all<{ work_id: string; n: number }>()
+      ).results;
+      const comments = (
+        await db.prepare("SELECT work_id, COUNT(*) AS n FROM comments GROUP BY work_id").all<{ work_id: string; n: number }>()
+      ).results;
+      for (const v of views) result[v.work_id] = { views: v.count, likes: 0, comments: 0 };
+      for (const l of likes) {
+        result[l.work_id] = result[l.work_id] ?? { views: 0, likes: 0, comments: 0 };
+        result[l.work_id].likes = l.n;
+      }
+      for (const c of comments) {
+        result[c.work_id] = result[c.work_id] ?? { views: 0, likes: 0, comments: 0 };
+        result[c.work_id].comments = c.n;
+      }
+      return result;
+    } catch (e) {
+      console.warn("[D1] getAllWorkStats 失败：", e);
+    }
+  }
+  const store = readLocal();
+  for (const [workId, eng] of Object.entries(store)) {
+    result[workId] = {
+      views: eng.views ?? 0,
+      likes: eng.likes.length,
+      comments: eng.comments.length,
+    };
+  }
+  return result;
+}
+
+/* ---------------- 本站关注者 ---------------- */
+
+export interface FollowInfo {
+  count: number;
+  following: boolean;
+}
+
+/** 获取关注者数量 + 当前用户是否已关注 */
+export async function getFollowInfoAsync(login?: string): Promise<FollowInfo> {
+  if (storage.useD1) {
+    try {
+      const db = storage.db!;
+      const rows = (
+        await db.prepare("SELECT login FROM follows").all<{ login: string }>()
+      ).results;
+      return {
+        count: rows.length,
+        following: !!login && rows.some((r) => r.login === login),
+      };
+    } catch (e) {
+      console.warn("[D1] getFollowInfo 失败：", e);
+    }
+  }
+  const followers = readFollowsLocal();
+  return {
+    count: followers.length,
+    following: !!login && followers.some((f) => f.login === login),
+  };
+}
+
+export interface FollowerPublic {
+  login: string;
+  name: string;
+  avatar: string;
+}
+
+/** 获取关注者公开列表（最新在前，最多 limit 条），头像墙展示用 */
+export async function getFollowersListAsync(limit = 24): Promise<FollowerPublic[]> {
+  if (storage.useD1) {
+    try {
+      const rows = (
+        await storage.db!
+          .prepare("SELECT login, name, avatar FROM follows ORDER BY created_at DESC LIMIT ?1")
+          .bind(limit)
+          .all<{ login: string; name: string; avatar: string }>()
+      ).results;
+      return rows;
+    } catch (e) {
+      console.warn("[D1] getFollowersList 失败：", e);
+    }
+  }
+  return readFollowsLocal()
+    .slice()
+    .reverse()
+    .slice(0, limit)
+    .map(({ login, name, avatar }) => ({ login, name, avatar }));
+}
+
+/** 切换关注状态（已关注 → 取消关注；未关注 → 关注） */
+export async function toggleFollowAsync(
+  login: string,
+  name: string,
+  avatar: string
+): Promise<FollowInfo> {
+  if (storage.useD1) {
+    const db = storage.db!;
+    const existing = (
+      await db.prepare("SELECT login FROM follows WHERE login = ?1").bind(login).all<{ login: string }>()
+    ).results;
+    if (existing.length === 0) {
+      await db
+        .prepare("INSERT OR IGNORE INTO follows(login,name,avatar,created_at) VALUES (?1,?2,?3,?4)")
+        .bind(login, name, avatar, new Date().toISOString())
+        .run();
+    } else {
+      await db.prepare("DELETE FROM follows WHERE login = ?1").bind(login).run();
+    }
+    return getFollowInfoAsync(login);
+  }
+  let followers = readFollowsLocal();
+  const idx = followers.findIndex((f) => f.login === login);
+  if (idx >= 0) followers.splice(idx, 1);
+  else
+    followers = [
+      ...followers,
+      { login, name, avatar, createdAt: new Date().toISOString() },
+    ];
+  writeFollowsLocal(followers);
+  return {
+    count: followers.length,
+    following: followers.some((f) => f.login === login),
+  };
+}
+
+/* ---------------- 最新评论（跨作品） ---------------- */
+
+export interface LatestComment extends Comment {
+  workId: string;
+  workTitle: string;
+  workType: "video" | "article";
+  workSlug: string | null;
+  /** 评论所属作品的前台链接 */
+  href: string;
+}
+
+/** 获取全站最新评论（带作品信息，供首页展示） */
+export async function getLatestCommentsAsync(limit = 5): Promise<LatestComment[]> {
+  if (storage.useD1) {
+    try {
+      const db = storage.db!;
+      const rows = (
+        await db
+          .prepare(
+            `SELECT c.id, c.work_id, c.login, c.name, c.avatar, c.content, c.created_at,
+                    w.title AS work_title, w.type AS work_type, w.slug AS work_slug
+             FROM comments c JOIN works w ON w.id = c.work_id
+             ORDER BY c.created_at DESC LIMIT ?1`
+          )
+          .bind(limit)
+          .all<{
+            id: string;
+            work_id: string;
+            login: string;
+            name: string;
+            avatar: string;
+            content: string;
+            created_at: string;
+            work_title: string;
+            work_type: string;
+            work_slug: string | null;
+          }>()
+      ).results;
+      return rows.map((r) => ({
+        id: r.id,
+        login: r.login,
+        name: r.name,
+        avatar: r.avatar,
+        content: r.content,
+        date: r.created_at.slice(0, 10),
+        workId: r.work_id,
+        workTitle: r.work_title,
+        workType: (r.work_type === "article" ? "article" : "video") as "video" | "article",
+        workSlug: r.work_slug,
+        href:
+          r.work_type === "article" && r.work_slug
+            ? `/works/articles/${r.work_slug}`
+            : `/videos/${r.work_id}`,
+      }));
+    } catch (e) {
+      console.warn("[D1] getLatestComments 失败：", e);
+      return [];
+    }
+  }
+  // 本地 JSON 回退：从 engagement + lib/data 组装
+  const store = readLocal();
+  const [videos, articles] = await Promise.all([
+    getVideosAsync(),
+    Promise.resolve(getArticles()),
+  ]);
+  const titleOf = new Map<string, { title: string; type: "video" | "article"; slug: string | null }>();
+  for (const v of videos) titleOf.set(v.id, { title: v.title, type: "video", slug: null });
+  for (const a of articles)
+    titleOf.set(a.id, { title: a.title, type: "article", slug: a.slug });
+  const all: LatestComment[] = [];
+  for (const [workId, eng] of Object.entries(store)) {
+    const meta = titleOf.get(workId);
+    if (!meta) continue;
+    for (const c of eng.comments) {
+      all.push({
+        ...c,
+        workId,
+        workTitle: meta.title,
+        workType: meta.type,
+        workSlug: meta.slug,
+        href: meta.type === "article" && meta.slug ? `/works/articles/${meta.slug}` : `/videos/${workId}`,
+      });
+    }
+  }
+  return all.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Video } from "@/lib/data";
+import WorkStats from "@/components/WorkStats";
 
 export default function VideoCard({ video }: { video: Video }) {
   return (
@@ -27,6 +28,9 @@ export default function VideoCard({ video }: { video: Video }) {
         <p className="text-xs sm:text-sm text-gray-600 mt-2 line-clamp-2 leading-relaxed">
           {video.description}
         </p>
+        <div className="mt-3 pt-3 border-t border-gray-100">
+          <WorkStats workId={video.id} />
+        </div>
       </div>
     </Link>
   );

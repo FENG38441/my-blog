@@ -7,12 +7,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 
 const links = [
-  { href: "/contact", key: "nav.contact" },
+  // 留言联系入口暂时隐藏，需要时恢复此行
+  // { href: "/contact", key: "nav.contact" },
   { href: "/about", key: "nav.about" },
-] as const;
-
-const worksMenu = [
-  { href: "/works", key: "nav.worksAll" },
 ] as const;
 
 interface Visitor {
@@ -25,11 +22,9 @@ interface Visitor {
 
 export default function Navbar() {
   const { t, locale, setLocale } = useI18n();
-  const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [worksMobileOpen, setWorksMobileOpen] = useState(false);
   const [langMobileOpen, setLangMobileOpen] = useState(false);
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
@@ -188,6 +183,15 @@ export default function Navbar() {
     reloadCurrentPage(href);
   };
 
+  // 站内搜索：提交后整页跳转到作品页并带入搜索词
+  const submitSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const input = e.currentTarget.elements.namedItem("q") as HTMLInputElement | null;
+    const q = input?.value.trim();
+    if (!q) return;
+    window.location.assign("/works?q=" + encodeURIComponent(q));
+  };
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-colors ${
@@ -218,59 +222,15 @@ export default function Navbar() {
             {t("nav.home")}
           </Link>
 
+          {/* 产品入口暂时隐藏，需要时恢复此段
           <Link href="/#product" onClick={(e) => handleNavClick(e, "/#product")} className="hover:text-primary transition-colors">
             {t("nav.product")}
           </Link>
+          */}
 
-          <div
-            className="relative"
-            onMouseEnter={() => setOpen(true)}
-            onMouseLeave={() => setOpen(false)}
-          >
-            <Link
-              href="/works"
-              onClick={(e) => handleNavClick(e, "/works")}
-              className="hover:text-primary transition-colors"
-            >
-              {t("nav.works")}
-            </Link>
-            {open && (
-              <div className="absolute top-full left-0 pt-2 z-50">
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 py-2 w-32">
-                  {worksMenu.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={(e) => handleNavClick(e, item.href)}
-                      className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary transition-colors"
-                    >
-                      {t(item.key)}
-                    </Link>
-                  ))}
-
-                  {creator && (
-                    <>
-                      <div className="border-t my-1" />
-                        <Link
-                          href="/mgmt-7f3a-9b2c/works"
-                          onClick={(e) => handleNavClick(e, "/mgmt-7f3a-9b2c/works")}
-                          className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                      >
-                        作品管理
-                      </Link>
-                        <Link
-                          href="/publish"
-                          onClick={(e) => handleNavClick(e, "/publish")}
-                          className="block px-4 py-2 text-sm text-primary font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                      >
-                        {t("nav.publish")}
-                      </Link>
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
+          <Link href="/works" onClick={(e) => handleNavClick(e, "/works")} className="hover:text-primary transition-colors">
+            {t("nav.works")}
+          </Link>
 
           <Link href="/resources" onClick={(e) => handleNavClick(e, "/resources")} className="hover:text-primary transition-colors">
             {t("nav.resources")}
@@ -286,6 +246,16 @@ export default function Navbar() {
               {t(l.key)}
             </Link>
           ))}
+          {/* 站内搜索（lg 起显示，避免中等宽度溢出） */}
+          <form onSubmit={submitSearch} className="hidden lg:flex items-center">
+            <input
+              type="search"
+              name="q"
+              placeholder={t("nav.search")}
+              className="w-24 focus:w-40 transition-all border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 text-xs bg-transparent text-gray-700 dark:text-gray-300 placeholder:text-gray-400 focus:outline-none focus:border-primary"
+            />
+          </form>
+
           {/* 暗色模式切换 */}
           <button
             onClick={toggleDark}
@@ -484,6 +454,26 @@ export default function Navbar() {
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             <div className="flex flex-col py-2 px-2">
+              {/* 站内搜索 */}
+              <form onSubmit={submitSearch} className="flex items-center gap-2 p-2 pb-3">
+                <input
+                  type="search"
+                  name="q"
+                  placeholder={t("nav.search")}
+                  className="flex-1 min-w-0 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm bg-transparent text-gray-800 dark:text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-primary"
+                />
+                <button
+                  type="submit"
+                  aria-label={t("nav.search")}
+                  className="shrink-0 inline-flex items-center justify-center p-2.5 rounded-lg bg-primary text-white hover:opacity-90 active:opacity-80 transition-opacity"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <path strokeLinecap="round" d="M21 21l-4.35-4.35" />
+                  </svg>
+                </button>
+              </form>
+
               {/* 基础链接 */}
               <NavBtn
                 label={t("nav.home")}
@@ -491,67 +481,28 @@ export default function Navbar() {
                 first
               />
 
+              {/* 产品入口暂时隐藏，需要时恢复此段
               <NavBtn
                 label={t("nav.product")}
                 onClick={() => go("/#product")}
               />
+              */}
 
-              {/* 作品 - 可展开 */}
-              <button
-                onClick={() => setWorksMobileOpen((v) => !v)}
-                className="flex items-center justify-between px-4 py-3.5 text-left text-base text-gray-800 font-medium hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors"
-              >
-                <span>{t("nav.works")}</span>
-                <svg
-                  className={`w-4 h-4 text-gray-500 transition-transform ${
-                    worksMobileOpen ? "rotate-180" : ""
-                  }`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {worksMobileOpen && (
-                <div className="pl-4 pb-2">
-                  {worksMenu.map((item) => (
-                    <button
-                      key={item.href}
-                      onClick={() => go(item.href)}
-                      className="w-full block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors text-left"
-                    >
-                      {t(item.key)}
-                    </button>
-                  ))}
-                  {creator && (
-                    <>
-                      <div className="border-t mx-4 my-2" />
-                      <button
-                        onClick={() => go("/mgmt-7f3a-9b2c/works")}
-                        className="w-full block px-4 py-3 text-sm text-primary font-semibold hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors text-left"
-                      >
-                        作品管理
-                      </button>
-                      <button
-                        onClick={() => go("/publish")}
-                        className="w-full block px-4 py-3 text-sm text-primary font-semibold hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors text-left"
-                      >
-                        {t("nav.publish")}
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
+              <NavBtn
+                label={t("nav.works")}
+                onClick={() => go("/works")}
+              />
 
               <NavBtn
                 label={t("nav.resources")}
                 onClick={() => go("/resources")}
               />
+              {/* 留言联系入口暂时隐藏，需要时恢复此段
               <NavBtn
                 label={t("nav.contact")}
                 onClick={() => go("/contact")}
               />
+              */}
               <NavBtn
                 label={t("nav.about")}
                 onClick={() => go("/about")}

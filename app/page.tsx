@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import ContactClient from "@/components/ContactClient";
+import FollowSection from "@/components/FollowSection";
 import ProductSection from "@/components/ProductSection";
 import RechargeService from "@/components/RechargeService";
-import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,25 +28,27 @@ const websiteJsonLd = {
 };
 
 export default async function HomePage() {
-  const t = await getT();
-
   return (
     <div className="space-y-6 sm:space-y-8">
-      <Hero
-        title={t("home.heroTitle")}
-        desc={t("home.heroDesc")}
-        cta={t("home.viewWorks")}
-        ctaHref="/works"
-        avatar="https://picsum.photos/seed/avatar/200/200"
-      />
+      <Hero>
+        {/* 桌面端：关注本站卡移入首屏，地球左手边（移动端 Hero 隐藏左侧栏） */}
+        <div className="hidden md:block">
+          <FollowSection />
+        </div>
+      </Hero>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-3">
           <ProductSection compact />
         </div>
-        <div className="lg:col-span-2">
+        <div id="contact" className="lg:col-span-2">
           <ContactClient />
         </div>
+      </div>
+
+      {/* 移动端：首屏只显示全屏地球，关注本站卡保留在原位置 */}
+      <div className="md:hidden">
+        <FollowSection />
       </div>
 
       <RechargeService />
