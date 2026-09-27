@@ -33,10 +33,6 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-      />
       <Hero
         title={t("home.heroTitle")}
         desc={t("home.heroDesc")}
@@ -44,8 +40,6 @@ export default async function HomePage() {
         ctaHref="/works"
         avatar="https://picsum.photos/seed/avatar/200/200"
       />
-
-      <RechargeService />
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-3">
@@ -55,6 +49,15 @@ export default async function HomePage() {
           <ContactClient />
         </div>
       </div>
+
+      <RechargeService />
+
+      {/* JSON-LD 放在最后：space-y-* 会给非首个子元素加 margin-top，
+          若放在最前会把 Hero 挤成"非首个"，从而覆盖掉 .hero-globe 的负外边距 */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
     </div>
   );
 }

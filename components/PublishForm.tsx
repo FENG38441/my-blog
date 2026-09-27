@@ -348,7 +348,15 @@ export default function PublishForm() {
             </label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="border border-gray-300 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-primary flex flex-col">
-                <div className="flex items-center gap-1 px-2 py-1.5 bg-gray-50 border-b border-gray-200">
+                <textarea
+                  ref={contentRef}
+                  value={form.content}
+                  onChange={(e) => set("content", e.target.value)}
+                  placeholder={t("publish.contentPh")}
+                  rows={10}
+                  className="w-full flex-1 min-h-[16rem] px-3 py-2 text-sm sm:text-base focus:outline-none resize-y"
+                />
+                <div className="flex items-center gap-1 px-2 py-1.5 bg-gray-50 border-t border-gray-200">
                   <button
                     type="button"
                     onClick={() => imageInputRef.current?.click()}
@@ -365,14 +373,6 @@ export default function PublishForm() {
                     onChange={handleImageUpload}
                   />
                 </div>
-                <textarea
-                  ref={contentRef}
-                  value={form.content}
-                  onChange={(e) => set("content", e.target.value)}
-                  placeholder={t("publish.contentPh")}
-                  rows={10}
-                  className="w-full flex-1 min-h-[16rem] px-3 py-2 text-sm sm:text-base focus:outline-none resize-y"
-                />
               </div>
               <div className="border border-gray-200 rounded-md bg-white min-h-[16rem] max-h-[40rem] overflow-auto">
                 <div className="px-2 py-1.5 bg-gray-50 border-b border-gray-200 text-xs text-gray-500">

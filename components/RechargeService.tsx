@@ -91,9 +91,80 @@ export default async function RechargeService() {
       aria-labelledby="recharge-title"
       className="w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,45%)_minmax(0,55%)]">
-        {/* 左侧视觉：纯 CSS/SVG 绘制，高度随右侧内容自动适应 */}
-        <div className="relative flex h-full min-h-[220px] items-center justify-center overflow-hidden p-6 sm:min-h-[260px]">
+      {/* 文案 55% 在左、视觉 45% 在右（与互换前视觉占宽一致） */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,55%)_minmax(0,45%)]">
+        {/* 文案在左：占满左栏宽度减少留白，要点用双列网格填充横向空间 */}
+      <div className="flex flex-col justify-center p-5 sm:p-7 lg:p-10 xl:p-12">
+        <div className="w-full">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary lg:text-sm">
+            {t("recharge.eyebrow")}
+          </p>
+          <h2
+            id="recharge-title"
+            className="mt-2 text-xl font-bold text-gray-900 dark:text-gray-100 sm:text-2xl lg:text-3xl"
+          >
+            {t("recharge.title")}
+          </h2>
+
+          <div className="mt-4 flex flex-wrap gap-2 lg:mt-5">
+            {(
+              [
+                "recharge.badge1",
+                "recharge.badge2",
+                "recharge.badge3",
+                "recharge.badge4",
+              ] as const
+            ).map((key) => (
+              <span
+                key={key}
+                className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700 lg:px-4 lg:py-1.5 lg:text-sm dark:border-gray-600 dark:bg-gray-700/40 dark:text-gray-200"
+              >
+                {t(key)}
+              </span>
+            ))}
+          </div>
+
+          {/* 核心卖点：带对勾的要点，双列网格填满横向空间 */}
+          <ul className="mt-4 grid gap-x-6 gap-y-2.5 text-sm leading-relaxed text-gray-600 sm:grid-cols-2 lg:mt-5 lg:gap-x-8 lg:gap-y-3 lg:text-base dark:text-gray-400">
+            {(
+              [
+                "recharge.point1",
+                "recharge.point2",
+                "recharge.point3",
+                "recharge.point4",
+              ] as const
+            ).map((key) => (
+              <li key={key} className="flex items-start gap-2.5">
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden
+                  className="mt-1 h-4 w-4 shrink-0 text-primary lg:mt-1.5 lg:h-5 lg:w-5"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <span>{t(key)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-3 text-xs text-gray-400 lg:mt-4 lg:text-sm dark:text-gray-500">
+            {t("recharge.audience")}
+          </p>
+
+          <p className="mt-5 rounded-md bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-700 lg:px-4 lg:py-3 dark:bg-amber-900/20 dark:text-amber-300">
+            {t("recharge.note")}
+          </p>
+        </div>
+      </div>
+
+      {/* 右侧视觉：纯 CSS/SVG 绘制，高度随左侧内容自动适应。
+          移动端单列时用 order-first 保持视觉在上，lg 恢复 DOM 顺序（文案左、视觉右） */}
+      <div className="relative order-first flex h-full min-h-[220px] items-center justify-center overflow-hidden p-6 sm:min-h-[260px] lg:order-none">
           <div
             aria-hidden
             className="absolute inset-0 bg-[radial-gradient(120%_120%_at_25%_0%,#1a2c5e_0%,#0c1530_55%,#05080f_100%)]"
@@ -152,75 +223,6 @@ export default async function RechargeService() {
                 {t("recharge.topup")}
               </span>
             </Phone>
-          </div>
-        </div>
-
-        {/* 右侧文案：占满右栏宽度减少留白，要点用双列网格填充横向空间 */}
-        <div className="flex flex-col justify-center p-5 sm:p-7 lg:p-10 xl:p-12">
-          <div className="w-full">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary lg:text-sm">
-              {t("recharge.eyebrow")}
-            </p>
-            <h2
-              id="recharge-title"
-              className="mt-2 text-xl font-bold text-gray-900 dark:text-gray-100 sm:text-2xl lg:text-3xl"
-            >
-              {t("recharge.title")}
-            </h2>
-
-            <div className="mt-4 flex flex-wrap gap-2 lg:mt-5">
-              {(
-                [
-                  "recharge.badge1",
-                  "recharge.badge2",
-                  "recharge.badge3",
-                  "recharge.badge4",
-                ] as const
-              ).map((key) => (
-                <span
-                  key={key}
-                  className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700 lg:px-4 lg:py-1.5 lg:text-sm dark:border-gray-600 dark:bg-gray-700/40 dark:text-gray-200"
-                >
-                  {t(key)}
-                </span>
-              ))}
-            </div>
-
-            {/* 核心卖点：带对勾的要点，双列网格填满横向空间 */}
-            <ul className="mt-4 grid gap-x-6 gap-y-2.5 text-sm leading-relaxed text-gray-600 sm:grid-cols-2 lg:mt-5 lg:gap-x-8 lg:gap-y-3 lg:text-base dark:text-gray-400">
-              {(
-                [
-                  "recharge.point1",
-                  "recharge.point2",
-                  "recharge.point3",
-                  "recharge.point4",
-                ] as const
-              ).map((key) => (
-                <li key={key} className="flex items-start gap-2.5">
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    aria-hidden
-                    className="mt-1 h-4 w-4 shrink-0 text-primary lg:mt-1.5 lg:h-5 lg:w-5"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span>{t(key)}</span>
-                </li>
-              ))}
-            </ul>
-
-            <p className="mt-3 text-xs text-gray-400 lg:mt-4 lg:text-sm dark:text-gray-500">
-              {t("recharge.audience")}
-            </p>
-
-            <p className="mt-5 rounded-md bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-700 lg:px-4 lg:py-3 dark:bg-amber-900/20 dark:text-amber-300">
-              {t("recharge.note")}
-            </p>
           </div>
         </div>
       </div>

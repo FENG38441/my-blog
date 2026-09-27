@@ -49,7 +49,7 @@ const PRODUCTS: ProductItem[] = [
       { zh: "视听语言", hk: "視聽語言", en: "Audiovisual language" },
       { zh: "创作策略", hk: "創作策略", en: "Creation strategy" },
     ],
-    link: "https://github.com/Vvv1940905115",
+    link: "https://github.com/Vvv1940905115/skill-update",
     terminalTitle: "ll-video-decomposer",
     backTitle: "workflow.json",
     backCode: "evidence → analysis → report",

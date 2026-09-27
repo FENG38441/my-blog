@@ -57,7 +57,7 @@ export default function WorksPageClient({ works }: Props) {
 
   if (works.length === 0) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 sm:p-10 text-center text-gray-500 dark:text-gray-400">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-6 sm:p-10 text-center text-gray-500 dark:text-gray-400">
         {t("works.empty")}
       </div>
     );
@@ -126,7 +126,7 @@ export default function WorksPageClient({ works }: Props) {
 
       {/* 结果列表 */}
       {paged.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 sm:p-10 text-center text-gray-500 dark:text-gray-400">
+        <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-6 sm:p-10 text-center text-gray-500 dark:text-gray-400">
           {query
             ? t("works.noResults")
             : t("works.emptyFilter")}

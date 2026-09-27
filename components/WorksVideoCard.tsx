@@ -14,7 +14,7 @@ export default function WorksVideoCard({ video }: Props) {
   return (
     <Link
       href={`/videos/${video.id}`}
-      className="group block bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
+      className="group block bg-white dark:bg-gray-900 rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
     >
       <div className="relative aspect-video bg-gray-100 overflow-hidden">
         <Image

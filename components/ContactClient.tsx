@@ -51,7 +51,7 @@ export default function ContactClient() {
       {/* 留言表单 */}
       <form
         onSubmit={handleSubmit}
-        className="mt-6 sm:mt-8 bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow p-4 sm:p-6 space-y-4 sm:space-y-5"
+        className="mt-6 sm:mt-8 bg-white dark:bg-gray-900 rounded-lg sm:rounded-xl shadow p-4 sm:p-6 space-y-4 sm:space-y-5"
       >
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
@@ -62,7 +62,7 @@ export default function ContactClient() {
             value={nick}
             onChange={(e) => setNick(e.target.value)}
             placeholder={t("contact.nickPh")}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -76,7 +76,7 @@ export default function ContactClient() {
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             placeholder={t("contact.contactPh")}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -89,7 +89,7 @@ export default function ContactClient() {
             onChange={(e) => setContent(e.target.value)}
             placeholder={t("contact.contentPh")}
             rows={5}
-            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-y"
+            className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-y"
           />
         </div>
 

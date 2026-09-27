@@ -32,14 +32,20 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  /* 终端视觉在左、文案在右：stack 用 order 提前，列宽随之对调
+     （视觉仍占宽列，文案占窄列），移动端单列时重置回 DOM 顺序 */
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
   gap: 56px;
   align-items: center;
   margin-top: 56px;
 }
 
+.layout > .stack {
+  order: -1;
+}
+
 .compact .layout {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: start;
   gap: 26px;
   margin-top: 22px;
@@ -426,6 +432,10 @@
     grid-template-columns: 1fr;
     gap: 40px;
   }
+  /* 单列时恢复 DOM 顺序：文案/选择器在上，终端视觉在下 */
+  .layout > .stack {
+    order: 0;
+  }
   .stack {
     min-height: 420px;
     padding: 30px 6px 50px 14px;
@@ -491,6 +501,9 @@
   .compact .layout {
     grid-template-columns: 1fr;
     gap: 30px;
+  }
+  .compact .layout > .stack {
+    order: 0;
   }
 }
 
