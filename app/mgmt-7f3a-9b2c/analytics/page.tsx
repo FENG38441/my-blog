@@ -4,6 +4,7 @@ import { getSession, isOwner } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getUserWorksAsync } from "@/lib/data";
 import { getAllWorkStatsAsync } from "@/lib/engagement";
+export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

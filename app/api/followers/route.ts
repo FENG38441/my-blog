@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getFollowInfoAsync, getFollowersListAsync } from "@/lib/engagement";
+export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

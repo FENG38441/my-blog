@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getFollowInfoAsync, toggleFollowAsync } from "@/lib/engagement";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

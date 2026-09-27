@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n-server";
 import PublishForm from "@/components/PublishForm";
+export const runtime = "edge";
 
 
 export async function generateMetadata(): Promise<Metadata> {

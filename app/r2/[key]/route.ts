@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFile } from "@/lib/storage";
+export const runtime = "edge";
 
 /**
  * 从 ReadableStream 中读取指定范围的字节（用于 R2 的 Range 请求支持）

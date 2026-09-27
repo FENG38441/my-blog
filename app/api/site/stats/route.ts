@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getVideosAsync, getArticles } from "@/lib/data";
 import { getAllWorkStatsAsync, type WorkStats } from "@/lib/engagement";
+export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

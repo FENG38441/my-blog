@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
+export const runtime = "edge";
 
 export async function generateMetadata() {
   const t = await getT();

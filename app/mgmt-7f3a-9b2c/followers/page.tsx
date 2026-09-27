@@ -4,6 +4,7 @@ import Image from "next/image";
 import { getSession, isOwner } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getFollowInfoAsync, getFollowersListAsync } from "@/lib/engagement";
+export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

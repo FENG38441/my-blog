@@ -7,6 +7,7 @@ import EngagementBar from "@/components/EngagementBar";
 import { getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
+export const runtime = "edge";
 
 // 内容来自 D1，发布后需立即生效，因此不走 ISR 静态缓存。
 // （OpenNext 默认 incrementalCache 为 dummy，ISR 写入缓存会抛错导致详情页 500）

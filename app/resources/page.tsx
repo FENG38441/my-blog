@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getT, getLocale } from "@/lib/i18n-server";
 import { getResourceGroups } from "@/lib/data";
 import ResourceCard from "@/components/ResourceCard";
+export const runtime = "edge";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ContactClient from "@/components/ContactClient";
 import { getT } from "@/lib/i18n-server";
+export const runtime = "edge";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();

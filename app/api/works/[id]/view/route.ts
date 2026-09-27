@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { recordViewAsync, getWorkViewsAsync } from "@/lib/engagement";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
 

@@ -4,6 +4,7 @@ import { saveUserWorkAsync } from "@/lib/data";
 import { slugify } from "@/lib/slug";
 import { workSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+export const runtime = "edge";
 
 const PUBLISH_RATE_STORE = "publish_api";
 const PUBLISH_MAX_REQUESTS = 10;
