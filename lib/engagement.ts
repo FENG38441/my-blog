@@ -619,3 +619,78 @@ export async function getLatestCommentsAsync(limit = 5): Promise<LatestComment[]
   }
   return all.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
 }
+
+/* ---------------- 粉丝统计分析 ---------------- */
+
+export interface FollowerAnalytics {
+  total: number;
+  last7Days: number;
+  last30Days: number;
+  /** 最近 30 天每日新增（按 HKT 日期） */
+  daily: { date: string; count: number }[];
+  /** 24 小时分布（索引 0~23，按 HKT 小时） */
+  hourly: number[];
+}
+
+/** HKT = UTC+8，将 ISO 时间转为 HKT 的本地日期字符串 YYYY-MM-DD 与小时 0-23 */
+function toHktParts(iso: string): { date: string; hour: number } {
+  const d = new Date(iso);
+  // 直接加 8 小时再取 UTC 字段，避免 Intl 在 Edge 下的差异
+  const hkt = new Date(d.getTime() + 8 * 3600 * 1000);
+  const y = hkt.getUTCFullYear();
+  const m = String(hkt.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(hkt.getUTCDate()).padStart(2, "0");
+  return { date: `${y}-${m}-${day}`, hour: hkt.getUTCHours() };
+}
+
+export async function getFollowerAnalyticsAsync(): Promise<FollowerAnalytics> {
+  let dates: string[] = [];
+
+  if (storage.useD1) {
+    try {
+      const rows = (
+        await storage.db!.prepare("SELECT created_at FROM follows").all<{ created_at: string }>()
+      ).results;
+      dates = rows.map((r) => r.created_at);
+    } catch (e) {
+      console.warn("[D1] getFollowerAnalytics 失败：", e);
+    }
+  } else {
+    dates = readFollowsLocal().map((f) => f.createdAt);
+  }
+
+  const now = Date.now();
+  const dayMs = 86400000;
+  const cutoff7 = now - 7 * dayMs;
+  const cutoff30 = now - 30 * dayMs;
+
+  let last7Days = 0;
+  let last30Days = 0;
+  const dailyMap = new Map<string, number>();
+  const hourly = new Array(24).fill(0);
+
+  // 生成最近 30 天的日期骨架（HKT），保证无新增的天也显示 0
+  const todayHkt = new Date(now + 8 * 3600 * 1000);
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(todayHkt.getTime() - i * dayMs);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    dailyMap.set(`${y}-${m}-${day}`, 0);
+  }
+
+  for (const iso of dates) {
+    const ts = new Date(iso).getTime();
+    if (ts >= cutoff7) last7Days++;
+    if (ts >= cutoff30) last30Days++;
+    const { date, hour } = toHktParts(iso);
+    if (dailyMap.has(date)) {
+      dailyMap.set(date, (dailyMap.get(date) || 0) + 1);
+    }
+    hourly[hour] = (hourly[hour] || 0) + 1;
+  }
+
+  const daily = Array.from(dailyMap.entries()).map(([date, count]) => ({ date, count }));
+
+  return { total: dates.length, last7Days, last30Days, daily, hourly };
+}

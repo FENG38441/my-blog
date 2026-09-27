@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import Image from "next/image";
 import { getSession, isOwner } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
-import { getFollowInfoAsync, getFollowersListAsync } from "@/lib/engagement";
+import { getFollowInfoAsync, getFollowersListAsync, getFollowerAnalyticsAsync } from "@/lib/engagement";
+import { GrowthLineChart, HourlyBarChart } from "@/components/FollowerCharts";
 export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +22,17 @@ export default async function FansAnalyticsPage() {
     redirect("/login?from=/mgmt-7f3a-9b2c/followers");
   }
 
-  const [info, followers] = await Promise.all([
+  const [info, followers, analytics] = await Promise.all([
     getFollowInfoAsync(),
     getFollowersListAsync(500),
+    getFollowerAnalyticsAsync(),
   ]);
+
+  const cards = [
+    { label: t("mgmt.totalFans"), value: info.count },
+    { label: "近 7 天新增", value: analytics.last7Days },
+    { label: "近 30 天新增", value: analytics.last30Days },
+  ];
 
   return (
     <div>
@@ -35,10 +43,24 @@ export default async function FansAnalyticsPage() {
         </div>
 
         {/* 汇总卡片 */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+          {cards.map((c) => (
+            <div key={c.label} className="bg-white rounded-lg shadow p-4 sm:p-5">
+              <div className="text-xs sm:text-sm text-gray-500 mb-1">{c.label}</div>
+              <div className="text-2xl sm:text-3xl font-bold tabular-nums">{c.value}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* 图表区域 */}
+        <div className="grid gap-4 sm:gap-6 mb-6">
           <div className="bg-white rounded-lg shadow p-4 sm:p-5">
-            <div className="text-xs sm:text-sm text-gray-500 mb-1">{t("mgmt.totalFans")}</div>
-            <div className="text-2xl sm:text-3xl font-bold">{info.count}</div>
+            <h2 className="text-base font-semibold mb-3">粉丝增长趋势（近 30 天）</h2>
+            <GrowthLineChart data={analytics.daily} />
+          </div>
+          <div className="bg-white rounded-lg shadow p-4 sm:p-5">
+            <h2 className="text-base font-semibold mb-3">关注时段分布（24 小时）</h2>
+            <HourlyBarChart data={analytics.hourly} />
           </div>
         </div>
 
