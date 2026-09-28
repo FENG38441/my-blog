@@ -33,25 +33,7 @@ const nextConfig = {
     ];
   },
   async headers() {
-    const allowDevEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
-    const cspHeader = [
-      "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${allowDevEval} https://www.youtube.com https://player.vimeo.com`,
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' https: data: blob:",
-      "font-src 'self' data:",
-      "connect-src 'self' https: wss: wss:",
-      "frame-src 'self' https://www.youtube.com https://player.vimeo.com",
-      "frame-ancestors 'none'",
-      "media-src 'self' https: blob:",
-      "worker-src 'self' blob:",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "upgrade-insecure-requests",
-      "block-all-mixed-content",
-    ].join('; ');
-
+    // CSP（含每请求 nonce）已迁移至 middleware（SEC-001），此处仅保留静态安全头
     const securityHeaders = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'X-Frame-Options', value: 'DENY' },
@@ -63,8 +45,6 @@ const nextConfig = {
       { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
       { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
       { key: 'X-DNS-Prefetch-Control', value: 'off' },
-      { key: 'X-WebKit-CSP', value: cspHeader },
-      { key: 'Content-Security-Policy', value: cspHeader },
     ];
 
     const htmlCacheControl = 'public, s-maxage=60, stale-while-revalidate=300';

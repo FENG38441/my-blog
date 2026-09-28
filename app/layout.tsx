@@ -51,15 +51,6 @@ export function generateMetadata(): Metadata {
   };
 }
 
-// 默认浅色；仅当用户手动切换过暗色时才启用
-const antiFoucScript = `
-(function(){
-  if (localStorage.getItem('theme') === 'dark') {
-    document.documentElement.classList.add('dark');
-  }
-})();
-`;
-
 export default function RootLayout({
   children,
 }: {
@@ -70,7 +61,10 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: antiFoucScript }} />
+        {/* 主题初始化外链脚本：保持根布局静态渲染，且天然兼容 CSP nonce 策略。
+            同步加载是有意为之：脚本必须在首帧绘制前执行以避免暗色模式闪白（anti-FOUC） */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme-init.js" />
       </head>
       <body className="bg-bg text-gray-800 dark:bg-gray-950 dark:text-gray-200">
         <ProgressBar />

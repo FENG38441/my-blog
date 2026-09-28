@@ -41,6 +41,44 @@ function assertSameOrigin(req: NextRequest): Response | null {
 
 const ADMIN_ROUTES = ["/mgmt-7f3a-9b2c", "/api/admin", "/publish"];
 
+/** 每请求随机 nonce（base64），供 CSP script-src 使用 */
+function randomNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+/**
+ * 构建 CSP（SEC-001）：script-src 以每请求 nonce 取代 'unsafe-inline'。
+ * Next.js 从请求头读到 CSP 后，会给自身渲染的脚本自动打 nonce；
+ * 开发模式保留 'unsafe-eval'（HMR / React Refresh 需要）。
+ */
+function buildCsp(nonce: string): string {
+  const isDev = process.env.NODE_ENV === "development";
+  const scriptSrc = isDev
+    ? "'self' 'unsafe-inline' 'unsafe-eval'"
+    : `'self' 'nonce-${nonce}' https://www.youtube.com https://player.vimeo.com https://static.cloudflareinsights.com`;
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' https: data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self' https: wss:",
+    "frame-src 'self' https://www.youtube.com https://player.vimeo.com",
+    "frame-ancestors 'none'",
+    "media-src 'self' https: blob:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "upgrade-insecure-requests",
+    "block-all-mixed-content",
+  ].join("; ");
+}
+
 function isDocumentRequest(req: NextRequest) {
   return (
     (req.method === "GET" || req.method === "HEAD") &&
@@ -62,15 +100,28 @@ export async function middleware(req: NextRequest) {
     if (blocked) return blocked;
   }
 
+  // SEC-001: 把 CSP（含 nonce）写入请求头供 Next SSR 自动给框架脚本打 nonce，
+  // 同时附加到响应头交给浏览器执行
+  const nonce = randomNonce();
+  const csp = buildCsp(nonce);
+  const nextWithCsp = () => {
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set("x-nonce", nonce);
+    requestHeaders.set("Content-Security-Policy", csp);
+    const res = NextResponse.next({ request: { headers: requestHeaders } });
+    res.headers.set("Content-Security-Policy", csp);
+    return res;
+  };
+
   const isAdminRoute = ADMIN_ROUTES.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
 
   if (!isAdminRoute) {
     if (pathname.startsWith("/api/")) {
-      return NextResponse.next();
+      return nextWithCsp();
     }
-    const response = NextResponse.next();
+    const response = nextWithCsp();
     if (!req.cookies.get("locale")) {
       const accept = req.headers.get("accept-language") || "";
       let locale = "zh";
@@ -99,7 +150,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  const response = NextResponse.next();
+  const response = nextWithCsp();
   if (isDocumentRequest(req)) {
     response.headers.set("Cache-Control", "no-store, must-revalidate");
   }
@@ -108,9 +159,8 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/mgmt-7f3a-9b2c/:path*",
-    "/api/admin/:path*",
-    "/publish/:path*",
-    "/api/:path*",
+    // 全站页面与 API 走 middleware（CSP nonce + 写接口同源校验）；
+    // 静态资源 / 媒体 / 订阅文件排除以减少开销
+    "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|logo.png|logos/|globe/|robots.txt|sitemap.xml|feed.xml|r2/|.*\\.(?:png|jpe?g|gif|webp|svg|ico|css|js|map|woff2?|ttf|otf|mp4|webm|mp3|json)$).*)",
   ],
 };
