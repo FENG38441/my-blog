@@ -110,7 +110,7 @@
 }
 
 .tab:hover span {
-  color: #bfdbfe;
+  color: #eff6ff;
 }
 
 .tab:active {
@@ -125,7 +125,7 @@
 }
 
 .tabActive span {
-  color: #bfdbfe;
+  color: #eff6ff;
 }
 
 .copy {

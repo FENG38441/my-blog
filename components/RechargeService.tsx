@@ -152,7 +152,7 @@ export default async function RechargeService() {
             ))}
           </ul>
 
-          <p className="mt-3 text-xs text-gray-400 lg:mt-4 lg:text-sm dark:text-gray-500">
+          <p className="mt-3 text-xs text-gray-500 lg:mt-4 lg:text-sm dark:text-gray-400">
             {t("recharge.audience")}
           </p>
 
