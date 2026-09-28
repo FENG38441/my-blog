@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
@@ -404,6 +404,36 @@ function EditModal({
 }) {
   const { t } = useI18n();
   const [form, setForm] = useState<Partial<AdminWork>>({ ...work });
+  const [uploading, setUploading] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  // 上传独立封面图
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || t("publish.coverUploadFail"));
+        return;
+      }
+      setForm((f) => ({ ...f, coverImage: data.url }));
+    } catch {
+      alert(t("publish.coverUploadFailNet"));
+    } finally {
+      setUploading(false);
+      if (coverInputRef.current) coverInputRef.current.value = "";
+    }
+  };
+
+  // 从正文 Markdown 中提取所有图片地址（用于选择封面）
+  const contentImages = Array.from(
+    (form.content || "").matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)
+  ).map((m) => m[1]);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
@@ -433,6 +463,68 @@ function EditModal({
 
           <div>
             <label className="block text-sm font-medium mb-1">{t("adminWorks.coverUrlLabel")}</label>
+            {contentImages.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-2">
+                {contentImages.map((url) => (
+                  <button
+                    type="button"
+                    key={url}
+                    onClick={() => setForm({ ...form, coverImage: url })}
+                    className={`relative rounded-md overflow-hidden border-2 transition-colors min-h-[44px] ${
+                      form.coverImage === url
+                        ? "border-primary"
+                        : "border-transparent hover:border-gray-300"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={t("publish.coverCandidate")}
+                      className="w-28 h-20 object-cover"
+                    />
+                    {form.coverImage === url && (
+                      <span className="absolute top-1 right-1 bg-primary text-white text-[10px] px-1 rounded">
+                        {t("publish.coverSelected")}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <button
+                type="button"
+                onClick={() => coverInputRef.current?.click()}
+                disabled={uploading}
+                className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 min-h-[40px]"
+              >
+                {uploading ? t("publish.uploading") : t("publish.uploadCover")}
+              </button>
+              {form.coverImage && (
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, coverImage: "" })}
+                  className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 min-h-[40px]"
+                >
+                  {t("publish.removeCover")}
+                </button>
+              )}
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleCoverUpload}
+              />
+            </div>
+            {form.coverImage && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={form.coverImage}
+                alt={t("publish.previewAlt")}
+                className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200 mb-2"
+              />
+            )}
             <input
               type="text"
               value={form.coverImage || ""}
