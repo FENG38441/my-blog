@@ -1,10 +1,10 @@
-# 创作者个人博客系统（Next.js 15 + Cloudflare Workers 全栈部署）
+# 创作者个人博客系统（Next.js 15 + Cloudflare Pages 全栈部署）
 
-> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、作品分析 & 粉丝分析看板、资源工具导航、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Workers + D1 + R2（经由 OpenNext 打包，Workers 运行时 + Node.js 兼容层 nodejs_compat）。
+> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、作品分析 & 粉丝分析看板、资源工具导航、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Pages + D1 + R2（`@cloudflare/next-on-pages` 构建，Edge Runtime）。
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
-> 线上演示：🌐 https://www.bfbrion.top（自定义域名，https://bfbrion.top 同站） · Workers 默认分配域名：https://my-blog.<subdomain>.workers.dev
+> 线上演示：🌐 https://www.bfbrion.top（自定义域名，https://bfbrion.top 同站） · Pages 默认分配域名：https://my-blog-1vf.pages.dev
 
 ---
 
@@ -14,7 +14,7 @@
 2. [功能模块清单](#功能模块清单)
 3. [快速开始（本地开发）](#1-快速开始本地开发)
 4. [环境变量详解](#2-环境变量详解)
-5. [部署到 Cloudflare Workers（OpenNext）](#3-部署到-cloudflare-workersopennext)
+5. [部署（当前生产：Cloudflare Pages）](#3-部署当前生产cloudflare-pages)
 6. [OAuth 应用创建详解](#4-oauth-应用创建详解)
 7. [D1 数据库迁移](#5-d1-数据库迁移)
 8. [移动端响应式适配说明](#6-移动端响应式适配说明)
@@ -29,11 +29,11 @@
 
 | 层级 | 技术 | 说明 |
 |---|---|---|
-| 框架 | **Next.js 15.5.18 (App Router)** | 全栈 React，经 OpenNext 跑在 Workers 运行时（nodejs_compat） |
+| 框架 | **Next.js 15.5.18 (App Router)** | 全栈 React，动态路由声明 `runtime = "edge"` 跑在 Edge Runtime |
 | 语言 | **TypeScript 5.5** | 严格类型安全 |
 | 样式 | **Tailwind CSS 3.4** | 原子化 CSS，自定义断点 xs(380)/sm(640)/md(768)/lg(1024) |
 | 3D 地球 | **globe.gl 2.x + three 0.186** | 首屏 Hero 写实蓝色大理石地球（带飞线/涟漪/自转） |
-| 部署 | **Cloudflare Workers** + `@opennextjs/cloudflare` (OpenNext) | 无服务器边缘函数 + 静态 CDN |
+| 部署 | **Cloudflare Pages** + `@cloudflare/next-on-pages` | Git push 自动构建部署 + 全球 CDN |
 | 数据库 | **Cloudflare D1 (SQLite)** | 作品 / 留言 / 点赞 / 评论 |
 | 对象存储 | **Cloudflare R2** | 视频 / 图片上传（10GB 免费） |
 | 登录鉴权 | **Web Crypto HMAC + Cookie** + OAuth | 自研无第三方 SDK；支持 GitHub & Gitee |
@@ -48,7 +48,7 @@
 
 ## 功能模块清单
 
-### 🎨 前端页面（23 个路由）
+### 🎨 前端页面（25 个路由）
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
@@ -69,8 +69,10 @@
 | `/mgmt-7f3a-9b2c/analytics` | 作品分析 | 白名单 | 全部作品浏览 / 点赞 / 评论数据汇总 + 排行 |
 | `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
+| `/mgmt-7f3a-9b2c/security` | 安全中心 | 门禁通过 | 登录设备 / 异地登录提醒 / 审计日志 |
+| `/admin-verify` | 后台二次验证门禁 | OAuth 已登录 | 独立密码 + TOTP 动态码验证后方可进入后台 |
 
-### 🔧 后端 API（20+ 端点，Workers Runtime）
+### 🔧 后端 API（25+ 端点，Edge Runtime）
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -87,8 +89,12 @@
 | POST | `/api/contact` | 留言提交 | 公开 |
 | POST | `/api/contact/[id]` | 留言回复 | 白名单 |
 | POST | `/api/upload` | 文件上传（视频/图片） | 白名单 |
-| GET/POST | `/api/admin/works` | 作品管理 CRUD | 白名单 |
-| PATCH/DELETE | `/api/admin/works/[id]` | 作品更新/删除 | 白名单 |
+| GET/POST | `/api/admin/works` | 作品管理 CRUD | 门禁 + 白名单 |
+| PATCH/DELETE | `/api/admin/works/[id]` | 作品更新/删除 | 门禁 + 白名单 |
+| GET/DELETE | `/api/admin/comments` | 评论管理 / 删除 | 门禁 + 白名单 |
+| DELETE | `/api/admin/comments/[id]` | 删除单条评论 | 门禁 + 白名单 |
+| POST | `/api/admin/verify` | 后台门禁验证（独立密码 + TOTP） | 已登录白名单用户 |
+| GET | `/api/admin/audit` | 审计日志查询 | 门禁 + 白名单 |
 | GET | `/api/auth/github` | 发起 GitHub 授权 | 公开 |
 | GET | `/api/auth/github/callback` | GitHub 回调 | 公开 |
 | GET | `/api/auth/gitee` | 发起 Gitee 授权 | 公开 |
@@ -180,6 +186,8 @@ npm run dev
 |---|---|---|---|---|
 | **`AUTH_SECRET`** | Secret | ✅ | - | ≥32 位随机 hex，Cookie 签名密钥 |
 | **`ALLOWED_USERNAMES`** | Normal | ✅ | - | 白名单用户名，逗号分隔（GitHub + Gitee 都认） |
+| **`ADMIN_PASSWORD`** | Secret | ✅ | - | 后台门禁独立密码（OAuth 后还需密码 + TOTP 二次验证才能进后台） |
+| **`TOTP_SECRET`** | Secret | ✅ | - | 后台门禁 TOTP 密钥（Base32，录入验证器 App 后输 6 位动态码） |
 | `NEXT_PUBLIC_USE_CF_STORAGE` | Normal | 推荐 | `false` | `false`=本地 / `true`=Cloudflare D1+R2 |
 | `GITHUB_CLIENT_ID` | Normal | ⭕ | - | 留空则登录页不显示 GitHub 按钮 |
 | `GITHUB_CLIENT_SECRET` | Secret | ⭕ | - | 与上面成对 |
@@ -202,6 +210,8 @@ npm run dev
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AUTH_SECRET=___________________________________________ （填 ≥32 位随机 hex）
 ALLOWED_USERNAMES=你的GitHub用户名,你的Gitee用户名
+ADMIN_PASSWORD=___________________________ （后台门禁独立密码，≥12 位）
+TOTP_SECRET=___________________________ （Base32 密钥，录入验证器 App 后输 6 位动态码）
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  2. GitHub OAuth（不用就留空）
@@ -242,15 +252,15 @@ MAIL_FROM=onboarding@resend.dev
 #  5. 存储开关
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 NEXT_PUBLIC_USE_CF_STORAGE=false
-# 本地开发保持 false；部署到 Cloudflare Workers 后设为 true（wrangler.jsonc 的 vars 已配置）
+# 本地开发保持 false；生产环境在 Pages 项目的环境变量里设为 true
 ```
 
 ---
 
-## 3. 部署到 Cloudflare Workers（OpenNext）
+## 3. 部署（当前生产：Cloudflare Pages）
 
-> 本项目已迁移到 **Cloudflare Workers + OpenNext**（`@opennextjs/cloudflare`），不再使用 Cloudflare Pages / `@cloudflare/next-on-pages`。
-> 一键命令：`npm run build && npm run cf:build && npm run cf:deploy`（需先 `wrangler login`）。
+> ⭐ **当前生产方案：Cloudflare Pages（next-on-pages）+ Git 集成**——push 到 `main` 自动构建部署，见 [3.5 节](#35-git-自动部署cloudflare-pages-当前生产-)。
+> 下面 3.1–3.4 为历史备用方案（Workers + OpenNext，`@opennextjs/cloudflare`），保留供参考。
 
 ### 3.0 前置准备（3 件事）
 
@@ -336,12 +346,12 @@ npm run cf:preview
 
 ---
 
-### 3.5 Git 自动部署（Cloudflare Pages，推荐 ✅）
+### 3.5 Git 自动部署（Cloudflare Pages，当前生产 ✅）
 
-本项目已迁回 **Cloudflare Pages**（next-on-pages）：push 到 `main` 即自动构建部署。接入步骤：
+本项目生产环境跑在 **Cloudflare Pages**（next-on-pages）：push 到 `main` 即自动构建部署。接入步骤：
 
 1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** 标签 → **导入现有 Git 存储库** → 连接 GitHub 并选中仓库 `Vvv1940905115/my-blog`
-2. 项目名称填 `my-blog-pages`（不能用 `my-blog`，与现有 Worker 重名）
+2. 项目名称填 `my-blog`
 3. 构建配置：
    - **生产分支**：`main`
    - **框架预设**：Next.js（选后自动填充下面两项）
@@ -356,10 +366,18 @@ npm run cf:preview
 |---|---|---|
 | D1 绑定 | `DB` | `my-blog-db` |
 | R2 绑定 | `UPLOADS` | `my-blog-uploads` |
-| 变量 | `ALLOWED_USERNAMES` / `GITHUB_CLIENT_ID` / `GITEE_CLIENT_ID` / `MAIL_API_URL` / `MAIL_TO` / `MAIL_FROM` | 与原 Worker 相同 |
-| 加密 | `AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 与原 Worker 相同，需重新录入 |
+| 变量 | `ALLOWED_USERNAMES` / `GITHUB_CLIENT_ID` / `GITEE_CLIENT_ID` / `MAIL_API_URL` / `MAIL_TO` / `MAIL_FROM` | 同 `.env` 模板 |
+| 加密 | `AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 同 `.env` 模板，需重新录入 |
+| 加密 | `ADMIN_PASSWORD` / `TOTP_SECRET` | 后台门禁凭据（必须配置，否则后台验证接口 fail-closed 返回 503） |
 
-> 与 Workers（OpenNext）时代的差异：Pages 不读 `wrangler.jsonc`，绑定与变量全部在 Dashboard 配置；所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。切换自定义域名前，先到 Worker 的 **Settings → Domains & Routes** 解绑 `bfbrion.top` / `www.bfbrion.top`，再到 Pages 项目 **Custom domains** 添加同名域名。
+> 与 Workers（OpenNext）备用方案的差异：Pages 不读 `wrangler.jsonc`，绑定与变量全部在 Dashboard 配置；所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `bfbrion.top` / `www.bfbrion.top` 绑定在本 Pages 项目的 **Custom domains**。
+
+**⚠️ Git 集成 webhook 断裂排查**：若 push 后 Pages 迟迟不触发构建（Dashboard 最新部署停留在旧 commit），到 GitHub 仓库 **Settings → Webhooks** 确认 Cloudflare 的 webhook 存在且 Recent Deliveries 返回 2xx；必要时在 Pages 项目 **Settings → Builds & deployments** 断开并重新连接 Git 仓库。修复前可用本地构建直传应急：
+
+```bash
+npx @cloudflare/next-on-pages@1
+npx wrangler pages deploy .vercel/output/static --project-name=my-blog --branch=main
+```
 
 ---
 
@@ -422,6 +440,7 @@ npm run cf:preview
 | `0001_init.sql` | 创建 4 张表：works / messages / likes / comments |
 | `0002_add_owner_status.sql` | 给 works 加 owner_id（归属）和 status（published / draft / unpublished）字段 |
 | `0003_engagement_features.sql` | 互动功能扩展：`work_views`（作品浏览计数）+ `follows`（本站关注者） |
+| `0004_security_hardening.sql` | 安全加固三表：`admin_sessions`（后台门禁会话）+ `login_attempts`（登录失败限流）+ `audit_logs`（审计日志） |
 
 每次新增迁移文件后，同时跑本地 + 远程：
 
@@ -504,10 +523,15 @@ my-blog/
 ├── app/                              # ⭐ Next.js App Router（页面 + API 同目录）
 │   ├── about/                        #   /about 关于我
 │   │   └── page.tsx
-│   ├── api/                          #   📡 API Routes（Workers Runtime）
-│   │   ├── admin/works/              #     作品管理 CRUD（白名单）
-│   │   │   ├── [id]/route.ts
-│   │   │   └── route.ts
+│   ├── admin-verify/page.tsx         #   /admin-verify 后台二次验证门禁（密码+TOTP）
+│   ├── api/                          #   📡 API Routes（Edge Runtime）
+│   │   ├── admin/                    #     管理接口（门禁 + 白名单）
+│   │   │   ├── audit/route.ts        #       审计日志查询
+│   │   │   ├── comments/[id]/route.ts
+│   │   │   ├── comments/route.ts     #       评论管理 / 删除
+│   │   │   ├── verify/route.ts       #       后台门禁验证（密码+TOTP）
+│   │   │   ├── works/[id]/route.ts
+│   │   │   └── works/route.ts        #       作品管理 CRUD
 │   │   ├── auth/                     #     OAuth 登录（github + gitee）
 │   │   │   ├── github/callback/route.ts
 │   │   │   ├── github/route.ts
@@ -529,10 +553,11 @@ my-blog/
 │   │       └── [id]/(comments | like | view | route).ts
 │   ├── contact/page.tsx              #   /contact 访客留言
 │   ├── login/page.tsx                #   /login OAuth 登录页
-│   ├── mgmt-7f3a-9b2c/               #   ⚡ 创作者后台（路径哈希防扫）
+│   ├── mgmt-7f3a-9b2c/               #   ⚡ 创作者后台（路径哈希防扫 + 门禁）
 │   │   ├── analytics/page.tsx        #     作品分析看板
 │   │   ├── followers/page.tsx        #     粉丝分析（头像墙）
 │   │   ├── publish/page.tsx          #     发布作品（Markdown 实时预览）
+│   │   ├── security/page.tsx         #     安全中心（登录设备 / 审计日志）
 │   │   ├── works/page.tsx            #     作品管理
 │   │   ├── layout.tsx                #     后台布局（创作者 Tabs 导航）
 │   │   └── page.tsx                  #     留言管理
@@ -566,6 +591,7 @@ my-blog/
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
 │   ├── GlobeScene.tsx                #   3D 地球场景（globe.gl 渲染）
 │   ├── Hero.tsx                      #   首页 Hero（3D 地球 + 毛玻璃信息卡片）
+│   ├── IdleLogout.tsx                #   后台闲置 15 分钟自动登出
 │   ├── LanguageProvider.tsx          #   三语上下文（简/繁/EN）
 │   ├── ManageClient.tsx              #   作品管理移动端底部弹窗
 │   ├── ManageMessages.tsx            #   留言管理
@@ -598,15 +624,18 @@ my-blog/
 │   ├── mail.ts                       #   邮件三通道（Resend/MailChannels/SMTP）
 │   ├── messages.ts                   #   留言 + 回复
 │   ├── rate-limit.ts                 #   按 IP 限流
+│   ├── security.ts                   #   后台门禁会话 + 登录失败锁定 + 审计日志
 │   ├── slug.ts                       #   文章 slug 生成（日期+拼音）
 │   ├── storage.ts                    #   存储（R2 ↔ public/uploads 回退）
+│   ├── totp.ts                       #   TOTP 动态码校验（Web Crypto HMAC-SHA1）
 │   ├── validation.ts                 #   Zod schema 校验
 │   └── youtube.ts                    #   YouTube 频道数据抓取（带缓存）
 │
 ├── migrations/                       # D1 数据库迁移
 │   ├── 0001_init.sql                 #   4 张核心表
 │   ├── 0002_add_owner_status.sql     #   作品归属 & 状态字段
-│   └── 0003_engagement_features.sql  #   浏览计数 work_views + 关注 follows
+│   ├── 0003_engagement_features.sql  #   浏览计数 work_views + 关注 follows
+│   └── 0004_security_hardening.sql   #   门禁会话 / 登录限流 / 审计日志 三表
 │
 ├── public/                           # 静态资源
 │   ├── _redirects                    #   Pages 重定向规则（迁回 Pages 后重新生效）
@@ -618,7 +647,7 @@ my-blog/
 ├── next.config.mjs                   # Next.js 配置（重定向 + 安全头 + CSP）
 ├── tailwind.config.ts                # Tailwind 断点 xs/sm/md/lg
 ├── tsconfig.json
-├── wrangler.jsonc                    # ⭐ Cloudflare Workers + D1 + R2 配置（OpenNext + 自定义域名）
+├── wrangler.jsonc                    # Workers 备用方案配置（D1/R2 绑定 + 自定义域名，Pages 不读取）
 ├── package.json
 └── README.md
 
@@ -634,7 +663,8 @@ my-blog/
 |---|---|---|
 | `npm run dev` | `next dev -p 3000` | 日常本地开发 |
 | `npm run build` | `next build` | 仅做 Next 构建（检查编译错误） |
-| `npm run cf:build` | `opennextjs-cloudflare build` | 把 `.next` 转成 Workers 格式 → 输出 `.open-next/` |
+| `npx @cloudflare/next-on-pages@1` | Pages 构建（当前生产） | 把 `.next` 转成 Pages 格式 → 输出 `.vercel/output/static` |
+| `npm run cf:build` | `opennextjs-cloudflare build` | 把 `.next` 转成 Workers 格式 → 输出 `.open-next/`（备用） |
 | `npm run cf:preview` | `opennextjs-cloudflare preview` | 构建 + 本地预览完整 Workers 环境（带 D1/R2 绑定） |
 | `npm run cf:deploy` | `opennextjs-cloudflare deploy` | 构建 + 部署到 Cloudflare Workers |
 | `npm run cf:typegen` | `wrangler types cloudflare-env.d.ts` | 根据 wrangler.jsonc 生成 D1/R2 TS 绑定类型 |
@@ -764,7 +794,7 @@ git push
 
 ## 10. 安全设计
 
-本项目在安全上采用「多层防御」策略，共 11 项保护：
+本项目在安全上采用「多层防御」策略，共 17 项保护：
 
 | 防护层 | 说明 |
 |---|---|
@@ -778,28 +808,37 @@ git push
 | 8️⃣ Zod Schema 校验 | 所有 API 入参通过 zod schema 校验，拒绝畸形请求 |
 | 9️⃣ 评论/留言 XSS | 评论内容 React 渲染不做 innerHTML；留言通过邮件 API 发送前转义 |
 | 🔟 根域 301 跳转 | `bfbrion.top → www.bfbrion.top`，避免 Cookie 跨子域问题 |
-| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY）通过 `wrangler secret put` 或 Dashboard **Variables and Secrets** 加密存储，`wrangler.jsonc` 不写明文 |
+| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY / ADMIN_PASSWORD / TOTP_SECRET）通过 `wrangler pages secret put` 或 Dashboard **Variables and Secrets** 加密存储 |
+| 1️⃣2️⃣ 后台门禁 MFA | OAuth 之后还需独立密码 + TOTP 动态码二次验证（`/admin-verify`），未通过无法访问后台页与所有管理 API；凭据缺失时 fail-closed（503 拒绝） |
+| 1️⃣3️⃣ 登录失败限流锁定 | 同一 IP / 同一用户名连续 5 次门禁验证失败即锁定，至次日 HKT 凌晨自动解锁（D1 `login_attempts` 表） |
+| 1️⃣4️⃣ 后台闲置自动登出 | 后台闲置 15 分钟自动登出（IdleLogout 组件 + 门禁会话过期） |
+| 1️⃣5️⃣ 新设备注销旧会话 | 新设备通过门禁后注销全部旧后台会话，安全中心提示异地登录 |
+| 1️⃣6️⃣ 操作审计日志 | 登录 IP / 时间 / 设备与后台增删改操作全部落库（D1 `audit_logs`），安全中心页可查 |
+| 1️⃣7️⃣ 高危操作二次确认 | 评论删除等高危操作改为样式化确认弹窗，防误触 |
 
 ---
 
 ## 快速部署备忘（墙裂推荐截图保存）
 
 ```
-┌────────────────────────────────────────────────────────────┐
-│  Cloudflare Workers 部署（OpenNext）                        │
-├────────────────────────────────────────────────────────────┤
-│  1. wrangler d1 create my-blog-db                        ←ID 填 wrangler.jsonc
+┌──────────────────────────────────────────────────────────────────────┐
+│  Cloudflare Pages 部署（当前生产，next-on-pages + Git 集成）            │
+├──────────────────────────────────────────────────────────────────────┤
+│  1. wrangler d1 create my-blog-db
 │  2. wrangler r2 bucket create my-blog-uploads
 │  3. wrangler d1 execute my-blog-db --remote \
-│        --file=./migrations/0001_init.sql
-│  4. wrangler d1 execute my-blog-db --remote \
-│        --file=./migrations/0002_add_owner_status.sql
-│  5. npx wrangler login        （已登录可跳过）
-│  6. npx wrangler secret put AUTH_SECRET
-│        npx wrangler secret put GITHUB_CLIENT_SECRET
-│  7. npm run build && npm run cf:build
-│  8. npm run cf:deploy → ✅ 访问 my-blog.<sub>.workers.dev
-└────────────────────────────────────────────────────────────┘
+│        --file=./migrations/0001_init.sql        （0002/0003/0004 同理）
+│  4. Dashboard → Workers & Pages → Pages → 连接 Git 仓库 my-blog
+│        构建命令 npx @cloudflare/next-on-pages@1
+│        输出目录 .vercel/output/static
+│  5. Settings 绑定 D1(DB)/R2(UPLOADS) + 环境变量
+│        （含 ADMIN_PASSWORD / TOTP_SECRET）
+│  6. push main 自动部署 → ✅ https://www.bfbrion.top
+│  应急直传（webhook 断裂时）：
+│        npx @cloudflare/next-on-pages@1
+│        npx wrangler pages deploy .vercel/output/static \
+│            --project-name=my-blog --branch=main
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
