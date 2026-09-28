@@ -81,5 +81,9 @@ data/*.json
 /nop-patch.cjs
 # wrangler 沙箱配置目录备份（含日志/令牌）
 /.wrangler-home-bak/
+# wrangler device-flow 授权目录（含 OAuth 令牌，禁止入库）
+/wrangler-auth/
+# wrangler 部署日志（本地用）
+/wrangler-*.log
 # 临时截图
 /shot1.png

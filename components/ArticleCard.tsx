@@ -9,9 +9,11 @@ import ShareMenu from "@/components/ShareMenu";
 
 interface Props {
   article: Article;
+  /** 首屏首卡 true：head 高优预载 + eager，消除 lazy 发现延迟（LCP） */
+  priority?: boolean;
 }
 
-export default function ArticleCard({ article }: Props) {
+export default function ArticleCard({ article, priority = false }: Props) {
   const { t } = useI18n();
   return (
     <Link
@@ -19,10 +21,14 @@ export default function ArticleCard({ article }: Props) {
       className="group block bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
     >
       <div className="relative aspect-video bg-gray-100 overflow-hidden">
+        {/* next-on-pages 的 /_next/image 为无压缩直通且多一层 worker 延迟，
+            故 unoptimized 直连 /r2/ 原路径 */}
         <Image
           src={article.coverImage}
           alt={article.title}
           fill
+          priority={priority}
+          unoptimized
           className="object-cover group-hover:scale-105 transition-transform duration-300"
         />
       </div>

@@ -9,9 +9,11 @@ import ShareMenu from "@/components/ShareMenu";
 
 interface Props {
   video: Video;
+  /** 首屏首卡 true：head 高优预载 + eager，消除 lazy 发现延迟（LCP） */
+  priority?: boolean;
 }
 
-export default function WorksVideoCard({ video }: Props) {
+export default function WorksVideoCard({ video, priority = false }: Props) {
   const { t } = useI18n();
   return (
     <Link
@@ -19,10 +21,14 @@ export default function WorksVideoCard({ video }: Props) {
       className="group block bg-white dark:bg-gray-900 rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow"
     >
       <div className="relative aspect-video bg-gray-100 overflow-hidden">
+        {/* next-on-pages 的 /_next/image 为无压缩直通且多一层 worker 延迟，
+            故 unoptimized 直连 /r2/ 原路径 */}
         <Image
           src={video.coverImage}
           alt={video.title}
           fill
+          priority={priority}
+          unoptimized
           className="object-cover group-hover:scale-105 transition-transform duration-300"
         />
         <span className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">

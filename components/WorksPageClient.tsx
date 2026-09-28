@@ -133,11 +133,19 @@ export default function WorksPageClient({ works }: Props) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {paged.map((item) =>
+          {paged.map((item, i) =>
             item.type === "video" ? (
-              <WorksVideoCard key={item.id} video={item as Video} />
+              <WorksVideoCard
+                key={item.id}
+                video={item as Video}
+                priority={i === 0 && currentPage === 1}
+              />
             ) : (
-              <ArticleCard key={(item as Article).slug} article={item as Article} />
+              <ArticleCard
+                key={(item as Article).slug}
+                article={item as Article}
+                priority={i === 0 && currentPage === 1}
+              />
             )
           )}
         </div>
