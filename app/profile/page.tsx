@@ -6,44 +6,29 @@ import Image from "next/image";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
 
-interface ProfileData {
+interface MeFull {
   provider: string;
-  profile: {
-    login: string;
-    name: string;
-    avatar: string;
-    bio: string;
-    company: string;
-    blog: string;
-    location: string;
-    email: string;
-    publicRepos: number;
-    publicGists: number;
-    followers: number;
-    following: number;
-    createdAt: string;
-  };
-  emails: Array<Record<string, unknown>>;
-  repos: Array<{
-    fullName: string;
-    description: string;
-    url: string;
-    stars: number;
-    language: string;
-    updatedAt: string;
-  }>;
-  organizations: Array<{
-    login: string;
-    avatar: string;
-    description: string;
-  }>;
+  login: string;
+  displayName: string;
+  bio: string;
+  createdAt: string;
+  avatar: string;
+  email: string;
+  creator: boolean;
 }
 
 export default function ProfilePage() {
   const { t, locale } = useI18n();
-  const [data, setData] = useState<ProfileData | null>(null);
+  const [data, setData] = useState<MeFull | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // 资料编辑（仅密码账号）
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editBio, setEditBio] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState("");
 
   useEffect(() => {
     fetch("/api/me/full")
@@ -63,6 +48,45 @@ export default function ProfilePage() {
       .catch(() => setError(t("profile.loadFail")))
       .finally(() => setLoading(false));
   }, [t]);
+
+  const startEdit = () => {
+    if (!data) return;
+    setEditName(data.displayName || "");
+    setEditBio(data.bio || "");
+    setSaveMsg("");
+    setEditing(true);
+  };
+
+  const saveProfile = async () => {
+    if (saving) return;
+    setSaving(true);
+    setSaveMsg("");
+    try {
+      const res = await fetch("/api/account/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ displayName: editName.trim(), bio: editBio.trim() }),
+      });
+      const d = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        user?: { displayName: string; bio: string };
+      };
+      if (res.ok && d.ok && d.user) {
+        setData((prev) =>
+          prev ? { ...prev, displayName: d.user!.displayName, bio: d.user!.bio } : prev
+        );
+        setEditing(false);
+        setSaveMsg(t("profile.saved"));
+      } else {
+        setSaveMsg(t(`account.${d.error || "SERVER_ERROR"}`));
+      }
+    } catch {
+      setSaveMsg(t("profile.loadFail"));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -86,15 +110,20 @@ export default function ProfilePage() {
     );
   }
 
-  const p = data.profile;
+  const providerLabel =
+    data.provider === "password"
+      ? t("profile.providerPassword")
+      : data.provider === "github"
+        ? t("profile.providerGithub")
+        : t("profile.providerGitee");
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6 py-2 sm:py-0">
       {/* 头部 */}
       <div className="flex items-center gap-3 sm:gap-4">
-        {p.avatar ? (
+        {data.avatar ? (
           <Image
-            src={p.avatar}
+            src={data.avatar}
             alt=""
             width={64}
             height={64}
@@ -103,132 +132,108 @@ export default function ProfilePage() {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-300 flex items-center justify-center text-xl font-bold text-white">
-            {p.login.slice(0, 1).toUpperCase()}
+          <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary flex items-center justify-center text-xl font-bold text-white">
+            {(data.displayName || data.login).slice(0, 1).toUpperCase()}
           </span>
         )}
-        <div>
-          <h1 className="text-lg sm:text-xl font-bold text-gray-900">{p.login}</h1>
-          {p.name && p.name !== p.login && (
-            <p className="text-gray-500 text-sm">{p.name}</p>
-          )}
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+            {data.displayName || data.login}
+          </h1>
+          <p className="text-gray-500 text-sm">
+            @{data.login} · {providerLabel}
+          </p>
         </div>
       </div>
 
       {/* 基本信息 */}
       <div className="bg-white rounded-lg border p-4 sm:p-6">
-        <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">{t("profile.basicInfo")}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-2 text-sm">
-          {p.email && <InfoRow label={t("profile.email")} value={p.email} />}
-          {p.bio && <InfoRow label={t("profile.bio")} value={p.bio} />}
-          {p.company && <InfoRow label={t("profile.company")} value={p.company} />}
-          {p.location && <InfoRow label={t("profile.location")} value={p.location} />}
-          {p.blog && (
-            <div className="col-span-1 sm:col-span-2 flex gap-2">
-              <span className="text-gray-500 shrink-0">{t("profile.website")}</span>
-              <a
-                href={p.blog.startsWith("http") ? p.blog : `https://${p.blog}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline truncate"
-              >
-                {p.blog}
-              </a>
-            </div>
+        <div className="flex items-center justify-between mb-2 sm:mb-3">
+          <h2 className="text-sm font-semibold text-gray-700">{t("profile.basicInfo")}</h2>
+          {data.provider === "password" && !editing && (
+            <button
+              onClick={startEdit}
+              className="text-sm text-primary hover:underline"
+            >
+              {t("profile.edit")}
+            </button>
           )}
-          <InfoRow label={t("profile.joinedAt")} value={fmtDate(p.createdAt, locale)} />
         </div>
-      </div>
 
-      {/* 统计 */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label={t("profile.repos")} value={p.publicRepos ?? 0} />
-        <StatCard label="Gists" value={p.publicGists ?? 0} />
-        <StatCard label={t("profile.followers")} value={p.followers ?? 0} />
-        <StatCard label={t("profile.following")} value={p.following ?? 0} />
-      </div>
-
-      {/* 组织 */}
-      {data.organizations.length > 0 && (
-        <div className="bg-white rounded-lg border p-4 sm:p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
-            {t("profile.orgs")} ({data.organizations.length})
-          </h2>
-          <div className="space-y-2">
-            {data.organizations.map((org) => (
-              <div key={org.login} className="flex items-center gap-3">
-                {org.avatar ? (
-                  <Image
-                    src={org.avatar}
-                    alt=""
-                    width={32}
-                    height={32}
-                    unoptimized
-                    className="w-8 h-8 rounded"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="w-8 h-8 rounded bg-gray-200" />
-                )}
-                <div>
-                  <div className="text-sm font-medium text-gray-800">
-                    {org.login}
-                  </div>
-                  {org.description && (
-                    <div className="text-xs text-gray-500">
-                      {org.description}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 仓库 */}
-      {data.repos.length > 0 && (
-        <div className="bg-white rounded-lg border p-4 sm:p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
-            {t("profile.repos")} ({data.repos.length})
-          </h2>
+        {editing ? (
           <div className="space-y-3">
-            {data.repos.map((repo) => (
-              <div key={repo.fullName} className="border-b pb-3 last:border-0 last:pb-0">
-                <a
-                  href={repo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-medium text-primary hover:underline break-all"
-                >
-                  {repo.fullName}
-                </a>
-                {repo.description && (
-                  <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
-                    {repo.description}
-                  </p>
-                )}
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-xs text-gray-400">
-                  {repo.language && <span>{repo.language}</span>}
-                  {repo.stars > 0 && <span>★ {repo.stars}</span>}
-                  <span>{fmtDate(repo.updatedAt, locale)}</span>
-                </div>
-              </div>
-            ))}
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">
+                {t("profile.displayName")}
+              </label>
+              <input
+                type="text"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                maxLength={40}
+                required
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">
+                {t("profile.bio")}
+              </label>
+              <textarea
+                value={editBio}
+                onChange={(e) => setEditBio(e.target.value)}
+                maxLength={200}
+                rows={3}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={saveProfile}
+                disabled={saving || !editName.trim()}
+                className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+              >
+                {saving ? t("profile.saving") : t("profile.save")}
+              </button>
+              <button
+                onClick={() => setEditing(false)}
+                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900"
+              >
+                {t("login.close")}
+              </button>
+              {saveMsg && <span className="text-xs text-gray-500">{saveMsg}</span>}
+            </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-2 text-sm">
+            <InfoRow label={t("profile.displayName")} value={data.displayName} />
+            {data.email && <InfoRow label={t("profile.email")} value={data.email} />}
+            {data.bio && <InfoRow label={t("profile.bio")} value={data.bio} />}
+            {data.createdAt && (
+              <InfoRow label={t("profile.joinedAt")} value={fmtDate(data.createdAt, locale)} />
+            )}
+          </div>
+        )}
+      </div>
 
-      {/* Email 列表 */}
-      {data.emails.length > 0 && (
-        <div className="bg-white rounded-lg border p-4 sm:p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">{t("profile.emails")}</h2>
-          <div className="space-y-1 text-sm text-gray-600">
-            {data.emails.map((e, i) => (
-              <div key={i}>{e.email as string}</div>
-            ))}
-          </div>
-        </div>
+      {/* 私信入口 */}
+      <Link
+        href="/messages"
+        className="flex items-center justify-between bg-white rounded-lg border p-4 hover:border-primary transition-colors"
+      >
+        <span className="flex items-center gap-3">
+          <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span className="text-sm font-medium text-gray-800">{t("profile.goMessages")}</span>
+        </span>
+        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </Link>
+
+      {saveMsg && !editing && (
+        <p className="text-xs text-green-600 text-center">{saveMsg}</p>
       )}
     </div>
   );
@@ -239,16 +244,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2">
       <span className="text-gray-500 shrink-0">{label}</span>
-      <span className="text-gray-800">{value}</span>
-    </div>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="bg-white rounded-lg border p-3 sm:p-4 text-center">
-      <div className="text-xl sm:text-2xl font-bold text-gray-900">{value}</div>
-      <div className="text-xs text-gray-500 mt-1">{label}</div>
+      <span className="text-gray-800 break-all">{value}</span>
     </div>
   );
 }

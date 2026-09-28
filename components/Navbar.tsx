@@ -84,6 +84,30 @@ export default function Navbar() {
     };
   }, []);
 
+  // 未读私信红点：登录后每 30s 轮询一次
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!visitor) {
+      setUnread(0);
+      return;
+    }
+    let cancelled = false;
+    const load = () => {
+      fetch("/api/dm/unread")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { unread?: number } | null) => {
+          if (!cancelled && d) setUnread(d.unread ?? 0);
+        })
+        .catch(() => {});
+    };
+    load();
+    const timer = setInterval(load, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [visitor]);
+
   const toggleDark = useCallback(() => {
     const next = !dark;
     setDark(next);
@@ -275,7 +299,7 @@ export default function Navbar() {
                     {visitor.login.slice(0, 1).toUpperCase()}
                   </span>
                 )}
-                <span className="text-sm whitespace-nowrap">{visitor.login}</span>
+                <span className="text-sm whitespace-nowrap">{visitor.name || visitor.login}</span>
               </button>
               {userMenuOpen && (
                 <div className="absolute top-full right-0 pt-2 z-50">
@@ -331,6 +355,25 @@ export default function Navbar() {
               className="hover:text-primary transition-colors text-sm font-medium"
             >
               {t("nav.login")}
+            </Link>
+          )}
+
+          {/* 私信入口（登录后显示，带未读红点） */}
+          {visitor && (
+            <Link
+              href="/messages"
+              onClick={(e) => handleNavClick(e, "/messages")}
+              className="relative p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              aria-label={t("nav.messages")}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              {unread > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] leading-4 text-center font-medium">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
             </Link>
           )}
 
@@ -581,7 +624,7 @@ export default function Navbar() {
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-semibold text-gray-900 truncate">
-                          {visitor.login}
+                          {visitor.name || visitor.login}
                         </div>
                         {visitor.email && (
                           <div className="text-xs text-gray-500 truncate">
@@ -590,6 +633,17 @@ export default function Navbar() {
                         )}
                       </div>
                     </div>
+                    <button
+                      onClick={() => go("/messages")}
+                      className="w-full px-4 py-3 text-left text-base text-gray-800 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 active:bg-gray-100 rounded-lg transition-colors flex items-center justify-between"
+                    >
+                      <span>{t("nav.messages")}</span>
+                      {unread > 0 && (
+                        <span className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center">
+                          {unread > 99 ? "99+" : unread}
+                        </span>
+                      )}
+                    </button>
                     <button
                       onClick={() => go("/profile")}
                       className="w-full px-4 py-3 text-left text-base text-gray-800 font-medium hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors"

@@ -163,6 +163,9 @@ export async function createVisitorCookie(profile: VisitorProfile): Promise<stri
   const body = {
     login: profile.login,
     provider: profile.provider || "",
+    // 密码账号登录/资料更新时携带昵称，供导航栏与互动展示
+    name: profile.name || "",
+    email: profile.email || "",
     exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7天有效期
   };
   const data = JSON.stringify(body);
