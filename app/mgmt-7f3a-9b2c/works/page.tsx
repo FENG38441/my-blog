@@ -406,6 +406,8 @@ function EditModal({
   const [form, setForm] = useState<Partial<AdminWork>>({ ...work });
   const [uploading, setUploading] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   // 上传独立封面图
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -435,6 +437,37 @@ function EditModal({
     (form.content || "").matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)
   ).map((m) => m[1]);
 
+  // 截取视频当前画面作为封面（在线截帧，视频与站点同源不会污染画布）
+  const handleCaptureFrame = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      setUploading(true);
+      try {
+        const fd = new FormData();
+        fd.append("file", new File([blob], "cover.jpg", { type: "image/jpeg" }));
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert(data.error || t("publish.coverUploadFail"));
+          return;
+        }
+        setForm((f) => ({ ...f, coverImage: data.url }));
+      } catch {
+        alert(t("publish.coverUploadFailNet"));
+      } finally {
+        setUploading(false);
+      }
+    }, "image/jpeg", 0.85);
+  };
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
       <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
@@ -463,6 +496,27 @@ function EditModal({
 
           <div>
             <label className="block text-sm font-medium mb-1">{t("adminWorks.coverUrlLabel")}</label>
+            {work.type === "video" && form.videoUrl && (
+              <div className="mb-2">
+                <video
+                  ref={videoRef}
+                  src={form.videoUrl}
+                  controls
+                  preload="metadata"
+                  playsInline
+                  className="w-full max-w-xs rounded-md border border-gray-200"
+                  onLoadedData={() => setVideoReady(true)}
+                />
+                <button
+                  type="button"
+                  onClick={handleCaptureFrame}
+                  disabled={!videoReady || uploading}
+                  className="mt-2 px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 min-h-[40px]"
+                >
+                  {uploading ? t("publish.uploading") : t("publish.captureFrame")}
+                </button>
+              </div>
+            )}
             {contentImages.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-2">
                 {contentImages.map((url) => (
