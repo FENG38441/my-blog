@@ -4,6 +4,7 @@ import {
   VISITOR_COOKIE,
   getOwnerUsernames,
   visitorMaxAgeSeconds,
+  timingSafeEqual,
 } from "@/lib/auth";
 import { upsertOAuthUser } from "@/lib/account";
 import { logAudit } from "@/lib/security";
@@ -23,8 +24,8 @@ export async function GET(req: NextRequest) {
   );
   const savedState = stateMatch ? decodeURIComponent(stateMatch[1]) : undefined;
 
-  // 验证 state 防 CSRF
-  if (!code || !state || state !== savedState) {
+  // 验证 state 防 CSRF（常量时间比较，防时序侧信道）
+  if (!code || !state || !savedState || !timingSafeEqual(state, savedState)) {
     await logAudit(req, "oauth_login_failed", { detail: "gitee: bad_state" });
     return NextResponse.redirect(
       new URL(`/login?error=oauth_state`, req.url)
