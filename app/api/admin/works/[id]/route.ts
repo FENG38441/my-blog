@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, isOwner, OWNER_UID } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { updateUserWorkAsync, deleteUserWorkAsync } from "@/lib/data";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { logAudit, resolveAdminSession } from "@/lib/security";
 export const runtime = "edge";
 
 const ADMIN_WRITE_RATE_STORE = "admin_write_api";
@@ -34,8 +35,12 @@ export async function PATCH(
   }
 
   const session = await getSession(req);
-  if (!isOwner(session)) {
-    return NextResponse.json({ error: "无权限" }, { status: 403 });
+  const guard = await resolveAdminSession(req, session);
+  if (!guard.ok) {
+    if (guard.status === 403) {
+      return NextResponse.json({ error: "无权限" }, { status: 403 });
+    }
+    return NextResponse.json({ code: "mfa_required" }, { status: 401 });
   }
 
   let body: Record<string, unknown>;
@@ -54,10 +59,17 @@ export async function PATCH(
     if (key in body) partial[key] = body[key];
   }
 
-  partial.owner = OWNER_UID;
+  partial.owner = "creator";
 
   const ok = await updateUserWorkAsync(id, partial);
   if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
+
+  // 审计：记录更新操作与变更字段
+  await logAudit(req, "work_update", {
+    actor: guard.adminSession.login,
+    target: id,
+    detail: Object.keys(partial).filter((k) => k !== "owner").join(","),
+  });
   return NextResponse.json({ ok: true });
 }
 
@@ -87,11 +99,21 @@ export async function DELETE(
   }
 
   const session = await getSession(req);
-  if (!isOwner(session)) {
-    return NextResponse.json({ error: "无权限" }, { status: 403 });
+  const guard = await resolveAdminSession(req, session);
+  if (!guard.ok) {
+    if (guard.status === 403) {
+      return NextResponse.json({ error: "无权限" }, { status: 403 });
+    }
+    return NextResponse.json({ code: "mfa_required" }, { status: 401 });
   }
 
   const ok = await deleteUserWorkAsync(id);
   if (!ok) return NextResponse.json({ error: "作品不存在" }, { status: 404 });
+
+  // 审计：高危删除操作
+  await logAudit(req, "work_delete", {
+    actor: guard.adminSession.login,
+    target: id,
+  });
   return NextResponse.json({ ok: true });
 }

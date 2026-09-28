@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { uploadFile } from "@/lib/storage";
 import { verifyMagicBytes } from "@/lib/file-check";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { logAudit, resolveAdminSession } from "@/lib/security";
 export const runtime = "edge";
 
 const MAX_VIDEO = 300 * 1024 * 1024;
@@ -33,8 +34,10 @@ export async function POST(req: NextRequest) {
   }
 
   const session = await getSession(req);
-  if (!session.creator) {
-    return NextResponse.json({ error: "无权限：仅创作者可上传" }, { status: 401 });
+  // 上传为后台写操作：要求 OAuth 创作者 + MFA 会话
+  const guard = await resolveAdminSession(req, session);
+  if (!guard.ok) {
+    return NextResponse.json({ error: "无权限：仅创作者可上传", code: "mfa_required" }, { status: 401 });
   }
 
   let form: FormData;
@@ -76,6 +79,12 @@ export async function POST(req: NextRequest) {
     // 直接传入已读取的 bytes、文件名和类型，避免 Edge 运行时二次读取 File body 失败
     const result = await uploadFile(bytes, file.name, file.type, {
       sizeMax: isVideo ? MAX_VIDEO : MAX_IMAGE,
+    });
+    // 审计：素材上传（只记类型与大小，不记文件内容）
+    await logAudit(req, "asset_upload", {
+      actor: guard.adminSession.login,
+      target: result.key,
+      detail: `${file.type} ${(file.size / 1024).toFixed(0)}KB`,
     });
     return NextResponse.json({
       ok: true,

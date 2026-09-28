@@ -121,7 +121,7 @@ type D1StatementLike = {
   run(): Promise<unknown>;
 };
 
-type D1DatabaseLike = {
+export type D1DatabaseLike = {
   prepare(sql: string): D1StatementLike;
 };
 

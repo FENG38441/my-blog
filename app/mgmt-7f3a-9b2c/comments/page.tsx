@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
 
@@ -33,16 +34,27 @@ function formatDate(iso: string): string {
 
 export default function AdminCommentsPage() {
   const { t } = useI18n();
+  const router = useRouter();
   const [comments, setComments] = useState<AdminComment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<AdminComment | null>(null);
+
+  // MFA 会话失效（闲置超时 / 新设备登录注销）→ 重新走二次验证
+  const requireReverify = () => {
+    router.replace("/admin-verify?from=/mgmt-7f3a-9b2c/comments");
+  };
 
   const fetchComments = async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/admin/comments?limit=200");
+      if (res.status === 401) {
+        requireReverify();
+        return;
+      }
       if (res.status === 403) {
         setError("forbidden");
         return;
@@ -59,15 +71,22 @@ export default function AdminCommentsPage() {
 
   useEffect(() => {
     fetchComments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm(t("mgmt.confirmDeleteComment"))) return;
+  const handleDelete = async () => {
+    if (!pendingDelete) return;
+    const id = pendingDelete.id;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/admin/comments/${id}`, { method: "DELETE" });
+      if (res.status === 401) {
+        requireReverify();
+        return;
+      }
       if (!res.ok) throw new Error("删除失败");
       setComments((prev) => prev.filter((c) => c.id !== id));
+      setPendingDelete(null);
     } catch (e) {
       alert(e instanceof Error ? e.message : "删除失败");
     } finally {
@@ -153,7 +172,7 @@ export default function AdminCommentsPage() {
                         📄 {c.workTitle}
                       </Link>
                       <button
-                        onClick={() => handleDelete(c.id)}
+                        onClick={() => setPendingDelete(c)}
                         disabled={deletingId === c.id}
                         className="text-xs px-3 py-1.5 bg-red-50 text-red-600 rounded hover:bg-red-100 disabled:opacity-50 min-h-[32px]"
                       >
@@ -165,6 +184,34 @@ export default function AdminCommentsPage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* 删除二次确认弹窗（高危操作防护） */}
+      {pendingDelete && (
+        <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+          <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-sm">
+            <h3 className="text-lg font-bold mb-2">{t("adminWorks.confirmDelete")}</h3>
+            <p className="text-gray-600 mb-4 text-sm sm:text-base">
+              {t("mgmt.confirmDeleteComment")}
+            </p>
+            <p className="text-xs text-gray-400 mb-4 line-clamp-2 break-words">{pendingDelete.content}</p>
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => setPendingDelete(null)}
+                className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
+              >
+                {t("adminWorks.cancel")}
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deletingId === pendingDelete.id}
+                className="px-4 py-2.5 bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 min-h-[44px] flex-1 sm:flex-none"
+              >
+                {t("adminWorks.confirmDelete")}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

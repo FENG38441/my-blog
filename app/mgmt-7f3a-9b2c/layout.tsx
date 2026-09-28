@@ -1,15 +1,22 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession, isOwner } from "@/lib/auth";
+import {
+  ADMIN_COOKIE,
+  destroyAdminSession,
+  getAdminSession,
+  getCookieValue,
+} from "@/lib/security";
 import { getT } from "@/lib/i18n-server";
 import CreatorTabs from "@/components/creator/CreatorTabs";
+import IdleLogout from "@/components/IdleLogout";
 
 
 /**
  * 创作者中心统一布局：
- * 服务端统一鉴权（未登录/非白名单 → 跳转登录），
- * 顶部为标题 + 白名单徽章 + 账号信息，下方为四大板块 Tab
- * （作品管理 / 發佈作品 / 作品分析 / 粉絲分析）。
+ * 1. OAuth 鉴权（未登录/非白名单 → 跳转登录）
+ * 2. MFA 二次验证门禁（未通过后台验证 → 跳转 /admin-verify）
+ * 3. 服务端会话闲置校验（15 分钟无操作 → 会话已销毁，重定向到验证页）
  */
 export default async function CreatorCenterLayout({
   children,
@@ -23,8 +30,16 @@ export default async function CreatorCenterLayout({
     redirect("/login?from=/mgmt-7f3a-9b2c");
   }
 
+  // 后台 MFA 门禁：无效/过期/闲置超时的会话 → 重新完成密码 + TOTP 验证
+  const sid = getCookieValue(reqHeaders.get("cookie"), ADMIN_COOKIE);
+  const adminSession = await getAdminSession(sid);
+  if (!adminSession) {
+    redirect("/admin-verify?from=/mgmt-7f3a-9b2c");
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 mx-[calc(50%_-_50vw)] px-[calc(12px_+_50vw_-_50%)] sm:px-[calc(16px_+_50vw_-_50%)] py-6 sm:py-8">
+      <IdleLogout />
       <div className="max-w-5xl mx-auto">
         {/* 头部：标题 + 徽章 + 账号信息 */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">

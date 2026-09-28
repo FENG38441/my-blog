@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createVisitorCookie, VISITOR_COOKIE } from "@/lib/auth";
+import { logAudit } from "@/lib/security";
 export const runtime = "edge";
 
 export async function GET(req: NextRequest) {
@@ -16,6 +17,7 @@ export async function GET(req: NextRequest) {
 
   // 验证 state 防 CSRF
   if (!code || !state || state !== savedState) {
+    await logAudit(req, "oauth_login_failed", { detail: "github: bad_state" });
     return NextResponse.redirect(
       new URL(`/login?error=oauth_state`, req.url)
     );
@@ -55,6 +57,7 @@ export async function GET(req: NextRequest) {
 
     if (!tokenData.access_token) {
       console.error("GitHub token error:", tokenData.error);
+      await logAudit(req, "oauth_login_failed", { detail: "github: token" });
       return NextResponse.redirect(
         new URL(`/login?error=oauth_token`, req.url)
       );
@@ -86,6 +89,9 @@ export async function GET(req: NextRequest) {
       login: userData.login,
       provider: "github",
     });
+
+    // 审计：OAuth 登录成功（含 IP / 国家 / 设备，用于异地登录记录）
+    await logAudit(req, "oauth_login", { actor: userData.login, detail: "github" });
 
     const res = NextResponse.redirect(new URL("/", req.url));
     res.cookies.set(VISITOR_COOKIE, cookieValue, {

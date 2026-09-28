@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, isOwner, OWNER_UID } from "@/lib/auth";
+import { getSession, OWNER_UID } from "@/lib/auth";
 import { getAllWorksAsync } from "@/lib/data";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { resolveAdminSession } from "@/lib/security";
 export const runtime = "edge";
 
 const ADMIN_RATE_STORE = "admin_api";
@@ -25,8 +26,13 @@ export async function GET(req: NextRequest) {
   }
 
   const session = await getSession(req);
-  if (!isOwner(session)) {
-    return NextResponse.json({ error: "无权限访问" }, { status: 403 });
+  // OAuth + MFA 双层校验：未通过二次验证的后台会话一律 401
+  const guard = await resolveAdminSession(req, session);
+  if (!guard.ok) {
+    if (guard.status === 403) {
+      return NextResponse.json({ error: "无权限访问" }, { status: 403 });
+    }
+    return NextResponse.json({ code: "mfa_required" }, { status: 401 });
   }
 
   const { status, type } = Object.fromEntries(req.nextUrl.searchParams.entries());

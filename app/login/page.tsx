@@ -10,6 +10,7 @@ function LoginForm() {
   const { t } = useI18n();
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
+  const reason = searchParams.get("reason");
   const errorKey = error ? `oauth.${error}` : "";
 
   const handleOAuthLogin = (provider: "github" | "gitee") => {
@@ -62,6 +63,10 @@ function LoginForm() {
         {/* 错误提示 */}
         {errorKey && (
           <p className="mt-6 text-sm text-red-500 text-center">{t(errorKey)}</p>
+        )}
+        {/* 后台闲置 15 分钟自动登出提示 */}
+        {reason === "idle" && (
+          <p className="mt-6 text-sm text-amber-600 text-center">{t("login.idleLogout")}</p>
         )}
       </div>
     </div>

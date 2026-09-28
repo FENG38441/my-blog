@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { addMessage } from "@/lib/messages";
 import { replySchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { logAudit, resolveAdminSession } from "@/lib/security";
 export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +34,10 @@ export async function POST(req: NextRequest) {
   }
 
   const session = await getSession(req);
-  if (!session.creator) {
-    return NextResponse.json({ error: "无权限：仅创作者可回复" }, { status: 401 });
+  // 回复留言为后台写操作：要求 OAuth 创作者 + MFA 会话
+  const guard = await resolveAdminSession(req, session);
+  if (!guard.ok) {
+    return NextResponse.json({ error: "无权限：仅创作者可回复", code: "mfa_required" }, { status: 401 });
   }
 
   let body: unknown;
@@ -60,6 +63,12 @@ export async function POST(req: NextRequest) {
     nick: "Brion",
     content,
     syncedEmail: false,
+  });
+
+  // 审计：创作者回复留言
+  await logAudit(req, "contact_reply", {
+    actor: guard.adminSession.login,
+    target: parentId ?? "",
   });
 
   return NextResponse.json({ ok: true, message: msg });

@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("publish.title"), robots: { index: false } };
 }
 
-/** 發佈作品（创作者中心板块）：鉴权由创作者中心 layout 统一处理 */
+/** 發佈作品（创作者中心板块）：OAuth + MFA 门禁由创作者中心 layout 统一处理 */
 export default async function PublishPage() {
   const t = await getT();
 
