@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth";
 import { deleteCommentAsync } from "@/lib/engagement";
 import { logAudit, resolveAdminSession } from "@/lib/security";
 
+export const runtime = "edge";
+
 /** 后台：删除评论（高危操作，二次确认由前端负责） */
 export async function DELETE(
   req: NextRequest,
