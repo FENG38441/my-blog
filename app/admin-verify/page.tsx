@@ -7,7 +7,7 @@ export const runtime = "edge";
 
 /**
  * 后台二次验证（MFA）门禁页：
- * 创作者 OAuth 登录后，进入后台前需再通过「独立密码 + TOTP 动态码」。
+ * 创作者 OAuth 登录后，进入后台前需再通过「TOTP 动态码」验证。
  * 每次退出登录后再次进入后台，都要重新完成本页验证。
  */
 
@@ -21,7 +21,6 @@ function VerifyForm() {
   const from =
     rawFrom.startsWith("/") && !rawFrom.startsWith("//") ? rawFrom : "/mgmt-7f3a-9b2c";
 
-  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null); // i18n 键
@@ -40,7 +39,7 @@ function VerifyForm() {
       const res = await fetch("/api/admin/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password, code: code.replace(/\s/g, "") }),
+        body: JSON.stringify({ code: code.replace(/\s/g, "") }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         code?: string;
@@ -101,22 +100,6 @@ function VerifyForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="av-password" className="block text-sm font-medium text-gray-700 mb-1.5">
-              {t("adminVerify.passwordLabel")}
-            </label>
-            <input
-              id="av-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent min-h-[46px]"
-              placeholder={t("adminVerify.passwordPlaceholder")}
-            />
-          </div>
-
-          <div>
             <label htmlFor="av-code" className="block text-sm font-medium text-gray-700 mb-1.5">
               {t("adminVerify.codeLabel")}
             </label>
@@ -152,7 +135,7 @@ function VerifyForm() {
 
           <button
             type="submit"
-            disabled={submitting || password.length === 0 || code.length !== 6}
+            disabled={submitting || code.length !== 6}
             className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium min-h-[48px]"
           >
             {submitting ? t("adminVerify.verifying") : t("adminVerify.submit")}

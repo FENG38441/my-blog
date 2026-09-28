@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, isOwner } from "@/lib/auth";
-import { timingSafeEqualStr, verifyTotp } from "@/lib/totp";
+import { verifyTotp } from "@/lib/totp";
 import {
   ADMIN_COOKIE,
   clearLoginFailures,
@@ -15,7 +15,7 @@ export const runtime = "edge";
 
 /**
  * 后台二次验证（MFA）门禁：
- * 创作者 OAuth 登录后，需再通过「独立密码 + TOTP 动态码」才能进入后台。
+ * 创作者 OAuth 登录后，需再通过「TOTP 动态码」才能进入后台。
  * - 连续 5 次失败：IP 与用户名分别锁定到次日（HKT 零点）
  * - 成功：创建服务端会话（旧设备会话全部注销），写入 myblog_admin Cookie
  */
@@ -25,10 +25,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ code: "forbidden" }, { status: 403 });
   }
 
-  const adminPassword = process.env.ADMIN_PASSWORD;
   const totpSecret = process.env.TOTP_SECRET;
   // fail-closed：密钥未配置时拒绝验证，绝不静默放行
-  if (!adminPassword || !totpSecret) {
+  if (!totpSecret) {
     return NextResponse.json({ code: "not_configured" }, { status: 503 });
   }
 
@@ -50,22 +49,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { password?: unknown; code?: unknown };
+  let body: { code?: unknown };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ code: "invalid" }, { status: 400 });
   }
 
-  const password = typeof body.password === "string" ? body.password : "";
   const totpCode = typeof body.code === "string" ? body.code.trim() : "";
+  const totpOk = await verifyTotp(totpCode, totpSecret);
 
-  const [passwordOk, totpOk] = await Promise.all([
-    Promise.resolve(timingSafeEqualStr(password, adminPassword)),
-    verifyTotp(totpCode, totpSecret),
-  ]);
-
-  if (!passwordOk || !totpOk) {
+  if (!totpOk) {
     // 双维度记录失败（各自累计，5 次分别触发锁定）
     await Promise.all([
       recordLoginFailure("ip", meta.ip),
@@ -76,7 +70,7 @@ export async function POST(req: NextRequest) {
     const lockedUntil = Math.max(afterIp.lockedUntil, afterUser.lockedUntil);
     await logAudit(req, "admin_login_failed", {
       actor: login,
-      detail: !passwordOk ? "bad_password" : "bad_totp",
+      detail: "bad_totp",
     });
 
     if (lockedUntil > Date.now()) {
