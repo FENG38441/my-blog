@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
 
 interface Conversation {
   user: string;
   name: string;
+  avatar: string;
   lastMessage: string;
   lastAt: string;
   unread: number;
@@ -27,6 +29,7 @@ interface Contact {
   login: string;
   displayName: string;
   bio: string;
+  avatar: string;
 }
 
 export default function MessagesPage() {
@@ -36,6 +39,7 @@ export default function MessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [activeName, setActiveName] = useState("");
+  const [activeAvatar, setActiveAvatar] = useState("");
   const [thread, setThread] = useState<DmMessage[]>([]);
   const [threadLoading, setThreadLoading] = useState(false);
   const [input, setInput] = useState("");
@@ -43,6 +47,7 @@ export default function MessagesPage() {
   const [sendError, setSendError] = useState("");
   const [contactsOpen, setContactsOpen] = useState(false);
   const [contacts, setContacts] = useState<Contact[] | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
   const [contactQuery, setContactQuery] = useState("");
   // 移动端双视图切换：list = 会话列表，chat = 对话窗（桌面端始终双栏）
   const [mobileView, setMobileView] = useState<"list" | "chat">("list");
@@ -52,12 +57,28 @@ export default function MessagesPage() {
   useEffect(() => {
     fetch("/api/me")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { visitor?: { login: string } | null } | null) => {
-        if (d?.visitor) setMe({ login: d.visitor.login });
+      .then((d: { visitor?: { login: string } | null; creator?: boolean } | null) => {
+        if (d?.visitor) {
+          setMe({ login: d.visitor.login });
+          setIsOwner(!!d.creator);
+        }
       })
       .catch(() => {})
       .finally(() => setAuthLoading(false));
   }, []);
+
+  // 规则 4 入口：从 /u/[username] 带 ?to= 直达与站长的会话
+  useEffect(() => {
+    if (!me) return;
+    const params = new URLSearchParams(window.location.search);
+    const to = params.get("to")?.trim();
+    if (to && to.toLowerCase() !== me.login.toLowerCase()) {
+      setActive(to);
+      setActiveName(to);
+      setActiveAvatar("");
+      setMobileView("chat");
+    }
+  }, [me]);
 
   const loadConversations = useCallback(() => {
     fetch("/api/dm/conversations")
@@ -104,6 +125,7 @@ export default function MessagesPage() {
   const openConversation = (c: Conversation) => {
     setActive(c.user);
     setActiveName(c.name);
+    setActiveAvatar(c.avatar || "");
     setMobileView("chat");
   };
 
@@ -146,9 +168,10 @@ export default function MessagesPage() {
     }
   };
 
-  const startWith = (login: string, displayName: string) => {
+  const startWith = (login: string, displayName: string, avatar: string) => {
     setActive(login);
     setActiveName(displayName);
+    setActiveAvatar(avatar || "");
     setContactsOpen(false);
     setMobileView("chat");
   };
@@ -215,9 +238,7 @@ export default function MessagesPage() {
                     active?.toLowerCase() === c.user.toLowerCase() ? "bg-gray-100" : ""
                   }`}
                 >
-                  <span className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-bold text-white shrink-0">
-                    {c.user.slice(0, 1).toUpperCase()}
-                  </span>
+                  <PeerAvatar avatar={c.avatar} name={c.name || c.user} className="w-10 h-10 rounded-full text-sm" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-gray-900 truncate">
@@ -260,13 +281,14 @@ export default function MessagesPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
-                <span className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-xs font-bold text-white shrink-0">
-                  {active.slice(0, 1).toUpperCase()}
-                </span>
+                <PeerAvatar avatar={activeAvatar} name={activeName || active} className="w-8 h-8 rounded-full text-xs" />
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-gray-900 truncate">
+                  <Link
+                    href={`/u/${encodeURIComponent(active || "")}`}
+                    className="text-sm font-semibold text-gray-900 truncate hover:underline"
+                  >
                     {activeName || active}
-                  </div>
+                  </Link>
                   <div className="text-xs text-gray-400 truncate">@{active}</div>
                 </div>
               </div>
@@ -363,12 +385,10 @@ export default function MessagesPage() {
                 filteredContacts.map((c) => (
                   <button
                     key={c.login}
-                    onClick={() => startWith(c.login, c.displayName)}
+                    onClick={() => startWith(c.login, c.displayName, c.avatar)}
                     className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors"
                   >
-                    <span className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center text-xs font-bold text-white shrink-0">
-                      {c.displayName.slice(0, 1).toUpperCase()}
-                    </span>
+                    <PeerAvatar avatar={c.avatar} name={c.displayName} className="w-9 h-9 rounded-full text-xs" />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium text-gray-900 truncate">
                         {c.displayName}
@@ -379,10 +399,37 @@ export default function MessagesPage() {
                 ))
               )}
             </div>
+            {!isOwner && (
+              <div className="px-4 py-2 text-xs text-gray-400 border-t border-gray-100">
+                {t("dm.onlyOwnerTip")}
+              </div>
+            )}
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/** 对方头像：users 表有头像则显示真实头像（unoptimized 绕过优化器白名单），无则回退首字母圆形 */
+function PeerAvatar({ avatar, name, className }: { avatar: string; name: string; className: string }) {
+  if (avatar) {
+    return (
+      <Image
+        src={avatar}
+        alt={name}
+        width={40}
+        height={40}
+        unoptimized
+        referrerPolicy="no-referrer"
+        className={`${className} object-cover shrink-0`}
+      />
+    );
+  }
+  return (
+    <span className={`${className} bg-gray-300 flex items-center justify-center font-bold text-white shrink-0`}>
+      {name.slice(0, 1).toUpperCase()}
+    </span>
   );
 }
 

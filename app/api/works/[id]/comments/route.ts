@@ -57,6 +57,9 @@ export async function POST(
   if (!content) {
     return NextResponse.json({ error: "评论内容不能为空" }, { status: 400 });
   }
+  if (content.length > 2000) {
+    return NextResponse.json({ error: "评论内容最长 2000 字符" }, { status: 400 });
+  }
 
   const comment = await addCommentAsync(id, {
     login: session.visitor.login,

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
 
@@ -44,7 +43,6 @@ function formatHkt(ts: number): string {
 
 export default function SecurityCenterPage() {
   const { t } = useI18n();
-  const router = useRouter();
   const [records, setRecords] = useState<AuditRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +52,7 @@ export default function SecurityCenterPage() {
     setError(null);
     try {
       const res = await fetch("/api/admin/audit?limit=200");
-      if (res.status === 401) {
-        router.replace("/admin-verify?from=/mgmt-7f3a-9b2c/security");
-        return;
-      }
-      if (res.status === 403) {
+      if (res.status === 401 || res.status === 403) {
         setError("forbidden");
         return;
       }

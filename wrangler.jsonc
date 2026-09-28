@@ -32,7 +32,14 @@
   // 非敏感配置项。敏感密钥（AUTH_SECRET / GITHUB_CLIENT_SECRET /
   // GITEE_CLIENT_SECRET）一律通过 `wrangler secret put <NAME>` 注入，不要写回本文件。
   // 本地开发密钥放 .dev.vars（已被 .gitignore 忽略）。
+  //
+  // 会话应急开关：SESSION_EPOCH 调大（如 1 -> 2）并重新部署，即可一次性吊销
+  // 全部已签发的登录 Cookie（疑似 AUTH_SECRET 泄露 / 强制全员重登时使用）。
+  // 平滑轮换密钥：wrangler secret put AUTH_SECRET_PREVIOUS 保留旧密钥 7 天（Cookie 最长有效期），
+  // 期满后删除：wrangler secret delete AUTH_SECRET_PREVIOUS
   "vars": {
+    "APP_ORIGIN": "https://www.bfbrion.top",
+    "SESSION_EPOCH": "1",
     "ALLOWED_USERNAMES": "Vvv1940905115,dataspac",
     "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
     "GITEE_CLIENT_ID": "565066cd1a4eec90253bf94103fc53e710e1875a9d893bf7694d65a63a376490",

@@ -36,3 +36,18 @@ const articleSchema = z.object({
 });
 
 export const workSchema = z.discriminatedUnion("type", [videoSchema, articleSchema]);
+
+/** 作品部分更新校验（R-N2：PATCH 值校验，未知键拒绝） */
+export const workPatchSchema = z
+  .object({
+    title: z.string().min(1, "标题不能为空").max(200, "标题最长 200 字符"),
+    description: z.string().max(1000, "描述最长 1000 字符"),
+    coverImage: z.string().max(500, "封面图 URL 过长"),
+    videoUrl: z.string().max(500, "视频链接最长 500 字符"),
+    duration: z.string().max(20, "时长最长 20 字符"),
+    content: z.string().min(1, "内容不能为空").max(200_000, "内容最长 200KB"),
+    category: z.string().max(50, "分类最长 50 字符"),
+    subCategory: z.string().max(50, "子分类最长 50 字符"),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "日期格式错误"),
+  })
+  .strict();

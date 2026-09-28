@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyVisitor, VISITOR_COOKIE, getOwnerUsernames } from "./lib/auth";
 
 const ADMIN_ROUTES = ["/mgmt-7f3a-9b2c", "/api/admin", "/publish"];
-// 后台 MFA 二次验证页：仅要求 OAuth 登录（页面自身 + layout 再做 MFA 会话校验）
-const VERIFY_ROUTE = "/admin-verify";
 
 function isDocumentRequest(req: NextRequest) {
   return (
@@ -15,9 +13,9 @@ function isDocumentRequest(req: NextRequest) {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  const isAdminRoute =
-    ADMIN_ROUTES.some((p) => pathname === p || pathname.startsWith(p + "/")) ||
-    pathname === VERIFY_ROUTE;
+  const isAdminRoute = ADMIN_ROUTES.some(
+    (p) => pathname === p || pathname.startsWith(p + "/")
+  );
 
   if (!isAdminRoute) {
     const response = NextResponse.next();
@@ -61,6 +59,5 @@ export const config = {
     "/mgmt-7f3a-9b2c/:path*",
     "/api/admin/:path*",
     "/publish/:path*",
-    "/admin-verify",
   ],
 };

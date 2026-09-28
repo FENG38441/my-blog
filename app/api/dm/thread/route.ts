@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSession, getOwnerUsernames } from "@/lib/auth";
 import { getThread } from "@/lib/dm";
 
 export const runtime = "edge";
@@ -18,6 +18,13 @@ export async function GET(req: NextRequest) {
   }
   if (other.toLowerCase() === me.toLowerCase()) {
     return NextResponse.json({ error: "CANNOT_CHAT_WITH_SELF" }, { status: 400 });
+  }
+  // 规则 5/6（防御）：普通用户只能查看与站长的对话，不能查看与其他普通用户的对话
+  const ownerSet = getOwnerUsernames();
+  const meIsOwner = session.creator || ownerSet.has(me);
+  const otherIsOwner = ownerSet.has(other);
+  if (!meIsOwner && !otherIsOwner) {
+    return NextResponse.json({ error: "RECIPIENT_FORBIDDEN" }, { status: 403 });
   }
   try {
     const messages = await getThread(me, other);

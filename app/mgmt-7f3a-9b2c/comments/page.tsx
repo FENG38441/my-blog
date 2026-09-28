@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
 
@@ -34,28 +33,18 @@ function formatDate(iso: string): string {
 
 export default function AdminCommentsPage() {
   const { t } = useI18n();
-  const router = useRouter();
   const [comments, setComments] = useState<AdminComment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<AdminComment | null>(null);
 
-  // MFA 会话失效（闲置超时 / 新设备登录注销）→ 重新走二次验证
-  const requireReverify = () => {
-    router.replace("/admin-verify?from=/mgmt-7f3a-9b2c/comments");
-  };
-
   const fetchComments = async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/admin/comments?limit=200");
-      if (res.status === 401) {
-        requireReverify();
-        return;
-      }
-      if (res.status === 403) {
+      if (res.status === 401 || res.status === 403) {
         setError("forbidden");
         return;
       }
@@ -80,8 +69,8 @@ export default function AdminCommentsPage() {
     setDeletingId(id);
     try {
       const res = await fetch(`/api/admin/comments/${id}`, { method: "DELETE" });
-      if (res.status === 401) {
-        requireReverify();
+      if (res.status === 401 || res.status === 403) {
+        setError("forbidden");
         return;
       }
       if (!res.ok) throw new Error("删除失败");

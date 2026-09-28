@@ -1,12 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession, isOwner } from "@/lib/auth";
-import {
-  ADMIN_COOKIE,
-  destroyAdminSession,
-  getAdminSession,
-  getCookieValue,
-} from "@/lib/security";
 import { getT } from "@/lib/i18n-server";
 import CreatorTabs from "@/components/creator/CreatorTabs";
 import IdleLogout from "@/components/IdleLogout";
@@ -15,8 +9,8 @@ import IdleLogout from "@/components/IdleLogout";
 /**
  * 创作者中心统一布局：
  * 1. OAuth 鉴权（未登录/非白名单 → 跳转登录）
- * 2. MFA 二次验证门禁（未通过后台验证 → 跳转 /admin-verify）
- * 3. 服务端会话闲置校验（15 分钟无操作 → 会话已销毁，重定向到验证页）
+ * 2. 后台二次验证（MFA / TOTP）已按需求移除，OAuth 白名单通过即可进入。
+ * 3. 前端闲置 15 分钟自动登出（IdleLogout，仍保留）
  */
 export default async function CreatorCenterLayout({
   children,
@@ -28,13 +22,6 @@ export default async function CreatorCenterLayout({
   const session = await getSession({ headers: reqHeaders } as Request);
   if (!isOwner(session)) {
     redirect("/login?from=/mgmt-7f3a-9b2c");
-  }
-
-  // 后台 MFA 门禁：无效/过期/闲置超时的会话 → 重新完成密码 + TOTP 验证
-  const sid = getCookieValue(reqHeaders.get("cookie"), ADMIN_COOKIE);
-  const adminSession = await getAdminSession(sid);
-  if (!adminSession) {
-    redirect("/admin-verify?from=/mgmt-7f3a-9b2c");
   }
 
   return (

@@ -75,7 +75,9 @@ export default async function ArticlePage({ params }: Props) {
     <article className="py-6 sm:py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">

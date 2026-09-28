@@ -11,8 +11,8 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const origin = req.nextUrl.origin;
-  const redirectUri = `${origin}/api/auth/github/callback`;
+  // 优先使用显式配置的站点源（APP_ORIGIN），避免反代/预览域名导致 redirect_uri 漂移
+  const redirectUri = `${process.env.APP_ORIGIN || req.nextUrl.origin}/api/auth/github/callback`;
   const state = randomHex(16);
 
   // 不带 prompt=consent：已授权过的用户（Existing access）会被 GitHub 渲染

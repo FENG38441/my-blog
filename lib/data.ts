@@ -378,28 +378,37 @@ export function findUserWorkById(id: string): Video | Article | undefined {
  *  列表 / 详情查询（同步版本走本地 JSON）
  * ============================================================ */
 
+/** 公开面仅展示已发布作品（R-N1）；历史数据缺省 status 视为已发布 */
+function isPublished(w: { status?: "published" | "draft" | "unpublished" }): boolean {
+  return (w.status ?? "published") === "published";
+}
+
 export function getVideos(): Video[] {
-  return getUserWorks().videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return getUserWorks()
+    .videos.filter(isPublished)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function getVideoById(id: string): Video | undefined {
-  return getUserWorks().videos.find((v) => v.id === id);
+  return getUserWorks().videos.find((v) => v.id === id && isPublished(v));
 }
 
 export function getRelatedVideos(id: string, count = 3): Video[] {
   return getUserWorks()
-    .videos.filter((v) => v.id !== id)
+    .videos.filter((v) => v.id !== id && isPublished(v))
     .slice(0, count);
 }
 
 export function getArticles(): Article[] {
-  return getUserWorks().articles.slice().sort((a, b) =>
-    b.date.localeCompare(a.date)
-  );
+  return getUserWorks()
+    .articles.filter(isPublished)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function getArticleBySlug(slug: string): Article | undefined {
-  return getUserWorks().articles.find((a) => a.slug === slug);
+  return getUserWorks().articles.find((a) => a.slug === slug && isPublished(a));
 }
 
 export function getWorks(): WorkItem[] {
@@ -426,19 +435,25 @@ export function getWorksByCategory(
  * ============================================================ */
 
 export function getCreatorVideos(): Video[] {
-  return getUserWorks().videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return getUserWorks()
+    .videos.filter(isPublished)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function getCreatorVideoById(id: string): Video | undefined {
-  return getUserWorks().videos.find((v) => v.id === id);
+  return getUserWorks().videos.find((v) => v.id === id && isPublished(v));
 }
 
 export function getCreatorArticles(): Article[] {
-  return getUserWorks().articles.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return getUserWorks()
+    .articles.filter(isPublished)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function getCreatorArticleBySlug(slug: string): Article | undefined {
-  return getUserWorks().articles.find((a) => a.slug === slug);
+  return getUserWorks().articles.find((a) => a.slug === slug && isPublished(a));
 }
 
 export function getCreatorWorks(): WorkItem[] {
@@ -451,39 +466,52 @@ export function getCreatorWorks(): WorkItem[] {
 
 export async function getCreatorVideosAsync(): Promise<Video[]> {
   const works = await getUserWorksAsync();
-  return works.videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return works.videos
+    .filter(isPublished)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getCreatorArticlesAsync(): Promise<Article[]> {
   const works = await getUserWorksAsync();
-  return works.articles.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return works.articles
+    .filter(isPublished)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getCreatorArticleBySlugAsync(slug: string): Promise<Article | undefined> {
   const works = await getUserWorksAsync();
-  return works.articles.find((a) => a.slug === slug);
+  return works.articles.find((a) => a.slug === slug && isPublished(a));
 }
 
 export async function getCreatorWorksAsync(): Promise<WorkItem[]> {
   const works = await getUserWorksAsync();
-  const videos = works.videos.map((v) => ({ ...v, type: "video" as const }));
-  const articles = works.articles.map((a) => ({ ...a, type: "article" as const }));
+  const videos = works.videos
+    .filter(isPublished)
+    .map((v) => ({ ...v, type: "video" as const }));
+  const articles = works.articles
+    .filter(isPublished)
+    .map((a) => ({ ...a, type: "article" as const }));
   return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getVideosAsync(): Promise<Video[]> {
   const works = await getUserWorksAsync();
-  return works.videos.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return works.videos
+    .filter(isPublished)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getVideoByIdAsync(id: string): Promise<Video | undefined> {
   const works = await getUserWorksAsync();
-  return works.videos.find((v) => v.id === id);
+  return works.videos.find((v) => v.id === id && isPublished(v));
 }
 
 export async function getRelatedVideosAsync(id: string, count = 3): Promise<Video[]> {
   const works = await getUserWorksAsync();
-  return works.videos.filter((v) => v.id !== id).slice(0, count);
+  return works.videos.filter((v) => v.id !== id && isPublished(v)).slice(0, count);
 }
 
 export function getCreatorCategoryTree(): CategoryNode[] {

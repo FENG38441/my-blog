@@ -33,6 +33,7 @@ cloudflare-env.d.ts
 /.cf-*.json
 cf_*.txt
 /.wrangler-logs
+/.wrangler-logs2
 # 一次性密钥配置脚本（内嵌旧密钥，禁止入库）
 /setup-secrets.mjs
 # sandbox npm cache

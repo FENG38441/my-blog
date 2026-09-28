@@ -24,6 +24,8 @@ export interface Conversation {
   user: string;
   /** 对方显示名 */
   name: string;
+  /** 对方头像 URL（无则回退首字母头像） */
+  avatar: string;
   lastMessage: string;
   lastAt: string;
   unread: number;
@@ -51,8 +53,15 @@ function rowToMessage(r: DmRow): DmMessage {
   };
 }
 
-/** 对方显示名：users 表优先，站长白名单回退为 login 本身 */
-async function resolveNames(logins: string[]): Promise<Record<string, string>> {
+interface PeerProfile {
+  name: string;
+  avatar: string;
+}
+
+/** 对方资料：users 表优先（OAuth 登录时已同步），站长白名单回退为 login 本身 */
+async function resolveProfiles(
+  logins: string[]
+): Promise<Record<string, PeerProfile>> {
   const unique = Array.from(new Set(logins.map((l) => l.toLowerCase())));
   if (unique.length === 0) return {};
   const db = requireD1();
@@ -60,15 +69,20 @@ async function resolveNames(logins: string[]): Promise<Record<string, string>> {
   const rows = (
     await db
       .prepare(
-        `SELECT username, display_name FROM users WHERE LOWER(username) IN (${placeholders})`
+        `SELECT username, display_name, avatar FROM users WHERE LOWER(username) IN (${placeholders})`
       )
       .bind(...unique)
-      .all<{ username: string; display_name: string }>()
+      .all<{ username: string; display_name: string; avatar: string | null }>()
   ).results;
-  const map: Record<string, string> = {};
-  for (const r of rows) map[r.username.toLowerCase()] = r.display_name;
+  const map: Record<string, PeerProfile> = {};
+  for (const r of rows) {
+    map[r.username.toLowerCase()] = {
+      name: r.display_name,
+      avatar: r.avatar || "",
+    };
+  }
   for (const l of unique) {
-    if (!map[l]) map[l] = l; // 站长或无资料身份：直接显示 login
+    if (!map[l]) map[l] = { name: l, avatar: "" }; // 站长或无资料身份：直接显示 login
   }
   return map;
 }
@@ -133,11 +147,12 @@ export async function listConversations(me: string): Promise<Conversation[]> {
     }
   }
 
-  const names = await resolveNames(Array.from(byPeer.keys()));
+  const profiles = await resolveProfiles(Array.from(byPeer.keys()));
   return Array.from(byPeer.entries())
     .map(([key, { last, unread }]) => ({
       user: last.sender.toLowerCase() === meLower ? last.recipient : last.sender,
-      name: names[key] ?? key,
+      name: profiles[key]?.name ?? key,
+      avatar: profiles[key]?.avatar ?? "",
       lastMessage: last.content,
       lastAt: last.created_at,
       unread,

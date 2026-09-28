@@ -1,6 +1,6 @@
 # 创作者个人博客系统（Next.js 15 + Cloudflare Pages 全栈部署）
 
-> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、作品分析 & 粉丝分析看板、资源工具导航、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Pages + D1 + R2（`@cloudflare/next-on-pages` 构建，Edge Runtime）。
+> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、站内私信（用户公开主页一键发私信）、作品分析 & 粉丝分析看板、资源工具导航、RSS 订阅、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Pages + D1 + R2（`@cloudflare/next-on-pages` 构建，Edge Runtime）。
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
@@ -48,7 +48,7 @@
 
 ## 功能模块清单
 
-### 🎨 前端页面（25 个路由）
+### 🎨 前端页面（21 个路由）
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
@@ -63,16 +63,17 @@
 | `/contact` | 访客留言 | 否 | 表单 → 邮件通知 + D1 存库 |
 | `/login` | OAuth 登录 | 否 | GitHub / Gitee 双按钮 |
 | `/profile` | 个人资料 | 需登录 | 从 OAuth 拉取用户信息、仓库、组织 |
+| `/messages` | 站内私信 | 需登录 | 会话列表 + 对话窗口 + 未读红点，与站长互发私信 |
+| `/u/[username]` | 用户公开主页 | 否 | 用户昵称 / 头像 / 简介；站长主页展示「发私信」按钮 |
 | `/publish` | 旧发布入口 | 否 | 仅重定向到后台发布页（兼容旧链接） |
 | `/mgmt-7f3a-9b2c/publish` | 发布作品 | 白名单 | 视频 / 文章切换，Markdown 实时预览 |
 | `/mgmt-7f3a-9b2c/works` | 作品管理 | 白名单 | 状态筛选 / 上下架 / 编辑 / 删除 |
 | `/mgmt-7f3a-9b2c/analytics` | 作品分析 | 白名单 | 全部作品浏览 / 点赞 / 评论数据汇总 + 排行 |
 | `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
-| `/mgmt-7f3a-9b2c/security` | 安全中心 | 门禁通过 | 登录设备 / 异地登录提醒 / 审计日志 |
-| `/admin-verify` | 后台二次验证门禁 | OAuth 已登录 | 独立密码 + TOTP 动态码验证后方可进入后台 |
+| `/mgmt-7f3a-9b2c/security` | 安全中心 | 白名单 | 登录设备 / 异地登录提醒 / 审计日志 |
 
-### 🔧 后端 API（25+ 端点，Edge Runtime）
+### 🔧 后端 API（34 个端点，Edge Runtime）
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -84,17 +85,25 @@
 | GET | `/api/engagement/summary` | 全站作品互动统计（浏览/点赞/评论） | 公开 |
 | GET/POST | `/api/follow` | 关注信息查询 / 关注切换 | 公开 / 登录（限流 10 次/分） |
 | GET | `/api/followers` | 关注者列表 + 总数 | 公开 |
+| GET | `/api/me` | 当前登录用户（未登录返回 null） | 公开 |
+| GET | `/api/me/full` | 当前用户完整资料（GitHub 仓库 / 组织） | 登录 |
+| GET | `/api/users/[username]` | 公开用户资料（昵称 / 头像 / 简介） | 公开 |
+| GET | `/api/dm/contacts` | 可发起私信的联系人列表 | 登录 |
+| GET | `/api/dm/conversations` | 私信会话列表（含未读数） | 登录 |
+| POST | `/api/dm/send` | 发送私信 | 登录 |
+| GET | `/api/dm/thread` | 拉取会话消息并批量标记已读 | 登录 |
+| GET | `/api/dm/unread` | 未读私信总数 | 登录 |
+| GET | `/feed.xml` | RSS 订阅（最新作品） | 公开 |
 | GET | `/api/comments/latest` | 最新 5 条评论（含作品信息） | 公开 |
 | GET | `/api/site/stats` | 全站总浏览 + 已发布作品数 | 公开 |
 | POST | `/api/contact` | 留言提交 | 公开 |
 | POST | `/api/contact/[id]` | 留言回复 | 白名单 |
 | POST | `/api/upload` | 文件上传（视频/图片） | 白名单 |
-| GET/POST | `/api/admin/works` | 作品管理 CRUD | 门禁 + 白名单 |
-| PATCH/DELETE | `/api/admin/works/[id]` | 作品更新/删除 | 门禁 + 白名单 |
-| GET/DELETE | `/api/admin/comments` | 评论管理 / 删除 | 门禁 + 白名单 |
-| DELETE | `/api/admin/comments/[id]` | 删除单条评论 | 门禁 + 白名单 |
-| POST | `/api/admin/verify` | 后台门禁验证（独立密码 + TOTP） | 已登录白名单用户 |
-| GET | `/api/admin/audit` | 审计日志查询 | 门禁 + 白名单 |
+| GET/POST | `/api/admin/works` | 作品管理 CRUD | 白名单 |
+| PATCH/DELETE | `/api/admin/works/[id]` | 作品更新/删除 | 白名单 |
+| GET/DELETE | `/api/admin/comments` | 评论管理 / 删除 | 白名单 |
+| DELETE | `/api/admin/comments/[id]` | 删除单条评论 | 白名单 |
+| GET | `/api/admin/audit` | 审计日志查询 | 白名单 |
 | GET | `/api/auth/github` | 发起 GitHub 授权 | 公开 |
 | GET | `/api/auth/github/callback` | GitHub 回调 | 公开 |
 | GET | `/api/auth/gitee` | 发起 Gitee 授权 | 公开 |
@@ -186,8 +195,8 @@ npm run dev
 |---|---|---|---|---|
 | **`AUTH_SECRET`** | Secret | ✅ | - | ≥32 位随机 hex，Cookie 签名密钥 |
 | **`ALLOWED_USERNAMES`** | Normal | ✅ | - | 白名单用户名，逗号分隔（GitHub + Gitee 都认） |
-| **`ADMIN_PASSWORD`** | Secret | ✅ | - | 后台门禁独立密码（OAuth 后还需密码 + TOTP 二次验证才能进后台） |
-| **`TOTP_SECRET`** | Secret | ✅ | - | 后台门禁 TOTP 密钥（Base32，录入验证器 App 后输 6 位动态码） |
+| ~~`ADMIN_PASSWORD`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用** |
+| ~~`TOTP_SECRET`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用**，可从 Cloudflare Secrets 删除 |
 | `NEXT_PUBLIC_USE_CF_STORAGE` | Normal | 推荐 | `false` | `false`=本地 / `true`=Cloudflare D1+R2 |
 | `GITHUB_CLIENT_ID` | Normal | ⭕ | - | 留空则登录页不显示 GitHub 按钮 |
 | `GITHUB_CLIENT_SECRET` | Secret | ⭕ | - | 与上面成对 |
@@ -210,8 +219,6 @@ npm run dev
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AUTH_SECRET=___________________________________________ （填 ≥32 位随机 hex）
 ALLOWED_USERNAMES=你的GitHub用户名,你的Gitee用户名
-ADMIN_PASSWORD=___________________________ （后台门禁独立密码，≥12 位）
-TOTP_SECRET=___________________________ （Base32 密钥，录入验证器 App 后输 6 位动态码）
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  2. GitHub OAuth（不用就留空）
@@ -368,7 +375,6 @@ npm run cf:preview
 | R2 绑定 | `UPLOADS` | `my-blog-uploads` |
 | 变量 | `ALLOWED_USERNAMES` / `GITHUB_CLIENT_ID` / `GITEE_CLIENT_ID` / `MAIL_API_URL` / `MAIL_TO` / `MAIL_FROM` | 同 `.env` 模板 |
 | 加密 | `AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 同 `.env` 模板，需重新录入 |
-| 加密 | `ADMIN_PASSWORD` / `TOTP_SECRET` | 后台门禁凭据（必须配置，否则后台验证接口 fail-closed 返回 503） |
 
 > 与 Workers（OpenNext）备用方案的差异：Pages 不读 `wrangler.jsonc`，绑定与变量全部在 Dashboard 配置；所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `bfbrion.top` / `www.bfbrion.top` 绑定在本 Pages 项目的 **Custom domains**。
 
@@ -440,7 +446,8 @@ npx wrangler pages deploy .vercel/output/static --project-name=my-blog --branch=
 | `0001_init.sql` | 创建 4 张表：works / messages / likes / comments |
 | `0002_add_owner_status.sql` | 给 works 加 owner_id（归属）和 status（published / draft / unpublished）字段 |
 | `0003_engagement_features.sql` | 互动功能扩展：`work_views`（作品浏览计数）+ `follows`（本站关注者） |
-| `0004_security_hardening.sql` | 安全加固三表：`admin_sessions`（后台门禁会话）+ `login_attempts`（登录失败限流）+ `audit_logs`（审计日志） |
+| `0004_security_hardening.sql` | 安全加固三表：~~`admin_sessions`（后台门禁会话）~~ + ~~`login_attempts`（登录失败限流）~~ + `audit_logs`（审计日志）。前两张表随「后台二次验证」功能移除后已不再被代码读写，保留表结构不影响运行 |
+| `0005_accounts_dm.sql` | 账号 + 私信两表：`users`（OAuth 登录自动建档，pbkdf2 密码字段留作扩展）+ `dm_messages`（站内私信，含已读 / 未读索引）。生产运行时 `ensureAccountTables()` 会自动建表，漏跑迁移也不影响 |
 
 每次新增迁移文件后，同时跑本地 + 远程：
 
@@ -523,13 +530,11 @@ my-blog/
 ├── app/                              # ⭐ Next.js App Router（页面 + API 同目录）
 │   ├── about/                        #   /about 关于我
 │   │   └── page.tsx
-│   ├── admin-verify/page.tsx         #   /admin-verify 后台二次验证门禁（密码+TOTP）
 │   ├── api/                          #   📡 API Routes（Edge Runtime）
-│   │   ├── admin/                    #     管理接口（门禁 + 白名单）
+│   │   ├── admin/                    #     管理接口（白名单）
 │   │   │   ├── audit/route.ts        #       审计日志查询
 │   │   │   ├── comments/[id]/route.ts
 │   │   │   ├── comments/route.ts     #       评论管理 / 删除
-│   │   │   ├── verify/route.ts       #       后台门禁验证（密码+TOTP）
 │   │   │   ├── works/[id]/route.ts
 │   │   │   └── works/route.ts        #       作品管理 CRUD
 │   │   ├── auth/                     #     OAuth 登录（github + gitee）
@@ -542,17 +547,20 @@ my-blog/
 │   │   │   ├── [id]/route.ts
 │   │   │   ├── reply/route.ts
 │   │   │   └── route.ts
+│   │   ├── dm/                       #     站内私信（contacts / conversations / send / thread / unread）
 │   │   ├── engagement/summary/route.ts  #  全站作品互动统计
 │   │   ├── follow/route.ts           #     关注信息查询 / 关注切换
 │   │   ├── followers/route.ts        #     关注者列表 + 总数
 │   │   ├── logout/route.ts
-│   │   ├── me/route.ts
+│   │   ├── me/(route | full/route).ts #    当前用户（完整资料含仓库 / 组织）
 │   │   ├── site/stats/route.ts       #     全站总浏览 + 已发布作品数
 │   │   ├── upload/route.ts           #     视频/图片上传 → R2
+│   │   ├── users/[username]/route.ts #     公开用户资料
 │   │   └── works/                    #     公开作品 API（浏览/点赞/评论）
 │   │       └── [id]/(comments | like | view | route).ts
 │   ├── contact/page.tsx              #   /contact 访客留言
 │   ├── login/page.tsx                #   /login OAuth 登录页
+│   ├── messages/page.tsx             #   /messages 站内私信（会话 + 对话 + 未读）
 │   ├── mgmt-7f3a-9b2c/               #   ⚡ 创作者后台（路径哈希防扫 + 门禁）
 │   │   ├── analytics/page.tsx        #     作品分析看板
 │   │   ├── followers/page.tsx        #     粉丝分析（头像墙）
@@ -565,17 +573,20 @@ my-blog/
 │   ├── publish/page.tsx              #   /publish 旧发布入口（重定向到后台）
 │   ├── r2/[key]/route.ts             #   R2 文件代理（Range 支持）
 │   ├── resources/page.tsx            #   /resources 资源导航
+│   ├── u/[username]/page.tsx         #   /u/xxx 用户公开主页（站长主页可发私信）
 │   ├── videos/[slug]/page.tsx        #   /videos/xxx 视频详情
 │   ├── works/                        #   作品列表
 │   │   ├── articles/[slug]/page.tsx  #     文章详情
 │   │   ├── articles/page.tsx         #     文章列表
 │   │   ├── videos/page.tsx           #     视频列表
-│   │   └── page.tsx                  #     作品总览
+│   │   └── page.tsx                  #   / 作品总览
+│   ├── feed.xml/route.ts             #   /feed.xml RSS 订阅
 │   ├── error.tsx                     #   错误边界 UI
 │   ├── globals.css                   #   ⭐ 全局样式 + Tailwind + 移动端适配
 │   ├── layout.tsx                    #   ⭐ 根布局（viewport、Navbar、Footer）
 │   ├── not-found.tsx                 #   404 页面
-│   └── page.tsx                      #   / 首页（Hero + 最新作品）
+│   ├── page.tsx                      #   / 首页（Hero + 最新作品）
+│   ├── robots.ts / sitemap.ts        #   SEO（robots.txt / sitemap.xml 动态生成）
 │
 ├── components/                       # React 组件
 │   ├── creator/
@@ -611,23 +622,23 @@ my-blog/
 │   └── WorksVideoCard.tsx            #   作品页视频卡片
 │
 ├── data/                             # 本地开发 JSON 数据（NEXT_PUBLIC_USE_CF_STORAGE=false）
-│   ├── user-works.json
-│   └── resources.json
+│   └── resources.json                #   资源导航数据（user-works.json 运行时生成，已 gitignore）
 │
 ├── lib/                              # 业务逻辑库（Workers 兼容）
+│   ├── account.ts                    #   账号数据层（users 表自动建表 / OAuth 建档 / 联系人）
 │   ├── auth.ts                       #   认证 & 会话 & 白名单 & Cookie HMAC
 │   ├── data.ts                       #   作品数据统一接口（D1 ↔ JSON）
 │   ├── db.ts                         #   D1 访问层（带 try-catch 本地回退）
+│   ├── dm.ts                         #   站内私信数据层（会话聚合 / 未读 / 标记已读）
 │   ├── engagement.ts                 #   点赞 + 评论 + 关注 + 浏览统计
 │   ├── file-check.ts                 #   文件上传魔数校验（防伪造）
 │   ├── i18n-server.ts / i18n.ts      #   三语翻译字典（简/繁/EN）
 │   ├── mail.ts                       #   邮件三通道（Resend/MailChannels/SMTP）
 │   ├── messages.ts                   #   留言 + 回复
 │   ├── rate-limit.ts                 #   按 IP 限流
-│   ├── security.ts                   #   后台门禁会话 + 登录失败锁定 + 审计日志
+│   ├── security.ts                   #   OAuth 白名单守卫 + 审计日志
 │   ├── slug.ts                       #   文章 slug 生成（日期+拼音）
 │   ├── storage.ts                    #   存储（R2 ↔ public/uploads 回退）
-│   ├── totp.ts                       #   TOTP 动态码校验（Web Crypto HMAC-SHA1）
 │   ├── validation.ts                 #   Zod schema 校验
 │   └── youtube.ts                    #   YouTube 频道数据抓取（带缓存）
 │
@@ -635,11 +646,14 @@ my-blog/
 │   ├── 0001_init.sql                 #   4 张核心表
 │   ├── 0002_add_owner_status.sql     #   作品归属 & 状态字段
 │   ├── 0003_engagement_features.sql  #   浏览计数 work_views + 关注 follows
-│   └── 0004_security_hardening.sql   #   门禁会话 / 登录限流 / 审计日志 三表
+│   ├── 0004_security_hardening.sql   #   审计日志等三表（前两张随 MFA 移除弃用）
+│   └── 0005_accounts_dm.sql          #   users 账号表 + dm_messages 私信表
 │
 ├── public/                           # 静态资源
-│   ├── _redirects                    #   Pages 重定向规则（迁回 Pages 后重新生效）
-│   └── robots.txt
+│   ├── globe/                        #   3D 地球贴图 + GeoJSON
+│   └── logos/                        #   官方品牌 Logo 图标库
+│
+├── scripts/                          # 构建辅助脚本（地球 GeoJSON 生成 / 官方图标校验）
 │
 ├── .env.example                      # ⭐ 环境变量模板（完整注释）
 ├── patch-symlink-preload.js          # ⭐ Windows symlink EPERM 补丁（NODE_OPTIONS preload 加载）
@@ -808,13 +822,11 @@ git push
 | 8️⃣ Zod Schema 校验 | 所有 API 入参通过 zod schema 校验，拒绝畸形请求 |
 | 9️⃣ 评论/留言 XSS | 评论内容 React 渲染不做 innerHTML；留言通过邮件 API 发送前转义 |
 | 🔟 根域 301 跳转 | `bfbrion.top → www.bfbrion.top`，避免 Cookie 跨子域问题 |
-| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY / ADMIN_PASSWORD / TOTP_SECRET）通过 `wrangler pages secret put` 或 Dashboard **Variables and Secrets** 加密存储 |
-| 1️⃣2️⃣ 后台门禁 MFA | OAuth 之后还需独立密码 + TOTP 动态码二次验证（`/admin-verify`），未通过无法访问后台页与所有管理 API；凭据缺失时 fail-closed（503 拒绝） |
-| 1️⃣3️⃣ 登录失败限流锁定 | 同一 IP / 同一用户名连续 5 次门禁验证失败即锁定，至次日 HKT 凌晨自动解锁（D1 `login_attempts` 表） |
-| 1️⃣4️⃣ 后台闲置自动登出 | 后台闲置 15 分钟自动登出（IdleLogout 组件 + 门禁会话过期） |
-| 1️⃣5️⃣ 新设备注销旧会话 | 新设备通过门禁后注销全部旧后台会话，安全中心提示异地登录 |
-| 1️⃣6️⃣ 操作审计日志 | 登录 IP / 时间 / 设备与后台增删改操作全部落库（D1 `audit_logs`），安全中心页可查 |
-| 1️⃣7️⃣ 高危操作二次确认 | 评论删除等高危操作改为样式化确认弹窗，防误触 |
+| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY）通过 `wrangler pages secret put` 或 Dashboard **Variables and Secrets** 加密存储 |
+| 1️⃣2️⃣ 后台鉴权 | 后台页与所有管理 API 仅认可 `ALLOWED_USERNAMES` 白名单内的 OAuth 身份（middleware 拦截 + 每个接口再校验一次）；**后台二次验证（MFA / TOTP）已按需求移除** |
+| 1️⃣3️⃣ 后台闲置自动登出 | 后台页面闲置 15 分钟自动登出（`IdleLogout` 组件 → `/api/logout` 清除登录 Cookie） |
+| 1️⃣4️⃣ 操作审计日志 | 登录 IP / 时间 / 设备与后台增删改操作全部落库（D1 `audit_logs`），安全中心页可查 |
+| 1️⃣5️⃣ 高危操作二次确认 | 评论删除等高危操作改为样式化确认弹窗，防误触 |
 
 ---
 
@@ -827,12 +839,12 @@ git push
 │  1. wrangler d1 create my-blog-db
 │  2. wrangler r2 bucket create my-blog-uploads
 │  3. wrangler d1 execute my-blog-db --remote \
-│        --file=./migrations/0001_init.sql        （0002/0003/0004 同理）
+│        --file=./migrations/0001_init.sql        （0002/0003/0004/0005 同理）
 │  4. Dashboard → Workers & Pages → Pages → 连接 Git 仓库 my-blog
 │        构建命令 npx @cloudflare/next-on-pages@1
 │        输出目录 .vercel/output/static
 │  5. Settings 绑定 D1(DB)/R2(UPLOADS) + 环境变量
-│        （含 ADMIN_PASSWORD / TOTP_SECRET）
+│        （AUTH_SECRET / ALLOWED_USERNAMES / OAuth 凭据 / 邮件凭据）
 │  6. push main 自动部署 → ✅ https://www.bfbrion.top
 │  应急直传（webhook 断裂时）：
 │        npx @cloudflare/next-on-pages@1

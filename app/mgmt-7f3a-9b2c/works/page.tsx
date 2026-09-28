@@ -55,11 +55,6 @@ export default function AdminWorksPage() {
   const [editingWork, setEditingWork] = useState<AdminWork | null>(null);
   const [deletingWork, setDeletingWork] = useState<AdminWork | null>(null);
 
-  // MFA 会话失效（闲置超时 / 新设备登录注销）→ 重新走二次验证
-  const requireReverify = useCallback(() => {
-    router.replace("/admin-verify?from=/mgmt-7f3a-9b2c/works");
-  }, [router]);
-
   const fetchWorks = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -68,11 +63,7 @@ export default function AdminWorksPage() {
       if (filterStatus !== "all") params.set("status", filterStatus);
       if (filterType !== "all") params.set("type", filterType);
       const res = await fetch(`/api/admin/works?${params}`);
-      if (res.status === 401) {
-        requireReverify();
-        return;
-      }
-      if (res.status === 403) {
+      if (res.status === 401 || res.status === 403) {
         setError("forbidden");
         return;
       }
@@ -97,8 +88,8 @@ export default function AdminWorksPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (res.status === 401) {
-        requireReverify();
+      if (res.status === 401 || res.status === 403) {
+        setError("forbidden");
         return;
       }
       if (!res.ok) throw new Error(t("adminWorks.actionFail"));
@@ -116,8 +107,8 @@ export default function AdminWorksPage() {
       const res = await fetch(`/api/admin/works/${deletingWork.id}`, {
         method: "DELETE",
       });
-      if (res.status === 401) {
-        requireReverify();
+      if (res.status === 401 || res.status === 403) {
+        setError("forbidden");
         return;
       }
       if (!res.ok) throw new Error(t("adminWorks.deleteFail"));
@@ -243,8 +234,8 @@ export default function AdminWorksPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(updated),
               });
-              if (res.status === 401) {
-                requireReverify();
+              if (res.status === 401 || res.status === 403) {
+                setError("forbidden");
                 return;
               }
               if (!res.ok) throw new Error(t("adminWorks.saveFail"));

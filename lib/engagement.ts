@@ -1,5 +1,5 @@
 import { storage } from "@/lib/db";
-import { getVideosAsync, getArticles } from "@/lib/data";
+import { getVideosAsync, getArticles, getUserWorksAsync } from "@/lib/data";
 
 // Node.js built-ins - only available in Node.js runtime, not in Edge/Workers
 let _fs: typeof import("fs") | null = null;
@@ -283,7 +283,7 @@ export async function addCommentAsync(
 ): Promise<Comment> {
   const full: Comment = {
     ...comment,
-    id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    id: `c-${Date.now().toString(36)}-${globalThis.crypto.randomUUID().slice(0, 8)}`,
     date: new Date().toISOString().slice(0, 10),
   };
   if (storage.useD1) {
@@ -317,7 +317,7 @@ export function addComment(
   const eng = ensureLocal(store, workId);
   const full: Comment = {
     ...comment,
-    id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    id: `c-${Date.now().toString(36)}-${globalThis.crypto.randomUUID().slice(0, 8)}`,
     date: new Date().toISOString().slice(0, 10),
   };
   eng.comments.push(full);
@@ -555,6 +555,7 @@ export async function getLatestCommentsAsync(limit = 5): Promise<LatestComment[]
             `SELECT c.id, c.work_id, c.login, c.name, c.avatar, c.content, c.created_at,
                     w.title AS work_title, w.type AS work_type, w.slug AS work_slug
              FROM comments c JOIN works w ON w.id = c.work_id
+             WHERE w.status = 'published'
              ORDER BY c.created_at DESC LIMIT ?1`
           )
           .bind(limit)
@@ -752,12 +753,11 @@ export async function getAllCommentsAsync(limit = 200): Promise<AdminComment[]> 
       console.warn("[D1] getAllComments 失败：", e);
     }
   }
-  // 本地 JSON 回退
+  // 本地 JSON 回退（管理端视角：使用未过滤的原始读取，草稿/下架作品的评论仍可见）
   const store = readLocal();
-  const [videos, articles] = await Promise.all([
-    getVideosAsync(),
-    Promise.resolve(getArticles()),
-  ]);
+  const worksAll = await getUserWorksAsync();
+  const videos = worksAll.videos;
+  const articles = worksAll.articles;
   const titleOf = new Map<string, { title: string; type: "video" | "article"; slug: string | null }>();
   for (const v of videos) titleOf.set(v.id, { title: v.title, type: "video", slug: null });
   for (const a of articles)

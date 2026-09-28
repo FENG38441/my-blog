@@ -82,10 +82,14 @@ export async function GET(
       ? "public, max-age=31536000, immutable"
       : "public, max-age=86400";
 
+  // SVG 可内嵌 <script>（XSS 载体）：强制下载而非内联渲染
+  const isSvg = file.contentType === "image/svg+xml";
+
   const commonHeaders: Record<string, string> = {
     "Content-Type": file.contentType,
     "Accept-Ranges": "bytes",
     "Cache-Control": cacheControl,
+    ...(isSvg ? { "Content-Disposition": "attachment" } : {}),
     ...(typeof file.size === "number"
       ? { "Content-Length": String(file.size) }
       : {}),

@@ -41,6 +41,25 @@ function getSecret(): string {
   return g.__authSecret;
 }
 
+/**
+ * 会话纪元（epoch）：写入 Cookie 的 ep 字段并在验证时比对。
+ * 需要一次性吊销全部会话（疑似泄露 / 强制重登）时，把 SESSION_EPOCH 调大即可，
+ * 无需轮换 AUTH_SECRET。旧 Cookie（无 ep 字段）按 epoch 1 处理。
+ */
+function getSessionEpoch(): number {
+  const n = Number(process.env.SESSION_EPOCH);
+  return Number.isInteger(n) && n > 0 ? n : 1;
+}
+
+/** 当前签名密钥与上一代密钥（轮换窗口：AUTH_SECRET_PREVIOUS 设置期间旧 Cookie 仍有效） */
+function getSecrets(): { current: string; previous?: string } {
+  const previousRaw = process.env.AUTH_SECRET_PREVIOUS;
+  return {
+    current: getSecret(),
+    previous: previousRaw && previousRaw.length >= 32 ? previousRaw : undefined,
+  };
+}
+
 /** 所有者唯一标识（硬编码） */
 export const OWNER_UID = "creator";
 
@@ -59,7 +78,14 @@ export function getOwnerUsernames(): Set<string> {
         .filter(Boolean)
     );
   }
-  // 回退默认值（仅在未配置环境变量时使用，生产环境务必设置 ALLOWED_USERNAMES）
+  // 生产环境未设置 = 白名单为空（任何账号都无法进入后台），仅告警不回退硬编码账号
+  if (process.env.NODE_ENV === "production") {
+    console.warn(
+      "[auth] ALLOWED_USERNAMES 未设置：创作者后台白名单为空，任何账号都无法进入后台"
+    );
+    return new Set();
+  }
+  // 回退默认值（仅本地开发使用）
   return new Set(["Vvv1940905115", "dataspac"]);
 }
 
@@ -67,6 +93,12 @@ export function getOwnerUsernames(): Set<string> {
 export const VISITOR_COOKIE = "myblog_visitor";
 /** 旧版密码登录会话 Cookie（仅保留用于登出清理） */
 export const SESSION_COOKIE = "myblog_session";
+
+/** 会话有效期（秒）：创作者（白名单账号）24 小时，普通访客 7 天。
+ *  创作者 Cookie 缩短有效期可缩小账号被盗用后的攻击窗口。 */
+export function visitorMaxAgeSeconds(login: string): number {
+  return getOwnerUsernames().has(login) ? 60 * 60 * 24 : 60 * 60 * 24 * 7;
+}
 
 export interface VisitorProfile {
   login: string;
@@ -140,11 +172,22 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
   const parts = cookie.split(".");
   if (parts.length !== 2) return null;
   const [dataB64, sig] = parts;
-  const expectedSig = await hmacSha256(getSecret(), fromBase64Url(dataB64));
-  if (!timingSafeEqual(sig, expectedSig)) return null;
+  const data = fromBase64Url(dataB64);
+  // 先用当前密钥比对，失败则尝试上一代密钥（平滑轮换窗口），均需常量时间比较
+  const { current, previous } = getSecrets();
+  const expectedSig = await hmacSha256(current, data);
+  const matched =
+    timingSafeEqual(sig, expectedSig) ||
+    (previous !== undefined && timingSafeEqual(sig, await hmacSha256(previous, data)));
+  if (!matched) return null;
   try {
-    const payload = JSON.parse(fromBase64Url(dataB64)) as VisitorProfile & { exp: number };
+    const payload = JSON.parse(fromBase64Url(dataB64)) as VisitorProfile & {
+      exp: number;
+      ep?: number;
+    };
     if (payload.exp <= Date.now()) return null;
+    // 纪元不匹配（SESSION_EPOCH 已调大）→ 视为已吊销
+    if ((payload.ep ?? 1) !== getSessionEpoch()) return null;
     return {
       login: payload.login,
       name: payload.name || "",
@@ -163,10 +206,13 @@ export async function createVisitorCookie(profile: VisitorProfile): Promise<stri
   const body = {
     login: profile.login,
     provider: profile.provider || "",
-    // 密码账号登录/资料更新时携带昵称，供导航栏与互动展示
+    // OAuth 登录/密码账号登录时携带昵称、头像、邮箱，供导航栏、资料页、私信与关注展示
     name: profile.name || "",
+    avatar: profile.avatar || "",
     email: profile.email || "",
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7天有效期
+    // 与 Cookie maxAge 一致：创作者 24h，访客 7 天
+    exp: Date.now() + visitorMaxAgeSeconds(profile.login) * 1000,
+    ep: getSessionEpoch(), // 会话纪元：调大 SESSION_EPOCH 即吊销全部旧会话
   };
   const data = JSON.stringify(body);
   const sig = await hmacSha256(getSecret(), data);

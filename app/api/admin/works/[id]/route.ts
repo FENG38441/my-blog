@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { updateUserWorkAsync, deleteUserWorkAsync } from "@/lib/data";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { logAudit, resolveAdminSession } from "@/lib/security";
+import { logAudit, requireOwner } from "@/lib/security";
 export const runtime = "edge";
 
 const ADMIN_WRITE_RATE_STORE = "admin_write_api";
@@ -35,12 +35,9 @@ export async function PATCH(
   }
 
   const session = await getSession(req);
-  const guard = await resolveAdminSession(req, session);
+  const guard = requireOwner(session);
   if (!guard.ok) {
-    if (guard.status === 403) {
-      return NextResponse.json({ error: "无权限" }, { status: 403 });
-    }
-    return NextResponse.json({ code: "mfa_required" }, { status: 401 });
+    return NextResponse.json({ error: "无权限" }, { status: 403 });
   }
 
   let body: Record<string, unknown>;
@@ -59,6 +56,17 @@ export async function PATCH(
     if (key in body) partial[key] = body[key];
   }
 
+  // status 枚举校验，防止脏数据写入存储层
+  if (
+    typeof partial.status === "string" &&
+    !["published", "draft", "unpublished"].includes(partial.status)
+  ) {
+    return NextResponse.json(
+      { error: "status 仅允许 published / draft / unpublished" },
+      { status: 400 }
+    );
+  }
+
   partial.owner = "creator";
 
   const ok = await updateUserWorkAsync(id, partial);
@@ -66,7 +74,7 @@ export async function PATCH(
 
   // 审计：记录更新操作与变更字段
   await logAudit(req, "work_update", {
-    actor: guard.adminSession.login,
+    actor: guard.login,
     target: id,
     detail: Object.keys(partial).filter((k) => k !== "owner").join(","),
   });
@@ -99,12 +107,9 @@ export async function DELETE(
   }
 
   const session = await getSession(req);
-  const guard = await resolveAdminSession(req, session);
+  const guard = requireOwner(session);
   if (!guard.ok) {
-    if (guard.status === 403) {
-      return NextResponse.json({ error: "无权限" }, { status: 403 });
-    }
-    return NextResponse.json({ code: "mfa_required" }, { status: 401 });
+    return NextResponse.json({ error: "无权限" }, { status: 403 });
   }
 
   const ok = await deleteUserWorkAsync(id);
@@ -112,7 +117,7 @@ export async function DELETE(
 
   // 审计：高危删除操作
   await logAudit(req, "work_delete", {
-    actor: guard.adminSession.login,
+    actor: guard.login,
     target: id,
   });
   return NextResponse.json({ ok: true });

@@ -58,7 +58,9 @@ export default async function HomePage() {
           若放在最前会把 Hero 挤成"非首个"，从而覆盖掉 .hero-globe 的负外边距 */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
+        }}
       />
     </div>
   );

@@ -148,6 +148,10 @@ export async function getFile(key: string): Promise<{
   contentType: string;
   size: number;
 } | null> {
+  // 防目录穿越：key 应为 UUID+扩展名，拒绝包含 ..、反斜杠或绝对路径前缀的输入
+  if (!key || key.includes("..") || key.includes("\\") || key.startsWith("/")) {
+    return null;
+  }
   const r2 = tryGetR2();
   if (r2) {
     const obj = await r2.get(key);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { isKnownIdentity } from "@/lib/account";
+import { getOwnerUsernames } from "@/lib/auth";
 import { sendDm } from "@/lib/dm";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { logAudit } from "@/lib/security";
@@ -43,6 +44,16 @@ export async function POST(req: NextRequest) {
   if (to.toLowerCase() === me.toLowerCase()) {
     return NextResponse.json({ error: "CANNOT_SEND_TO_SELF" }, { status: 400 });
   }
+
+  // 规则 6：单向私信——普通用户只能给站长发私信；任何私信都须有一方是站长，
+  // 以此禁止普通用户之间互相私信（即使绕过前端直接调 API 也会被拒）。
+  const ownerSet = getOwnerUsernames();
+  const meIsOwner = session.creator || ownerSet.has(me);
+  const toIsOwner = ownerSet.has(to);
+  if (!meIsOwner && !toIsOwner) {
+    return NextResponse.json({ error: "RECIPIENT_FORBIDDEN" }, { status: 403 });
+  }
+
   if (!(await isKnownIdentity(to))) {
     return NextResponse.json({ error: "RECIPIENT_NOT_FOUND" }, { status: 404 });
   }

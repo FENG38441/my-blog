@@ -16,5 +16,5 @@ export async function GET(req: NextRequest) {
           provider: session.visitor.provider,
         }
       : null,
-  });
+  }, { headers: { "Cache-Control": "no-store" } });
 }

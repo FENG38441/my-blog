@@ -5,8 +5,7 @@ import { useEffect, useRef } from "react";
 /**
  * 后台闲置自动登出：
  * 15 分钟内无任何用户交互（点击/键盘/滚动/触摸）→ 调用 /api/logout
- * 销毁后台会话并跳转登录页。
- * 与服务端会话 15 分钟闲置校验构成双保险。
+ * 清除登录 Cookie 并跳转登录页。
  */
 
 const IDLE_MS = 15 * 60 * 1000;
@@ -35,7 +34,7 @@ export default function IdleLogout() {
 
     const timer = window.setInterval(() => {
       if (Date.now() - lastActivityRef.current >= IDLE_MS) {
-        // 主动登出：销毁后台会话后跳转登录页（带 reason=idle 提示）
+        // 主动登出：清除登录 Cookie 后跳转登录页（带 reason=idle 提示）
         fetch("/api/logout", { method: "POST" })
           .catch(() => {})
           .finally(() => {

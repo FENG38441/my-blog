@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createVisitorCookie, VISITOR_COOKIE } from "@/lib/auth";
+import {
+  createVisitorCookie,
+  VISITOR_COOKIE,
+  getOwnerUsernames,
+  visitorMaxAgeSeconds,
+} from "@/lib/auth";
+import { upsertOAuthUser } from "@/lib/account";
 import { logAudit } from "@/lib/security";
+import { sendLoginAlertMail } from "@/lib/mail";
+import { getClientIp } from "@/lib/rate-limit";
 export const runtime = "edge";
 
 export async function GET(req: NextRequest) {
@@ -32,8 +40,8 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const origin = req.nextUrl.origin;
-  const redirectUri = `${origin}/api/auth/gitee/callback`;
+  // 优先使用显式配置的站点源（APP_ORIGIN）：token 交换的 redirect_uri 必须与授权时一致
+  const redirectUri = `${process.env.APP_ORIGIN || req.nextUrl.origin}/api/auth/gitee/callback`;
 
   try {
     // 用 code 换取 access_token
@@ -86,14 +94,35 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // 创建访客 Cookie（仅存储登录名和平台）
+    // 同步资料进 users 表（私信/联系人打通），失败不阻断登录
+    await upsertOAuthUser(
+      userData.login,
+      userData.name || userData.login,
+      userData.avatar_url || ""
+    );
+
+    // 创建访客 Cookie（携带昵称/头像/邮箱，供导航栏、资料页、私信与关注展示）
     const cookieValue = await createVisitorCookie({
       login: userData.login,
       provider: "gitee",
+      name: userData.name || userData.login,
+      avatar: userData.avatar_url || "",
+      email: userData.email || "",
     });
 
     // 审计：OAuth 登录成功（含 IP / 国家 / 设备，用于异地登录记录）
     await logAudit(req, "oauth_login", { actor: userData.login, detail: "gitee" });
+
+    // 创作者（白名单账号）登录邮件提醒：发现异常登录时便于应急处理
+    if (getOwnerUsernames().has(userData.login)) {
+      await sendLoginAlertMail({
+        login: userData.login,
+        provider: "gitee",
+        ip: getClientIp(req),
+        country: req.headers.get("cf-ipcountry") || undefined,
+        userAgent: req.headers.get("user-agent") || undefined,
+      }).catch((e) => console.warn("[mail] 登录提醒发送失败:", e));
+    }
 
     const res = NextResponse.redirect(new URL("/", req.url));
     res.cookies.set(VISITOR_COOKIE, cookieValue, {
@@ -101,7 +130,8 @@ export async function GET(req: NextRequest) {
       secure: true,
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      // 创作者 24h / 访客 7 天，与 Cookie 载荷内的 exp 保持一致
+      maxAge: visitorMaxAgeSeconds(userData.login),
     });
 
     res.cookies.delete("oauth_state");

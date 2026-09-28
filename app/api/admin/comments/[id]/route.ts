@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { deleteCommentAsync } from "@/lib/engagement";
-import { logAudit, resolveAdminSession } from "@/lib/security";
+import { logAudit, requireOwner } from "@/lib/security";
 
 export const runtime = "edge";
 
@@ -11,12 +11,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await getSession(req);
-  const guard = await resolveAdminSession(req, session);
+  const guard = requireOwner(session);
   if (!guard.ok) {
-    if (guard.status === 403) {
-      return NextResponse.json({ error: "无权限" }, { status: 403 });
-    }
-    return NextResponse.json({ code: "mfa_required" }, { status: 401 });
+    return NextResponse.json({ error: "无权限" }, { status: 403 });
   }
 
   const { id } = await params;
@@ -27,7 +24,7 @@ export async function DELETE(
 
   // 审计：评论删除
   await logAudit(req, "comment_delete", {
-    actor: guard.adminSession.login,
+    actor: guard.login,
     target: id,
   });
   return NextResponse.json({ ok: true });

@@ -23,13 +23,6 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // 资料编辑（仅密码账号）
-  const [editing, setEditing] = useState(false);
-  const [editName, setEditName] = useState("");
-  const [editBio, setEditBio] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [saveMsg, setSaveMsg] = useState("");
-
   useEffect(() => {
     fetch("/api/me/full")
       .then((r) => {
@@ -48,45 +41,6 @@ export default function ProfilePage() {
       .catch(() => setError(t("profile.loadFail")))
       .finally(() => setLoading(false));
   }, [t]);
-
-  const startEdit = () => {
-    if (!data) return;
-    setEditName(data.displayName || "");
-    setEditBio(data.bio || "");
-    setSaveMsg("");
-    setEditing(true);
-  };
-
-  const saveProfile = async () => {
-    if (saving) return;
-    setSaving(true);
-    setSaveMsg("");
-    try {
-      const res = await fetch("/api/account/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ displayName: editName.trim(), bio: editBio.trim() }),
-      });
-      const d = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        user?: { displayName: string; bio: string };
-      };
-      if (res.ok && d.ok && d.user) {
-        setData((prev) =>
-          prev ? { ...prev, displayName: d.user!.displayName, bio: d.user!.bio } : prev
-        );
-        setEditing(false);
-        setSaveMsg(t("profile.saved"));
-      } else {
-        setSaveMsg(t(`account.${d.error || "SERVER_ERROR"}`));
-      }
-    } catch {
-      setSaveMsg(t("profile.loadFail"));
-    } finally {
-      setSaving(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -111,11 +65,9 @@ export default function ProfilePage() {
   }
 
   const providerLabel =
-    data.provider === "password"
-      ? t("profile.providerPassword")
-      : data.provider === "github"
-        ? t("profile.providerGithub")
-        : t("profile.providerGitee");
+    data.provider === "github"
+      ? t("profile.providerGithub")
+      : t("profile.providerGitee");
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6 py-2 sm:py-0">
@@ -148,72 +100,17 @@ export default function ProfilePage() {
 
       {/* 基本信息 */}
       <div className="bg-white rounded-lg border p-4 sm:p-6">
-        <div className="flex items-center justify-between mb-2 sm:mb-3">
-          <h2 className="text-sm font-semibold text-gray-700">{t("profile.basicInfo")}</h2>
-          {data.provider === "password" && !editing && (
-            <button
-              onClick={startEdit}
-              className="text-sm text-primary hover:underline"
-            >
-              {t("profile.edit")}
-            </button>
+        <h2 className="text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
+          {t("profile.basicInfo")}
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-2 text-sm">
+          <InfoRow label={t("profile.displayName")} value={data.displayName} />
+          {data.email && <InfoRow label={t("profile.email")} value={data.email} />}
+          {data.bio && <InfoRow label={t("profile.bio")} value={data.bio} />}
+          {data.createdAt && (
+            <InfoRow label={t("profile.joinedAt")} value={fmtDate(data.createdAt, locale)} />
           )}
         </div>
-
-        {editing ? (
-          <div className="space-y-3">
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">
-                {t("profile.displayName")}
-              </label>
-              <input
-                type="text"
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                maxLength={40}
-                required
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">
-                {t("profile.bio")}
-              </label>
-              <textarea
-                value={editBio}
-                onChange={(e) => setEditBio(e.target.value)}
-                maxLength={200}
-                rows={3}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={saveProfile}
-                disabled={saving || !editName.trim()}
-                className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
-              >
-                {saving ? t("profile.saving") : t("profile.save")}
-              </button>
-              <button
-                onClick={() => setEditing(false)}
-                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900"
-              >
-                {t("login.close")}
-              </button>
-              {saveMsg && <span className="text-xs text-gray-500">{saveMsg}</span>}
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-2 text-sm">
-            <InfoRow label={t("profile.displayName")} value={data.displayName} />
-            {data.email && <InfoRow label={t("profile.email")} value={data.email} />}
-            {data.bio && <InfoRow label={t("profile.bio")} value={data.bio} />}
-            {data.createdAt && (
-              <InfoRow label={t("profile.joinedAt")} value={fmtDate(data.createdAt, locale)} />
-            )}
-          </div>
-        )}
       </div>
 
       {/* 私信入口 */}
@@ -231,10 +128,6 @@ export default function ProfilePage() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
       </Link>
-
-      {saveMsg && !editing && (
-        <p className="text-xs text-green-600 text-center">{saveMsg}</p>
-      )}
     </div>
   );
 }

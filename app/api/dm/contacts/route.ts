@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
   try {
-    const contacts = await listContacts(me);
+    const contacts = await listContacts(me, session.creator);
     return NextResponse.json({ contacts });
   } catch {
     return NextResponse.json({ error: "D1_UNAVAILABLE" }, { status: 503 });

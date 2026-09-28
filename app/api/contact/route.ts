@@ -3,6 +3,8 @@ import { getMessages, addMessage } from "@/lib/messages";
 import { sendContactMail, type SendResult } from "@/lib/mail";
 import { contactSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getSession } from "@/lib/auth";
+import { requireOwner } from "@/lib/security";
 export const runtime = "edge";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +13,12 @@ const RATE_LIMIT_STORE = "contact_api";
 const MAX_REQUESTS = 10;
 const WINDOW_SECONDS = 60;
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // R-H1：留言读取仅限白名单创作者（含访客联系方式，属敏感数据）
+  const guard = requireOwner(await getSession(req));
+  if (!guard.ok) {
+    return NextResponse.json({ error: "无权限" }, { status: 403 });
+  }
   return NextResponse.json({ messages: await getMessages() });
 }
 
