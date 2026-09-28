@@ -268,6 +268,7 @@ NEXT_PUBLIC_USE_CF_STORAGE=false
 
 > ⭐ **当前生产方案：Cloudflare Pages（next-on-pages）+ Git 集成**——push 到 `main` 自动构建部署，见 [3.5 节](#35-git-自动部署cloudflare-pages-当前生产-)。
 > 下面 3.1–3.4 为历史备用方案（Workers + OpenNext，`@opennextjs/cloudflare`），保留供参考。
+> ⚠️ `wrangler.jsonc` 目前是 **Pages 形态**（含 `pages_build_output_dir`，Worker 专属字段已注释）。要用备用方案需先切回 Workers 形态：删掉 `pages_build_output_dir`，取消注释 `main` / `routes` / `assets` 三处。
 
 ### 3.0 前置准备（3 件事）
 
@@ -376,13 +377,13 @@ npm run cf:preview
 | 变量 | `ALLOWED_USERNAMES` / `GITHUB_CLIENT_ID` / `GITEE_CLIENT_ID` / `MAIL_API_URL` / `MAIL_TO` / `MAIL_FROM` | 同 `.env` 模板 |
 | 加密 | `AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 同 `.env` 模板，需重新录入 |
 
-> 与 Workers（OpenNext）备用方案的差异：Pages 不读 `wrangler.jsonc`，绑定与变量全部在 Dashboard 配置；所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `bfbrion.top` / `www.bfbrion.top` 绑定在本 Pages 项目的 **Custom domains**。
+> 与 Workers（OpenNext）备用方案的差异：Pages 读取根目录 `wrangler.jsonc`（含 `pages_build_output_dir` 即视为 Pages 配置）——`wrangler pages deploy` 直传时会**自动同步**其中的 D1/R2 绑定与 `vars`（Git 集成构建同样读取），上表中的绑定/变量无需在 Dashboard 重复录入；仅加密变量（`AUTH_SECRET` / `*_CLIENT_SECRET` / `MAIL_API_KEY`）无法写进配置文件，需 `wrangler pages secret put <NAME> --project-name=my-blog` 或在 Dashboard **Settings → Variables and Secrets** 录入。所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `bfbrion.top` / `www.bfbrion.top` 绑定在本 Pages 项目的 **Custom domains**。
 
 **⚠️ Git 集成 webhook 断裂排查**：若 push 后 Pages 迟迟不触发构建（Dashboard 最新部署停留在旧 commit），到 GitHub 仓库 **Settings → Webhooks** 确认 Cloudflare 的 webhook 存在且 Recent Deliveries 返回 2xx；必要时在 Pages 项目 **Settings → Builds & deployments** 断开并重新连接 Git 仓库。修复前可用本地构建直传应急：
 
 ```bash
 npx @cloudflare/next-on-pages@1
-npx wrangler pages deploy .vercel/output/static --project-name=my-blog --branch=main
+npx wrangler pages deploy .vercel/output/static   # 项目名/绑定/vars 取自 wrangler.jsonc，当前分支为 main 即生产部署
 ```
 
 ---
@@ -661,7 +662,7 @@ my-blog/
 ├── next.config.mjs                   # Next.js 配置（重定向 + 安全头 + CSP）
 ├── tailwind.config.ts                # Tailwind 断点 xs/sm/md/lg
 ├── tsconfig.json
-├── wrangler.jsonc                    # Workers 备用方案配置（D1/R2 绑定 + 自定义域名，Pages 不读取）
+├── wrangler.jsonc                    # Cloudflare 配置（Pages 主方案：D1/R2 绑定 + vars 自动同步；Workers 备用字段已注释）
 ├── package.json
 └── README.md
 
