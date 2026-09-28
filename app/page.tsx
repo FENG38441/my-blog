@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
-import ContactClient from "@/components/ContactClient";
-import FollowSection from "@/components/FollowSection";
-import ProductSection from "@/components/ProductSection";
+import {
+  ContactClient,
+  FollowSection,
+  ProductSection,
+} from "@/components/HomeSections";
 import RechargeService from "@/components/RechargeService";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 export const runtime = "edge";
