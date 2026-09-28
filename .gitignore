@@ -40,6 +40,7 @@ cf_*.txt
 /.npm-cache
 # wrangler 沙箱重定向配置目录（含 OAuth 令牌，禁止入库）
 /.wrangler-home/
+/fake-home/
 
 # macOS / windows junk
 .DS_Store
