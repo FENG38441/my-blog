@@ -69,7 +69,14 @@ export async function GET(
   const key = Array.isArray(rawKey) ? rawKey.join("/") : rawKey;
   if (!key) return NextResponse.json({ error: "not found" }, { status: 404 });
 
-  const file = await getFile(decodeURIComponent(key));
+  const decodedKey = decodeURIComponent(key);
+
+  // 瘦身孪生：历史引用固定为 /r2/<uuid>.png，R2 中若已存在同名 .webp 瘦身版
+  // （约 -80% 体积）则直接返回；找不到孪生或非 png 再回落原图，原 PNG 不动。
+  let file = /\.png$/i.test(decodedKey)
+    ? await getFile(decodedKey.replace(/\.png$/i, ".webp"))
+    : null;
+  if (!file) file = await getFile(decodedKey);
   if (!file) return NextResponse.json({ error: "not found" }, { status: 404 });
 
   const isVideo = file.contentType?.startsWith("video/");

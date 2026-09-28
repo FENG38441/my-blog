@@ -1,0 +1,5 @@
+# Vercel CLI 会递归扫描整个项目目录收集文件列表；
+# wrangler-auth 内是伪造 home 目录结构（含 junction/缓存），且含 OAuth 令牌，
+# 扫描会触发 EPERM，部署也不需要它。
+wrangler-auth
+tmp-r2-backup
