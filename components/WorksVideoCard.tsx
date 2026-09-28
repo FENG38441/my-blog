@@ -34,11 +34,11 @@ export default function WorksVideoCard({ video }: Props) {
           <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded">
             {t("card.video")}
           </span>
-          <span className="text-xs text-gray-400">{video.date}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{video.date}</span>
         </div>
-        <h3 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 group-hover:text-primary transition-colors">
+        <h2 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 group-hover:text-primary transition-colors">
           {video.title}
-        </h3>
+        </h2>
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 line-clamp-2">
           {video.description}
         </p>

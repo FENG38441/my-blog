@@ -31,11 +31,11 @@ export default function ArticleCard({ article }: Props) {
           <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">
             {t("card.article")}
           </span>
-          <span className="text-xs text-gray-400">{article.date}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{article.date}</span>
         </div>
-        <h3 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 group-hover:text-primary transition-colors">
+        <h2 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 group-hover:text-primary transition-colors">
           {article.title}
-        </h3>
+        </h2>
         {article.summary && (
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 line-clamp-2">
             {article.summary}
