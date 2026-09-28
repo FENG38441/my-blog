@@ -1,5 +1,5 @@
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.bfbrion.top";
-export const SITE_NAME = "MyBlog";
+export const SITE_NAME = "精神小伙部落";
 
 /* ---------------- YouTube 频道（关注我板块） ---------------- */
 

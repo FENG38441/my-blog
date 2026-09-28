@@ -12,7 +12,7 @@ export default function Footer() {
     <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
       <div className="page-container py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0">
         <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 text-center sm:text-left order-2 sm:order-1">
-          © 2026 MyBlog. All rights reserved.
+          © 2026 精神小伙部落. All rights reserved.
         </p>
         <div className="flex items-center gap-3 sm:gap-5 text-lg sm:text-xl text-gray-600 dark:text-gray-400 order-1 sm:order-2 flex-wrap justify-center">
           <a

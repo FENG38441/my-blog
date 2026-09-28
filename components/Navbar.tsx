@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
+import { SITE_NAME } from "@/lib/site";
 
 const links = [
   // 留言联系入口暂时隐藏，需要时恢复此行
@@ -196,13 +197,13 @@ export default function Navbar() {
         >
           <Image
             src="/logo.png"
-            alt="MyBlog"
+            alt={SITE_NAME}
             width={28}
             height={28}
             priority
             className="mr-2 inline-block h-7 w-7 rounded-lg align-middle"
           />
-          MyBlog
+          {SITE_NAME}
         </Link>
 
         {/* 桌面端导航（居中列） */}
