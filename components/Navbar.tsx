@@ -220,7 +220,7 @@ export default function Navbar() {
           className="col-start-1 row-start-1 justify-self-start text-lg sm:text-xl font-bold text-primary tracking-tight shrink-0"
         >
           <Image
-            src="/logo.png"
+            src="/logo-32.png"
             alt={SITE_NAME}
             width={28}
             height={28}

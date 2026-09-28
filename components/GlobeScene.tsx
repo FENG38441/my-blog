@@ -510,6 +510,7 @@ export default function GlobeScene() {
             height={1024}
             className="globe-poster"
             decoding="async"
+            fetchPriority="high"
           />
         </picture>
       </div>
