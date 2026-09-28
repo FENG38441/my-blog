@@ -8,7 +8,6 @@ import FollowerWall from "@/components/FollowerWall";
 import FollowButton from "@/components/FollowButton";
 import {
   SITE_NAME,
-  SITE_URL,
   YOUTUBE_SUBSCRIBE_URL,
   KUAISHOU_HOME_URL,
 } from "@/lib/site";
@@ -121,10 +120,10 @@ export default function FollowSection() {
           )}
           <div className="min-w-0">
             <a
-              href={SITE_URL}
+              href="/works"
               className="font-semibold text-gray-900 dark:text-gray-100 hover:text-primary transition-colors"
             >
-              {SITE_NAME}
+              {t("nav.works")}
             </a>
           </div>
         </div>
