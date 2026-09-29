@@ -267,7 +267,10 @@ export default function Navbar() {
               {userMenuOpen && (
                 <div className="absolute top-full right-0 pt-2 z-50">
                   <div className="bg-white rounded-lg shadow-md border py-3 w-60">
-                    <div className="flex items-center gap-3 px-4 pb-3 border-b">
+                    <div
+                      onClick={() => go("/profile")}
+                      className="flex items-center gap-3 px-4 pb-3 border-b cursor-pointer hover:bg-gray-50 transition-colors"
+                    >
                       {visitor.avatar ? (
                         <Image
                           src={visitor.avatar}
