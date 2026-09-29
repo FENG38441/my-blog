@@ -243,7 +243,7 @@ export default function Navbar() {
           ) : visitor ? (
             <div className="relative" onMouseLeave={() => setUserMenuOpen(false)}>
               <button
-                onClick={(e) => handleNavClick(e, "/profile")}
+                onClick={() => go("/profile")}
                 onMouseEnter={() => setUserMenuOpen(true)}
                 className="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors cursor-pointer"
               >
