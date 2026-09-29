@@ -20,7 +20,6 @@ const en: Record<string, string> = {
   "home.empty": "No works yet.",
 
   // Recharge
-  "recharge.eyebrow": "Contact support to recharge",
   "recharge.title": "AI Tool Recharge Service",
   "recharge.point1": "Recharge support for Gemini, OpenAI, Grok and other major AI tools",
   "recharge.point2": "API quota, membership upgrades, plans and team seats — all in one place",

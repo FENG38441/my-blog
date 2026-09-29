@@ -12,12 +12,9 @@ export default async function RechargeService() {
     >
       <div className="p-5 sm:p-7 lg:p-8">
         <div className="w-full">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary lg:text-sm">
-            {t("recharge.eyebrow")}
-          </p>
           <h2
             id="recharge-title"
-            className="mt-2 text-xl font-bold text-gray-900 dark:text-gray-100 sm:text-2xl lg:text-3xl"
+            className="text-xl font-bold text-gray-900 dark:text-gray-100 sm:text-2xl lg:text-3xl"
           >
             {t("recharge.title")}
           </h2>

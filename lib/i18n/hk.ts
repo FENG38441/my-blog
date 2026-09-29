@@ -23,7 +23,6 @@ const hk: Record<string, string> = {
   "home.empty": "暫時未有作品。",
 
   // 代充值
-  "recharge.eyebrow": "客服諮詢代儲值",
   "recharge.title": "AI 工具代儲值",
   "recharge.point1": "支援 Gemini、OpenAI、Grok 等主流 AI 工具儲值",
   "recharge.point2": "提升 API 額度、升級會員、購買套餐、擴展席位，一站式代辦",

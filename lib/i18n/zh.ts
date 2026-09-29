@@ -23,7 +23,6 @@ const zh: Record<string, string> = {
   "home.empty": "暂无作品。",
 
   // 代充值
-  "recharge.eyebrow": "客服咨询代充值",
   "recharge.title": "AI 工具代充值",
   "recharge.point1": "支持 Gemini、OpenAI、Grok 等主流 AI 工具充值",
   "recharge.point2": "提升 API 额度、升级会员、购买套餐、扩展席位，一站式代办",
