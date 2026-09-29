@@ -36,19 +36,19 @@ const websiteJsonLd = {
 export default function AboutPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* 顶行：左关注本站，右代充值 */}
+      {/* 顶行：左关注本站，右产品展示 */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-2">
           <FollowSection />
         </div>
         <div className="lg:col-span-3">
-          <RechargeService />
+          <ProductSection compact />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-3">
-          <ProductSection compact />
+          <RechargeService />
         </div>
         <div id="contact" className="lg:col-span-2">
           <ContactClient />
