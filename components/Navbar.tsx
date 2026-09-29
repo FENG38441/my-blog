@@ -242,8 +242,12 @@ export default function Navbar() {
             </>
           ) : visitor ? (
             <div className="relative" onMouseLeave={() => setUserMenuOpen(false)}>
-              <button
-                onClick={() => go("/profile")}
+              <Link
+                href="/profile"
+                onClick={(e) => {
+                  setUserMenuOpen(false);
+                  handleNavClick(e, "/profile");
+                }}
                 onMouseEnter={() => setUserMenuOpen(true)}
                 className="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors cursor-pointer"
               >
@@ -263,12 +267,16 @@ export default function Navbar() {
                   </span>
                 )}
                 <span className="text-sm whitespace-nowrap">{visitor.name || visitor.login}</span>
-              </button>
+              </Link>
               {userMenuOpen && (
                 <div className="absolute top-full right-0 pt-2 z-50">
                   <div className="bg-white rounded-lg shadow-md border py-3 w-60">
-                    <div
-                      onClick={() => go("/profile")}
+                    <Link
+                      href="/profile"
+                      onClick={(e) => {
+                        setUserMenuOpen(false);
+                        handleNavClick(e, "/profile");
+                      }}
                       className="flex items-center gap-3 px-4 pb-3 border-b cursor-pointer hover:bg-gray-50 transition-colors"
                     >
                       {visitor.avatar ? (
@@ -291,7 +299,7 @@ export default function Navbar() {
                           {visitor.login}
                         </div>
                       </div>
-                    </div>
+                    </Link>
                     {visitor.email && (
                       <div className="px-4 py-2 text-xs text-gray-500 border-b">
                         {visitor.email}
@@ -566,8 +574,13 @@ export default function Navbar() {
                   </div>
                 ) : visitor ? (
                   <div className="space-y-2">
-                    <div
-                      onClick={() => go("/profile")}
+                    <Link
+                      href="/profile"
+                      onClick={(e) => {
+                        setMobileOpen(false);
+                        setLangMobileOpen(false);
+                        handleNavClick(e, "/profile");
+                      }}
                       className="flex items-center gap-3 px-4 py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 rounded-lg transition-colors cursor-pointer"
                     >
                       {visitor.avatar ? (
@@ -595,7 +608,7 @@ export default function Navbar() {
                           </div>
                         )}
                       </div>
-                    </div>
+                    </Link>
                     <button
                       onClick={() => go("/messages")}
                       className="w-full px-4 py-3 text-left text-base text-gray-800 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 active:bg-gray-100 rounded-lg transition-colors flex items-center justify-between"
