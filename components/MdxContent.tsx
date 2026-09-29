@@ -29,6 +29,10 @@ export default function MdxContent({
     return null;
   }
 
+  // 首张正文图：与 page.tsx 移除封面后正文的第一张图，通常部分落在首屏。
+  // 服务端与客户端用同一确定性推导，保证 hydration 一致。
+  const firstImgUrl = source.match(/!\[[^\]]*\]\(([^)\s]+)\)/)?.[1];
+
   return (
     <div className="prose-mdx text-gray-700">
       <ReactMarkdown
@@ -37,13 +41,18 @@ export default function MdxContent({
         components={{
           img: ({ src, alt }) => {
             const dim = typeof src === "string" ? dims?.[src] : undefined;
+            // 首张正文图 eager + 低优先级：HTML 解析即开始与封面并行下载，
+            // 避免等 lazy 触发再串行下载拖慢首屏视觉完成度（Speed Index）
+            const isFirstImg = typeof src === "string" && src === firstImgUrl;
             return (
               <img
                 src={src}
                 alt={alt || ""}
                 {...(dim ? { width: dim.w, height: dim.h } : {})}
+                {...(isFirstImg
+                  ? { loading: "eager", fetchPriority: "low" }
+                  : { loading: "lazy" })}
                 className="max-w-full h-auto rounded-md my-2"
-                loading="lazy"
                 referrerPolicy="no-referrer"
               />
             );
