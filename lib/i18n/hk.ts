@@ -36,7 +36,6 @@ const hk: Record<string, string> = {
   "recharge.badge4": "套餐購買",
   "recharge.audience":
     "企業團隊、個人用戶、教育機構及開發者社群均可諮詢，具體套餐與優惠活動請聯絡客服確認。",
-  "recharge.topup": "儲值",
 
   // 关于
   "about.desc":

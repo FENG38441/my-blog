@@ -34,7 +34,6 @@ const en: Record<string, string> = {
   "recharge.badge4": "Plan purchase",
   "recharge.audience":
     "Open to enterprise teams, individuals, educational institutions and developer communities — contact support to confirm plans and offers.",
-  "recharge.topup": "Top-up",
 
   "about.desc":
     "Sharing VPS tips, residential IP, proxy setup, open-source plugin dev, AI, video editing and self-taught full-stack skills. This site only records my personal creations.",

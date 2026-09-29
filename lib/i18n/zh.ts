@@ -36,7 +36,6 @@ const zh: Record<string, string> = {
   "recharge.badge4": "套餐购买",
   "recharge.audience":
     "企业团队、个人用户、教育机构及开发者社群均可咨询，具体套餐与优惠活动请联系客服确认。",
-  "recharge.topup": "充值",
 
   // 关于
   "about.desc":

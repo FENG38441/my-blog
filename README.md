@@ -529,7 +529,7 @@ npx wrangler d1 info my-blog-db
 ```
 my-blog/
 ├── app/                              # ⭐ Next.js App Router（页面 + API 同目录）
-│   ├── about/                        #   /about 关于我（站点主页面：业务/关注/产品/留言/充值）
+│   ├── about/                        #   /about 关于我（站点主页面：关注/产品/留言/充值）
 │   │   └── page.tsx
 │   ├── api/                          #   📡 API Routes（Edge Runtime）
 │   │   ├── admin/                    #     管理接口（白名单）
