@@ -56,9 +56,8 @@ const hk: Record<string, string> = {
 
   // 關注我（YouTube）
   "follow.title": "關注本站",
-  "follow.joined": "{year} 年加入",
-  "follow.videoCount": "{n} 支影片",
-  "follow.viewTimes": "{n} 次瀏覽",
+  "follow.views": "總瀏覽",
+  "follow.viewCount": "瀏覽次數",
   "follow.works": "作品",
   "follow.followers": "關注者",
   "follow.followersCount": "關注者（{n} 人）",

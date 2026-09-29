@@ -52,9 +52,8 @@ const en: Record<string, string> = {
 
   // Follow me (YouTube)
   "follow.title": "Follow this site",
-  "follow.joined": "Joined {year}",
-  "follow.videoCount": "{n} videos",
-  "follow.viewTimes": "{n} views",
+  "follow.views": "Total views",
+  "follow.viewCount": "Views",
   "follow.works": "Works",
   "follow.followers": "Followers",
   "follow.followersCount": "Followers ({n})",

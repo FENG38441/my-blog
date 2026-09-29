@@ -9,7 +9,6 @@ const nextConfig = {
       { protocol: "https", hostname: "*.googleapis.com" },
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
       { protocol: "https", hostname: "gitee.com" },
-      { protocol: "https", hostname: "trae-api-cn.mchost.guru" },
       { protocol: "https", hostname: "pub-xxxxxxxx.r2.dev" },
     ],
   },
