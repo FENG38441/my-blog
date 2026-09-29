@@ -122,6 +122,39 @@ async function d1Run(db: D1DatabaseLike, sql: string, ...params: unknown[]): Pro
   }
 }
 
+/* ---------------- 异常登录检测 ---------------- */
+
+/**
+ * 检测本次登录是否为异常登录：与该账号历史成功登录记录比对，
+ * 首次出现过的 设备 / 国家 / IP 视为异常特征。
+ * 返回逗号分隔的机器键（如 "device,region"），空串 = 常规登录或首次登录（建立基准）。
+ * 必须在写入本次 oauth_login 审计记录之前调用，否则当前记录会污染历史比对。
+ */
+export async function detectLoginAnomaly(actor: string, meta: RequestMeta): Promise<string> {
+  try {
+    const db = tryGetD1();
+    if (!db || !actor) return "";
+    const rows = await d1All(
+      db,
+      `SELECT ip, country, device FROM audit_logs
+       WHERE action = 'oauth_login' AND actor = ? AND created_at < ?
+       ORDER BY created_at DESC LIMIT 200`,
+      actor,
+      Date.now()
+    );
+    // 无历史记录：首次登录，建立基准，不算异常
+    if (rows.length === 0) return "";
+    const tags: string[] = [];
+    if (!rows.some((r) => r.device === meta.device)) tags.push("device");
+    if (!rows.some((r) => r.country === meta.country)) tags.push("region");
+    if (!rows.some((r) => r.ip === meta.ip)) tags.push("ip");
+    return tags.join(",");
+  } catch {
+    // 检测失败不影响登录主流程
+    return "";
+  }
+}
+
 /* ---------------- 审计日志 ---------------- */
 
 export interface AuditEntry {
@@ -134,6 +167,8 @@ export interface AuditEntry {
   device: string;
   target: string;
   detail: string;
+  /** 异常登录标记（0007 迁移）：逗号分隔的机器键 device/region/ip，空串=常规登录 */
+  anomaly: string;
   created_at: number;
 }
 
@@ -147,7 +182,7 @@ const DEV_AUDITS: AuditLike[] = [];
 export async function logAudit(
   req: Request | null,
   action: string,
-  opts: { actor?: string; target?: string; detail?: string } = {}
+  opts: { actor?: string; target?: string; detail?: string; anomaly?: string } = {}
 ): Promise<void> {
   const meta = getReqMeta(req ?? new Request("https://local"));
   const entry: AuditLike = {
@@ -161,27 +196,38 @@ export async function logAudit(
     device: meta.device,
     target: opts.target ?? "",
     detail: opts.detail ?? "",
+    anomaly: opts.anomaly ?? "",
     created_at: Date.now(),
   };
 
   const db = tryGetD1();
   if (db) {
-    const ok = await d1Run(
+    const full = await d1Run(
       db,
-      `INSERT INTO audit_logs (action, actor, ip, country, location, user_agent, device, target, detail, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO audit_logs (action, actor, ip, country, location, user_agent, device, target, detail, anomaly, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       entry.action, entry.actor, entry.ip, entry.country, entry.location, entry.user_agent,
-      entry.device, entry.target, entry.detail, entry.created_at
+      entry.device, entry.target, entry.detail, entry.anomaly, entry.created_at
     );
-    if (!ok) {
-      // 兼容未执行 0006 迁移的旧表结构：退回不含 location 的插入
-      await d1Run(
+    if (!full) {
+      // 兼容未执行 0007 迁移（无 anomaly 列）：退回 0006 结构
+      const withLocation = await d1Run(
         db,
-        `INSERT INTO audit_logs (action, actor, ip, country, user_agent, device, target, detail, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        entry.action, entry.actor, entry.ip, entry.country, entry.user_agent,
+        `INSERT INTO audit_logs (action, actor, ip, country, location, user_agent, device, target, detail, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        entry.action, entry.actor, entry.ip, entry.country, entry.location, entry.user_agent,
         entry.device, entry.target, entry.detail, entry.created_at
       );
+      if (!withLocation) {
+        // 兼容未执行 0006 迁移（无 location 列）的旧表结构
+        await d1Run(
+          db,
+          `INSERT INTO audit_logs (action, actor, ip, country, user_agent, device, target, detail, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          entry.action, entry.actor, entry.ip, entry.country, entry.user_agent,
+          entry.device, entry.target, entry.detail, entry.created_at
+        );
+      }
     }
     return;
   }

@@ -7,7 +7,7 @@ import {
   timingSafeEqual,
 } from "@/lib/auth";
 import { upsertOAuthUser } from "@/lib/account";
-import { logAudit } from "@/lib/security";
+import { logAudit, detectLoginAnomaly, getReqMeta } from "@/lib/security";
 import { sendLoginAlertMail } from "@/lib/mail";
 import { getClientIp } from "@/lib/rate-limit";
 export const runtime = "edge";
@@ -112,9 +112,11 @@ export async function GET(req: NextRequest) {
     });
 
     // 审计：OAuth 登录成功（含 IP / 国家 / 设备，用于异地登录记录）
-    await logAudit(req, "oauth_login", { actor: userData.login, detail: "gitee" });
+    // 异常检测须在写入本次记录前执行，避免当前登录污染历史比对基准
+    const anomaly = await detectLoginAnomaly(userData.login, getReqMeta(req));
+    await logAudit(req, "oauth_login", { actor: userData.login, detail: "gitee", anomaly });
 
-    // 创作者（白名单账号）登录邮件提醒：发现异常登录时便于应急处理
+    // 创作者（白名单账号）登录邮件提醒：异常登录时主题/正文升级为红色告警
     if (getOwnerUsernames().has(userData.login)) {
       await sendLoginAlertMail({
         login: userData.login,
@@ -122,6 +124,7 @@ export async function GET(req: NextRequest) {
         ip: getClientIp(req),
         country: req.headers.get("cf-ipcountry") || undefined,
         userAgent: req.headers.get("user-agent") || undefined,
+        anomaly,
       }).catch((e) => console.warn("[mail] 登录提醒发送失败:", e));
     }
 

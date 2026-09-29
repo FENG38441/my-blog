@@ -208,35 +208,59 @@ async function deliverMail(subject: string, text: string, html: string): Promise
 
 /* ---------------- 创作者登录提醒 ---------------- */
 
+/** 异常登录机器键 → 中文标签（邮件正文用；安全中心 UI 走 i18n 自行映射） */
+const ANOMALY_LABELS: Record<string, string> = {
+  device: "新设备",
+  region: "新地区",
+  ip: "新IP",
+};
+
 export interface LoginAlertData {
   login: string;
   provider: string;
   ip: string;
   country?: string;
   userAgent?: string;
+  /** 异常登录特征（逗号分隔机器键 device/region/ip，来自 detectLoginAnomaly） */
+  anomaly?: string;
 }
 
-/** 创作者（白名单账号）OAuth 登录成功后向站长邮箱发提醒，用于发现异常登录 */
+/** 创作者（白名单账号）OAuth 登录成功后向站长邮箱发提醒，异常登录时主题与正文升级为红色告警 */
 export async function sendLoginAlertMail(data: LoginAlertData): Promise<SendResult> {
-  const subject = `[博客安全] 创作者账号登录提醒：${data.login}（${data.provider}）`;
+  const anomalyText = (data.anomaly || "")
+    .split(",")
+    .filter(Boolean)
+    .map((k) => ANOMALY_LABELS[k] || k)
+    .join("、");
+  const isAnomaly = Boolean(anomalyText);
+
+  const subject = isAnomaly
+    ? `[博客安全] ⚠️ 异常登录提醒：${data.login}（${data.provider}）`
+    : `[博客安全] 创作者账号登录提醒：${data.login}（${data.provider}）`;
   const time = new Date().toISOString();
   const text = [
-    `创作者账号发生一次 OAuth 登录：`,
+    isAnomaly ? `⚠️ 检测到异常登录特征：${anomalyText}` : `创作者账号发生一次 OAuth 登录：`,
     `用户名：${data.login}`,
     `平台：${data.provider}`,
     `IP：${data.ip || "（未知）"}`,
     `国家/地区：${data.country || "（未知）"}`,
     `设备：${data.userAgent || "（未知）"}`,
+    `异常特征：${anomalyText || "无（常规登录）"}`,
     `时间：${time}`,
   ].join("\n");
+  const anomalyBanner = isAnomaly
+    ? `<p style="margin:0 0 12px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#b91c1c;font-weight:600;">⚠️ 检测到异常登录特征：${escapeHtml(anomalyText)}</p>`
+    : "";
   const html = `
     <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;color:#1f2937;">
       <h2 style="margin:0 0 12px;font-size:16px;">创作者账号登录提醒</h2>
+      ${anomalyBanner}
       <p style="margin:4px 0;"><strong>用户名：</strong>${escapeHtml(data.login)}</p>
       <p style="margin:4px 0;"><strong>平台：</strong>${escapeHtml(data.provider)}</p>
       <p style="margin:4px 0;"><strong>IP：</strong>${escapeHtml(data.ip || "（未知）")}</p>
       <p style="margin:4px 0;"><strong>国家/地区：</strong>${escapeHtml(data.country || "（未知）")}</p>
       <p style="margin:4px 0;"><strong>设备：</strong>${escapeHtml(data.userAgent || "（未知）")}</p>
+      <p style="margin:4px 0;"><strong>异常特征：</strong>${escapeHtml(anomalyText || "无（常规登录）")}</p>
       <p style="margin:4px 0;"><strong>时间：</strong>${escapeHtml(time)}</p>
       <p style="margin-top:12px;color:#b91c1c;">若这不是你本人的操作，请立即调大 SESSION_EPOCH 吊销全部会话。</p>
     </div>`;

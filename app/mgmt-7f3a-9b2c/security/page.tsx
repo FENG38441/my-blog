@@ -14,6 +14,8 @@ interface AuditRecord {
   device: string;
   target: string;
   detail: string;
+  /** 异常登录特征（逗号分隔机器键 device/region/ip，空串=常规登录） */
+  anomaly?: string;
   created_at: number;
 }
 
@@ -87,6 +89,18 @@ export default function SecurityCenterPage() {
   const loginRecords = records.filter((r) => LOGIN_ACTIONS.has(r.action));
   const opRecords = records.filter((r) => !LOGIN_ACTIONS.has(r.action));
 
+  const anomalyLabels: Record<string, string> = {
+    device: t("security.anomaly_device"),
+    region: t("security.anomaly_region"),
+    ip: t("security.anomaly_ip"),
+  };
+  const formatAnomaly = (raw?: string): string =>
+    (raw || "")
+      .split(",")
+      .filter(Boolean)
+      .map((k) => anomalyLabels[k] || k)
+      .join(" / ");
+
   const renderTable = (list: AuditRecord[], emptyText: string) => {
     if (list.length === 0) {
       return <div className="text-center py-8 text-muted-foreground text-sm">{emptyText}</div>;
@@ -122,6 +136,14 @@ export default function SecurityCenterPage() {
                     >
                       {t(`security.action_${r.action}`)}
                     </span>
+                    {r.anomaly ? (
+                      <span
+                        title={r.detail}
+                        className="ml-1.5 inline-block px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
+                      >
+                        ⚠ {formatAnomaly(r.anomaly)}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap max-w-[140px] truncate">
                     {r.actor ? `@${r.actor}` : "—"}
