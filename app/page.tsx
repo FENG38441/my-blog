@@ -1,7 +1,7 @@
-import { permanentRedirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export const runtime = "edge";
 
 export default function HomePage() {
-  permanentRedirect("/about");
+  redirect("/works/videos");
 }
