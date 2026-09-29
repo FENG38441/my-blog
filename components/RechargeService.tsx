@@ -12,11 +12,7 @@ export default async function RechargeService() {
     >
       <div className="p-5 sm:p-7 lg:p-8">
         <div className="w-full">
-          <p className="rounded-md bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-700 lg:px-4 lg:py-3 dark:bg-amber-900/20 dark:text-amber-300">
-            {t("recharge.note")}
-          </p>
-
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-primary lg:mt-5 lg:text-sm">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary lg:text-sm">
             {t("recharge.eyebrow")}
           </p>
           <h2
@@ -74,6 +70,10 @@ export default async function RechargeService() {
 
           <p className="mt-3 text-xs text-gray-500 lg:mt-4 lg:text-sm dark:text-gray-400">
             {t("recharge.audience")}
+          </p>
+
+          <p className="mt-5 rounded-md bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-700 lg:px-4 lg:py-3 dark:bg-amber-900/20 dark:text-amber-300">
+            {t("recharge.note")}
           </p>
         </div>
       </div>
