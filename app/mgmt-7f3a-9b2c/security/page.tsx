@@ -10,6 +10,7 @@ interface AuditRecord {
   actor: string;
   ip: string;
   country: string;
+  location?: string;
   device: string;
   target: string;
   detail: string;
@@ -129,6 +130,9 @@ export default function SecurityCenterPage() {
                     {r.ip || "—"}
                     {r.country ? (
                       <span className="ml-1.5 text-xs text-muted-foreground">{r.country}</span>
+                    ) : null}
+                    {r.location ? (
+                      <div className="text-xs text-muted-foreground normal-case">{r.location}</div>
                     ) : null}
                   </td>
                   <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap hidden sm:table-cell text-muted-foreground">

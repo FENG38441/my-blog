@@ -15,6 +15,7 @@ import { getClientIp } from "./rate-limit";
 export interface RequestMeta {
   ip: string;
   country: string;
+  location: string;
   userAgent: string;
   device: string;
 }
@@ -48,12 +49,28 @@ export function deviceFromUa(ua: string): string {
   return `${os} · ${browser}`;
 }
 
-/** 提取请求元信息（IP / 国家 / UA / 设备） */
+/** 从 Cloudflare 请求上下文提取地理位置（如 "Los Angeles, California"），无则返回空串 */
+function getCfLocation(): string {
+  try {
+    const cfCtx = Symbol.for("__cloudflare-context__");
+    const pagesCtx = Symbol.for("__cloudflare-request-context__");
+    const g = globalThis as unknown as Record<symbol, { cf?: { city?: unknown; region?: unknown } } | undefined>;
+    const cf = g[cfCtx]?.cf ?? g[pagesCtx]?.cf;
+    const city = typeof cf?.city === "string" ? cf.city : "";
+    const region = typeof cf?.region === "string" ? cf.region : "";
+    return [city, region].filter(Boolean).join(", ");
+  } catch {
+    return "";
+  }
+}
+
+/** 提取请求元信息（IP / 国家 / 地理位置 / UA / 设备） */
 export function getReqMeta(req: Request): RequestMeta {
   const userAgent = (req.headers.get("user-agent") || "").slice(0, 300);
   return {
     ip: getClientIp(req),
     country: req.headers.get("cf-ipcountry") || "",
+    location: getCfLocation(),
     userAgent,
     device: deviceFromUa(userAgent),
   };
@@ -113,6 +130,7 @@ export interface AuditEntry {
   actor: string;
   ip: string;
   country: string;
+  location: string;
   device: string;
   target: string;
   detail: string;
@@ -138,6 +156,7 @@ export async function logAudit(
     actor: opts.actor ?? "",
     ip: meta.ip,
     country: meta.country,
+    location: meta.location,
     user_agent: meta.userAgent,
     device: meta.device,
     target: opts.target ?? "",
@@ -147,13 +166,23 @@ export async function logAudit(
 
   const db = tryGetD1();
   if (db) {
-    await d1Run(
+    const ok = await d1Run(
       db,
-      `INSERT INTO audit_logs (action, actor, ip, country, user_agent, device, target, detail, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      entry.action, entry.actor, entry.ip, entry.country, entry.user_agent,
+      `INSERT INTO audit_logs (action, actor, ip, country, location, user_agent, device, target, detail, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      entry.action, entry.actor, entry.ip, entry.country, entry.location, entry.user_agent,
       entry.device, entry.target, entry.detail, entry.created_at
     );
+    if (!ok) {
+      // 兼容未执行 0006 迁移的旧表结构：退回不含 location 的插入
+      await d1Run(
+        db,
+        `INSERT INTO audit_logs (action, actor, ip, country, user_agent, device, target, detail, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        entry.action, entry.actor, entry.ip, entry.country, entry.user_agent,
+        entry.device, entry.target, entry.detail, entry.created_at
+      );
+    }
     return;
   }
   // 本地开发：内存环形缓冲（500 条）
@@ -168,8 +197,8 @@ export async function listAuditAsync(limit = 100): Promise<AuditEntry[]> {
   if (db) {
     const rows = await d1All(
       db,
-      `SELECT id, action, actor, ip, country, device, target, detail, created_at
-       FROM audit_logs ORDER BY created_at DESC LIMIT ?`,
+      // SELECT *：兼容未执行 0006 迁移（无 location 列）的旧表结构
+      `SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?`,
       Math.min(300, Math.max(1, limit))
     );
     return rows as unknown as AuditEntry[];
