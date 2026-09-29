@@ -27,6 +27,48 @@
       },
       {
         "name": {
+          "zh": "Google Search Console",
+          "hk": "Google Search Console",
+          "en": "Google Search Console"
+        },
+        "description": {
+          "zh": "谷歌站长工具，监控网站搜索收录、排名与索引状态",
+          "hk": "谷歌站長工具，監控網站搜尋收錄、排名與索引狀態",
+          "en": "Google webmaster tool to monitor search indexing and rankings"
+        },
+        "url": "https://search.google.com/search-console/about",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "Google AdSense",
+          "hk": "Google AdSense",
+          "en": "Google AdSense"
+        },
+        "description": {
+          "zh": "谷歌广告联盟，网站流量变现的官方投放平台",
+          "hk": "谷歌廣告聯盟，網站流量變現的官方投放平台",
+          "en": "Google's official ad network for monetizing website traffic"
+        },
+        "url": "https://adsense.google.com/intl/zh-TW_tw/start/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "Gmail",
+          "hk": "Gmail",
+          "en": "Gmail"
+        },
+        "description": {
+          "zh": "谷歌官方邮箱，注册海外服务、接收验证邮件首选",
+          "hk": "谷歌官方郵箱，註冊海外服務、接收驗證郵件首選",
+          "en": "Google's email service, ideal for overseas signups and verification"
+        },
+        "url": "https://mail.google.com/",
+        "icon": "favicon"
+      },
+      {
+        "name": {
           "zh": "Google Gemini",
           "hk": "Google Gemini",
           "en": "Google Gemini"
