@@ -32,7 +32,14 @@ const websiteJsonLd = {
 export default async function HomePage() {
   return (
     <div className="space-y-6 sm:space-y-8">
-      <FollowSection />
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
+        <div className="lg:col-span-2">
+          <FollowSection />
+        </div>
+        <div className="lg:col-span-3">
+          <ProductSection compact />
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-3">
@@ -42,8 +49,6 @@ export default async function HomePage() {
           <ContactClient />
         </div>
       </div>
-
-      <ProductSection />
 
       <script
         type="application/ld+json"
