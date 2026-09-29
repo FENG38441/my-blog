@@ -80,7 +80,7 @@ export default function FollowSection() {
         <div className="flex items-center gap-4 mt-4">
           {authed === null ? (
             <Image
-              src="/logo-64.png"
+              src="/logo-64.webp"
               alt={SITE_NAME}
               width={64}
               height={64}
@@ -94,7 +94,7 @@ export default function FollowSection() {
               className="shrink-0 rounded-full cursor-pointer disabled:cursor-default"
             >
               <Image
-                src="/logo-64.png"
+                src="/logo-64.webp"
                 alt={SITE_NAME}
                 width={64}
                 height={64}
@@ -110,7 +110,7 @@ export default function FollowSection() {
               className="shrink-0 rounded-full"
             >
               <Image
-                src="/logo-64.png"
+                src="/logo-64.webp"
                 alt={SITE_NAME}
                 width={64}
                 height={64}
