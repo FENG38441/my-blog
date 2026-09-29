@@ -9,6 +9,7 @@
 
 import { storage, type D1DatabaseLike } from "@/lib/db";
 import { getOwnerUsernames } from "@/lib/auth";
+import { YOUTUBE_CHANNEL_AVATAR } from "@/lib/site";
 
 /* ---------------- 建表（每 isolate 只跑一次） ---------------- */
 
@@ -124,6 +125,50 @@ export async function getUserByUsername(
       .all<UserRow>()
   ).results;
   return rows[0] ?? null;
+}
+
+export interface AuthorProfile {
+  name: string;
+  avatar: string;
+}
+
+/** 站长作者资料（头像与个人资料页同源：users.avatar，OAuth 登录时自动同步）。
+ *  按白名单顺序取第一个有头像的账号；D1 不可用或无头像时回退 YouTube 频道头像。 */
+export async function getAuthorProfile(): Promise<AuthorProfile> {
+  const fallback: AuthorProfile = {
+    name: "Brion",
+    avatar: YOUTUBE_CHANNEL_AVATAR,
+  };
+  const db = storage.db;
+  const owners = Array.from(getOwnerUsernames());
+  if (!db || owners.length === 0) return fallback;
+  try {
+    const placeholders = owners.map((_, i) => `?${i + 1}`).join(",");
+    const rows = (
+      await db
+        .prepare(
+          `SELECT username, display_name, avatar FROM users WHERE LOWER(username) IN (${placeholders})`
+        )
+        .bind(...owners.map((o) => o.toLowerCase()))
+        .all<{
+          username: string;
+          display_name: string;
+          avatar: string | null;
+        }>()
+    ).results;
+    const pick = owners
+      .map((o) =>
+        rows.find((r) => r.username.toLowerCase() === o.toLowerCase())
+      )
+      .find((r) => r?.avatar);
+    if (!pick) return fallback;
+    return {
+      name: pick.display_name || fallback.name,
+      avatar: pick.avatar || fallback.avatar,
+    };
+  } catch {
+    return fallback;
+  }
 }
 
 /** OAuth 登录成功后同步资料进 users 表（私信收件人校验 / 联系人列表 / 昵称头像解析打通）。

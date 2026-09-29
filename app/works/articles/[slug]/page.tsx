@@ -7,6 +7,7 @@ import EngagementBar from "@/components/EngagementBar";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { extractMarkdownImageUrls, getImageDims } from "@/lib/imageMeta";
+import { getAuthorProfile } from "@/lib/account";
 export const runtime = "edge";
 
 // 内容来自 D1，发布后需立即生效，因此不走 ISR 静态缓存。
@@ -62,6 +63,7 @@ export default async function ArticlePage({ params }: Props) {
 
   // SSR 预探测正文图片真实尺寸，供 MdxContent 给 <img> 注入 width/height
   const imageDims = await getImageDims(extractMarkdownImageUrls(bodySource));
+  const author = await getAuthorProfile();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -71,7 +73,7 @@ export default async function ArticlePage({ params }: Props) {
     datePublished: article.date,
     image: coverSrc,
     url: `${SITE_URL}/works/articles/${article.slug}`,
-    author: { "@type": "Person", name: "Brion" },
+    author: { "@type": "Person", name: author.name },
     publisher: { "@type": "Organization", name: SITE_NAME },
   };
 
@@ -84,8 +86,23 @@ export default async function ArticlePage({ params }: Props) {
         }}
       />
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">
-          <span>{article.date}</span>
+        <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
+          {author.avatar && (
+            <Image
+              src={author.avatar}
+              alt={author.name}
+              width={36}
+              height={36}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-1 ring-gray-200 dark:ring-gray-700"
+            />
+          )}
+          <div className="text-xs sm:text-sm text-gray-500">
+            <span className="font-medium text-gray-700 dark:text-gray-300">
+              {author.name}
+            </span>
+            <span className="mx-1.5">·</span>
+            <span>{article.date}</span>
+          </div>
         </div>
         <h1 className="text-xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight">
           {article.title}
