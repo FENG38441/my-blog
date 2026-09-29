@@ -5,6 +5,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
+import type { ImgDim } from "@/lib/imageMeta";
 
 /**
  * 文章正文渲染（Server Component）。
@@ -16,7 +17,14 @@ import rehypeHighlight from "rehype-highlight";
  *   - 不依赖 eval / new Function，完全兼容 Workers 运行时
  *   - 不经过 HTML 字符串拼接，天然免疫 XSS
  */
-export default function MdxContent({ source }: { source: string }) {
+export default function MdxContent({
+  source,
+  dims,
+}: {
+  source: string;
+  /** SSR 预探测的图片尺寸（URL → 宽高），命中时给 <img> 注入 width/height */
+  dims?: Record<string, ImgDim>;
+}) {
   if (!source || !source.trim()) {
     return null;
   }
@@ -27,15 +35,19 @@ export default function MdxContent({ source }: { source: string }) {
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
         components={{
-          img: ({ src, alt }) => (
-            <img
-              src={src}
-              alt={alt || ""}
-              className="max-w-full h-auto rounded-md my-2"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-            />
-          ),
+          img: ({ src, alt }) => {
+            const dim = typeof src === "string" ? dims?.[src] : undefined;
+            return (
+              <img
+                src={src}
+                alt={alt || ""}
+                {...(dim ? { width: dim.w, height: dim.h } : {})}
+                className="max-w-full h-auto rounded-md my-2"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+            );
+          },
           a: ({ href, children }) => {
             const url = href || "";
             // 仅允许 http / https / 相对路径 / mailto，屏蔽 javascript: / data: 等危险协议

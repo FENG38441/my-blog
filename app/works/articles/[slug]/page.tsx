@@ -6,6 +6,7 @@ import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
+import { extractMarkdownImageUrls, getImageDims } from "@/lib/imageMeta";
 export const runtime = "edge";
 
 // 内容来自 D1，发布后需立即生效，因此不走 ISR 静态缓存。
@@ -59,6 +60,9 @@ export default async function ArticlePage({ params }: Props) {
     article.content.match(FIRST_IMAGE_RE)?.[1] || article.coverImage;
   const bodySource = article.content.replace(FIRST_IMAGE_RE, "");
 
+  // SSR 预探测正文图片真实尺寸，供 MdxContent 给 <img> 注入 width/height
+  const imageDims = await getImageDims(extractMarkdownImageUrls(bodySource));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -111,7 +115,7 @@ export default async function ArticlePage({ params }: Props) {
             ))}
           </div>
         )}
-        <MdxContent source={bodySource} />
+        <MdxContent source={bodySource} dims={imageDims} />
       </div>
       <EngagementBar workId={article.id} />
     </article>
