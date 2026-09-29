@@ -1,6 +1,6 @@
 const zh: Record<string, string> = {
   // 站点
-  "site.desc": "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
+  "site.desc": "分享 VPS 资讯、住宅 IP、网络工具、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
 
   // 导航
   "nav.home": "首页",
@@ -39,7 +39,7 @@ const zh: Record<string, string> = {
 
   // 关于
   "about.desc":
-    "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
+    "分享 VPS 资讯、住宅 IP、网络工具、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
   "about.contactMail": "邮箱",
 
   // 页脚

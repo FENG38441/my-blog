@@ -1,6 +1,6 @@
 const hk: Record<string, string> = {
   // 站点
-  "site.desc": "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
+  "site.desc": "分享 VPS 資訊、住宅 IP、網絡工具、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
 
   // 导航
   "nav.home": "首頁",
@@ -39,7 +39,7 @@ const hk: Record<string, string> = {
 
   // 关于
   "about.desc":
-    "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
+    "分享 VPS 資訊、住宅 IP、網絡工具、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
   "about.contactMail": "電郵",
 
   // 页脚
