@@ -180,8 +180,8 @@ export default function Navbar() {
       <nav className="page-container h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center">
         {/* Logo */}
         <Link
-          href="/"
-          onClick={(e) => handleNavClick(e, "/")}
+          href="/about"
+          onClick={(e) => handleNavClick(e, "/about")}
           className="col-start-1 row-start-1 justify-self-start text-lg sm:text-xl font-bold text-primary tracking-tight shrink-0"
         >
           <Image
@@ -197,10 +197,6 @@ export default function Navbar() {
 
         {/* 桌面端导航（居中列） */}
         <div className="col-start-2 row-start-1 hidden md:flex gap-6 lg:gap-10 text-gray-700 items-center">
-          <Link href="/" onClick={(e) => handleNavClick(e, "/")} className="hover:text-primary transition-colors">
-            {t("nav.home")}
-          </Link>
-
           {/* 产品入口暂时隐藏，需要时恢复此段
           <Link href="/#product" onClick={(e) => handleNavClick(e, "/#product")} className="hover:text-primary transition-colors">
             {t("nav.product")}
@@ -452,12 +448,6 @@ export default function Navbar() {
           >
             <div className="flex flex-col py-2 px-2">
               {/* 基础链接 */}
-              <NavBtn
-                label={t("nav.home")}
-                onClick={() => go("/")}
-                first
-              />
-
               {/* 产品入口暂时隐藏，需要时恢复此段
               <NavBtn
                 label={t("nav.product")}

@@ -52,8 +52,8 @@
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
-| `/` | 首页 | 否 | 关注创作者 + 产品展示 + 留言 / 充值服务 |
-| `/about` | 关于我 | 否 | 个人介绍 + 一键分享 + 关注按钮 + 粉丝头像墙（Reveal 渐显） |
+| `/` | 首页（重定向） | 否 | 308 永久重定向 → `/about` |
+| `/about` | 关于我（站点主页面） | 否 | 四大业务 + 联系方式 + 关注创作者 + 产品展示 + 留言 / 充值服务 + 一键分享 + 粉丝头像墙 |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/videos` | 视频作品 | 否 | 响应式网格 1/2/3 列 |
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
@@ -529,7 +529,7 @@ npx wrangler d1 info my-blog-db
 ```
 my-blog/
 ├── app/                              # ⭐ Next.js App Router（页面 + API 同目录）
-│   ├── about/                        #   /about 关于我
+│   ├── about/                        #   /about 关于我（站点主页面：业务/关注/产品/留言/充值）
 │   │   └── page.tsx
 │   ├── api/                          #   📡 API Routes（Edge Runtime）
 │   │   ├── admin/                    #     管理接口（白名单）
@@ -586,7 +586,7 @@ my-blog/
 │   ├── globals.css                   #   ⭐ 全局样式 + Tailwind + 移动端适配
 │   ├── layout.tsx                    #   ⭐ 根布局（viewport、Navbar、Footer）
 │   ├── not-found.tsx                 #   404 页面
-│   ├── page.tsx                      #   / 首页（关注 + 产品展示 + 留言）
+│   ├── page.tsx                      #   / 308 永久重定向 → /about
 │   ├── robots.ts / sitemap.ts        #   SEO（robots.txt / sitemap.xml 动态生成）
 │
 ├── components/                       # React 组件
@@ -598,10 +598,10 @@ my-blog/
 │   ├── ContactClient.tsx             #   留言表单（客户端提交）
 │   ├── EngagementBar.tsx             #   点赞/评论/浏览操作条
 │   ├── FollowButton.tsx              #   关注 / 取关按钮
-│   ├── FollowSection.tsx             #   首页关注创作者板块
+│   ├── FollowSection.tsx             #   关注创作者板块（关于页）
 │   ├── FollowerWall.tsx              #   粉丝头像墙（关于页）
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
-│   ├── HomeSections.tsx              #   首页下方区块动态加载壳（next/dynamic 拆 chunk 不抢 LCP 带宽）
+│   ├── HomeSections.tsx              #   关注/产品/留言区块动态加载壳（next/dynamic 拆 chunk 不抢 LCP 带宽）
 │   ├── IdleLogout.tsx                #   后台闲置 15 分钟自动登出
 │   ├── LanguageProvider.tsx          #   三语上下文（简/繁/EN）
 │   ├── ManageClient.tsx              #   作品管理移动端底部弹窗
@@ -613,7 +613,7 @@ my-blog/
 │   ├── PublishForm.tsx               #   发布表单（视频/文章切换）
 │   ├── ResourceCard.tsx              #   资源卡片（品牌色）
 │   ├── Reveal.tsx                    #   渐显动画容器
-│   ├── ProductSection.tsx            #   首页产品展示板块
+│   ├── ProductSection.tsx            #   产品展示板块
 │   ├── RechargeService.tsx           #   充值服务卡片
 │   ├── VideoCard.tsx                 #   视频卡片
 │   ├── VideoPlayer.tsx               #   ⭐ 视频播放器（懒加载+Range）
@@ -845,10 +845,10 @@ git push
 | **LCP** | 站名 logo 按 28 / 64px 拆分小文件，导航栏加载约省 129 KiB | public/logo-32.png、public/logo-64.png |
 | **TBT** | i18n 三语字典按语言拆分（`lib/i18n/{zh,hk,en}.ts`），非当前语言懒加载，首屏同步 JS 约减 80KB | [lib/i18n](lib/i18n/)、[i18n.ts](lib/i18n.ts) |
 | **TBT** | 品牌图标表 core/full 拆分，81 个全量图标按需补载 | [BrandIcon.tsx](components/BrandIcon.tsx) |
-| **TBT** | 首页留言 / 关注 / 产品板块 `next/dynamic` 动态加载，不进初始脚本清单 | [HomeSections.tsx](components/HomeSections.tsx) |
+| **TBT** | 关于页留言 / 关注 / 产品板块 `next/dynamic` 动态加载，不进初始脚本清单 | [HomeSections.tsx](components/HomeSections.tsx) |
 | **CLS** | 正文图片 SSR 阶段从 R2 按 Range 读文件头解析 PNG / GIF / WebP / JPEG 尺寸并注入 width/height（按 URL 缓存），消除 PSI「图片缺少明确宽高」诊断 + 防布局偏移 | [imageMeta.ts](lib/imageMeta.ts)、[MdxContent.tsx](components/MdxContent.tsx) |
 | **Speed Index** | 首张正文图 eager 低优先级，与封面并行加载 | [MdxContent.tsx](components/MdxContent.tsx) |
-| **a11y** | 页面标题层级修正（消除 PSI 标题降序违规）、评论区 / 视频页对比度 gray-400→gray-500、登录链接补下划线（不只靠颜色辨识） | 首页 / 关于 / 文章页等 |
+| **a11y** | 页面标题层级修正（消除 PSI 标题降序违规）、评论区 / 视频页对比度 gray-400→gray-500、登录链接补下划线（不只靠颜色辨识） | 关于 / 文章页等 |
 
 ---
 
