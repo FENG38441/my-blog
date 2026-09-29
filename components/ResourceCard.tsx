@@ -67,6 +67,11 @@ const officialLocalLogoMap: Record<string, string> = {
   "dashboard.thordata.com": "/logos/official/thordata_com.ico",
   "thordata.com": "/logos/official/thordata_com.ico",
   "ipdodo.com": "/logos/official/ipdodo_com.ico",
+  "jiaotuai.cn": "/logos/official/jiaotuai_cn.ico",
+  "chanxuan.com": "/logos/official/chanxuan_com.png",
+  "tvcbook.com": "/logos/official/tvcbook_com.ico",
+  "xfdyorder.zzbtool.com": "/logos/official/xfdyorder_zzbtool_com.png",
+  "lookae.com": "/logos/official/lookae_com.ico",
 };
 
 // Icons declared by each official site. Prefer the official site's own SVG
@@ -107,7 +112,6 @@ const officialLogoUrlMap: Record<string, string> = {
   "klingai.com": "https://klingai.com/favicon.ico",
   "rhtv.runninghub.cn":
     "https://rhtv.runninghub.cn/project/favicon.ico?v=1.4",
-  "jiaotuai.cn": "https://www.jiaotuai.cn/favicon.ico",
   "cnblogs.com": "https://assets.cnblogs.com/favicon_v3_3.svg",
   "cnb.cool": "https://cnb.cool/images/favicon.svg",
   "finevoice.ai": "https://finevoice.ai/favicon.ico",
@@ -115,17 +119,13 @@ const officialLogoUrlMap: Record<string, string> = {
   "douyin.com":
     "https://lf1-cdn-tos.bytegoofy.com/goofy/ies/douyin_web/public/favicon.ico",
   "yixiaoer.cn": "https://www.yixiaoer.cn/web/favicon.png",
-  "chanxuan.com": "https://www.chanxuan.com/favicon.ico",
   "fxg.jinritemai.com": "https://fxg.jinritemai.com/favicon.ico",
   "seller.kuajingmaihuo.com":
     "https://seller.kuajingmaihuo.com/favicon",
   "weibo.com": "https://weibo.com/favicon.ico",
   "baijiahao.baidu.com": "https://bjhstatic.cdn.bcebos.com/favicon.ico",
-  "tvcbook.com": "https://www.tvcbook.com/favicon.ico",
-  "xfdyorder.zzbtool.com": "https://xfdyorder.zzbtool.com/favicon.ico",
   "community.adobe.com":
     "https://uploads-us-west-2.insided.com/adobedme-en/attachment/508512da-2279-4eac-bec7-67fe0e26566b.png",
-  "lookae.com": "https://www.lookae.com/favicon.ico",
   "cgzy.net":
     "https://www.cgzy.net/wp-content/uploads/2022/05/1655377302-0ae6d9c0f0aa7b3-32x32.png",
   "etax.chinatax.gov.cn":
