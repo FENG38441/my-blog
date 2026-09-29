@@ -87,3 +87,7 @@ data/*.json
 /wrangler-*.log
 # 临时截图
 /shot1.png
+# 本地临时产物（vercel CLI 沙箱 / 构建日志 / R2 备份）
+/.vercel-cli-home/
+/tmp-build-log-*.txt
+/tmp-r2-backup/

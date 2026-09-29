@@ -22,6 +22,7 @@
 10. [npm Script 速查表](#8-npm-script-速查表)
 11. [常见问题 FAQ（故障排查）](#9-常见问题-faq故障排查)
 12. [安全设计](#10-安全设计)
+13. [性能与可访问性优化](#11-性能与可访问性优化)
 
 ---
 
@@ -195,6 +196,7 @@ npm run dev
 |---|---|---|---|---|
 | **`AUTH_SECRET`** | Secret | ✅ | - | ≥32 位随机 hex，Cookie 签名密钥 |
 | **`ALLOWED_USERNAMES`** | Normal | ✅ | - | 白名单用户名，逗号分隔（GitHub + Gitee 都认） |
+| `APP_ORIGIN` | Normal | ⭕ | - | 站点规范源（如 `https://www.bfbrion.top`）：OAuth redirect_uri 锚定 + 写接口同源校验白名单，防 Host 头注入 |
 | ~~`ADMIN_PASSWORD`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用** |
 | ~~`TOTP_SECRET`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用**，可从 Cloudflare Secrets 删除 |
 | `NEXT_PUBLIC_USE_CF_STORAGE` | Normal | 推荐 | `false` | `false`=本地 / `true`=Cloudflare D1+R2 |
@@ -219,6 +221,7 @@ npm run dev
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AUTH_SECRET=___________________________________________ （填 ≥32 位随机 hex）
 ALLOWED_USERNAMES=你的GitHub用户名,你的Gitee用户名
+APP_ORIGIN=https://www.bfbrion.top （站点规范源，本地开发可留空）
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  2. GitHub OAuth（不用就留空）
@@ -603,6 +606,7 @@ my-blog/
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
 │   ├── GlobeScene.tsx                #   3D 地球场景（globe.gl 渲染）
 │   ├── Hero.tsx                      #   首页 Hero（3D 地球 + 毛玻璃信息卡片）
+│   ├── HomeSections.tsx              #   首页下方区块动态加载壳（next/dynamic 拆 chunk 不抢 LCP 带宽）
 │   ├── IdleLogout.tsx                #   后台闲置 15 分钟自动登出
 │   ├── LanguageProvider.tsx          #   三语上下文（简/繁/EN）
 │   ├── ManageClient.tsx              #   作品管理移动端底部弹窗
@@ -633,7 +637,10 @@ my-blog/
 │   ├── dm.ts                         #   站内私信数据层（会话聚合 / 未读 / 标记已读）
 │   ├── engagement.ts                 #   点赞 + 评论 + 关注 + 浏览统计
 │   ├── file-check.ts                 #   文件上传魔数校验（防伪造）
-│   ├── i18n-server.ts / i18n.ts      #   三语翻译字典（简/繁/EN）
+│   ├── i18n/                         #   三语字典按语言拆分（zh/hk/en，非当前语言懒加载减首屏 JS）
+│   ├── i18n.ts                       #   三语聚合入口 + 纯函数 translate / createT
+│   ├── i18n-server.ts                #   服务端 locale 读取（locale Cookie → 三语 t 函数）
+│   ├── imageMeta.ts                  #   正文图片尺寸探测（R2 Range 读文件头，SSR 注入 width/height）
 │   ├── mail.ts                       #   邮件三通道（Resend/MailChannels/SMTP）
 │   ├── messages.ts                   #   留言 + 回复
 │   ├── rate-limit.ts                 #   按 IP 限流
@@ -658,8 +665,8 @@ my-blog/
 │
 ├── .env.example                      # ⭐ 环境变量模板（完整注释）
 ├── patch-symlink-preload.js          # ⭐ Windows symlink EPERM 补丁（NODE_OPTIONS preload 加载）
-├── middleware.ts                     # ⚡ 路由守卫（白名单 3 层保护第 1 层）
-├── next.config.mjs                   # Next.js 配置（重定向 + 安全头 + CSP）
+├── middleware.ts                     # ⚡ 路由守卫（白名单拦截 + 写接口同源校验 + CSP nonce 动态注入 + 自动语言 Cookie）
+├── next.config.mjs                   # Next.js 配置（重定向 + 静态安全头；CSP 已迁移 middleware）
 ├── tailwind.config.ts                # Tailwind 断点 xs/sm/md/lg
 ├── tsconfig.json
 ├── wrangler.jsonc                    # Cloudflare 配置（Pages 主方案：D1/R2 绑定 + vars 自动同步；Workers 备用字段已注释）
@@ -818,7 +825,7 @@ git push
 | 3️⃣ Cookie 安全 | `httpOnly: true` / `secure: true` / `sameSite: lax` / 7 天过期 / Web Crypto HMAC-SHA256 防篡改 |
 | 4️⃣ OAuth CSRF | state 参数存在同名 Cookie，回调校验一致性，5 分钟过期 |
 | 5️⃣ 文件上传三重校验 | ① 白名单权限 → ② 大小限制：视频 300MB / 图片 20MB → ③ **魔数校验**（读文件头字节判断真实类型，防 txt 改 .jpg 伪造） |
-| 6️⃣ 全路径安全头 | `next.config.mjs` 里全站注入：HSTS / CSP / X-Frame-Options DENY / X-Content-Type-Options nosniff / Permissions-Policy / COOP/CORP/COEP 全套 |
+| 6️⃣ 全路径安全头 | `next.config.mjs` 全站注入静态头：HSTS / X-Frame-Options DENY / X-Content-Type-Options nosniff / Referrer-Policy / Permissions-Policy / COOP/CORP/COEP 全套；**CSP 已迁移至 middleware 每请求动态生成**（见 1️⃣6️⃣） |
 | 7️⃣ 按 IP 限流 | `lib/rate-limit.ts` 端点级限流：留言 10 次/分、上传 5 次/分、点赞 20 次/分 |
 | 8️⃣ Zod Schema 校验 | 所有 API 入参通过 zod schema 校验，拒绝畸形请求 |
 | 9️⃣ 评论/留言 XSS | 评论内容 React 渲染不做 innerHTML；留言通过邮件 API 发送前转义 |
@@ -828,6 +835,26 @@ git push
 | 1️⃣3️⃣ 后台闲置自动登出 | 后台页面闲置 15 分钟自动登出（`IdleLogout` 组件 → `/api/logout` 清除登录 Cookie） |
 | 1️⃣4️⃣ 操作审计日志 | 登录 IP / 时间 / 设备与后台增删改操作全部落库（D1 `audit_logs`），安全中心页可查 |
 | 1️⃣5️⃣ 高危操作二次确认 | 评论删除等高危操作改为样式化确认弹窗，防误触 |
+| 1️⃣6️⃣ CSP script nonce（SEC-001） | CSP 由 `middleware.ts` 每请求生成随机 nonce 注入，生产环境 `script-src` 以 `nonce-xxx` 取代 `'unsafe-inline'`，Next.js 框架脚本自动打 nonce，阻断注入的内联脚本执行 |
+| 1️⃣7️⃣ 写接口同源校验 | 所有非 GET/HEAD/OPTIONS 的 `/api/*` 请求在 middleware 校验 Origin / Referer 同源（自身源 + `APP_ORIGIN` 白名单），不匹配返回 403，作为会话 Cookie SameSite=Lax 之外的 CSRF 纵深防御 |
+
+---
+
+## 11. 性能与可访问性优化
+
+围绕 PageSpeed Insights 的 LCP / TBT / CLS / a11y 做过一轮系统优化：
+
+| 指标 | 优化手段 | 涉及文件 |
+|---|---|---|
+| **LCP** | 首卡作品图 `priority` 预载 + `fetchPriority=high`，直连 R2 原路径（跳过多一跳的图片优化器） | [WorksVideoCard.tsx](components/WorksVideoCard.tsx) |
+| **LCP** | `/r2/` 图片 `.webp` 孪生回退：同名 `.webp` 存在则优先回源（最大 1221KB → 54KB） | [r2/[key]/route.ts](app/r2/[key]/route.ts)、[imageMeta.ts](lib/imageMeta.ts) |
+| **LCP** | 站名 logo 按 28 / 64px 拆分小文件，导航栏加载约省 129 KiB | public/logo-32.png、public/logo-64.png |
+| **TBT** | i18n 三语字典按语言拆分（`lib/i18n/{zh,hk,en}.ts`），非当前语言懒加载，首屏同步 JS 约减 80KB | [lib/i18n](lib/i18n/)、[i18n.ts](lib/i18n.ts) |
+| **TBT** | 品牌图标表 core/full 拆分，81 个全量图标按需补载 | [BrandIcon.tsx](components/BrandIcon.tsx) |
+| **TBT** | 首页留言 / 关注 / 产品板块 `next/dynamic` 动态加载，不进初始脚本清单、不与 LCP 海报抢带宽 | [HomeSections.tsx](components/HomeSections.tsx) |
+| **CLS** | 正文图片 SSR 阶段从 R2 按 Range 读文件头解析 PNG / GIF / WebP / JPEG 尺寸并注入 width/height（按 URL 缓存），消除 PSI「图片缺少明确宽高」诊断 + 防布局偏移 | [imageMeta.ts](lib/imageMeta.ts)、[MdxContent.tsx](components/MdxContent.tsx) |
+| **Speed Index** | 首张正文图 eager 低优先级，与封面并行加载 | [MdxContent.tsx](components/MdxContent.tsx) |
+| **a11y** | 页面标题层级修正（消除 PSI 标题降序违规）、评论区 / 视频页对比度 gray-400→gray-500、登录链接补下划线（不只靠颜色辨识） | 首页 / 关于 / 文章页等 |
 
 ---
 
