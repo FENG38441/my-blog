@@ -30,10 +30,9 @@ function tileColor(login: string) {
   return TILE_COLORS[h % TILE_COLORS.length];
 }
 
-/** 关注者头像墙 + 浏览次数（关注本站卡 / 关于页共用） */
+/** 关注者头像墙（关注本站卡 / 关于页共用） */
 export default function FollowerWall() {
   const { t } = useI18n();
-  const [views, setViews] = useState<number | null>(null);
   const [count, setCount] = useState<number | null>(null);
   const [followers, setFollowers] = useState<FollowerPublic[] | null>(null);
 
@@ -57,12 +56,6 @@ export default function FollowerWall() {
         )
         .catch(() => {});
     };
-    fetch("/api/site/stats")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d: { totalViews: number } | null) => {
-        if (!cancelled && d) setViews(d.totalViews);
-      })
-      .catch(() => {});
     loadFollowers();
     /* FollowButton toggle 后广播，头像墙同步刷新 */
     window.addEventListener("follow-changed", loadFollowers);
@@ -74,14 +67,6 @@ export default function FollowerWall() {
 
   return (
     <div>
-      {/* 浏览次数 */}
-      <div className="text-sm text-gray-500 dark:text-gray-400">
-        {t("follow.viewCount")}
-      </div>
-      <div className="text-2xl font-bold text-gray-900 dark:text-gray-100 tabular-nums">
-        {views === null ? "…" : views.toLocaleString()}
-      </div>
-
       {/* 关注者头像墙 */}
       {followers !== null && (
         <div className="mt-5">

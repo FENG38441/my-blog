@@ -1,74 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { useI18n } from "@/components/LanguageProvider";
 import FollowerWall from "@/components/FollowerWall";
 import FollowButton from "@/components/FollowButton";
 import {
-  SITE_NAME,
   YOUTUBE_SUBSCRIBE_URL,
   KUAISHOU_HOME_URL,
+  YOUTUBE_JOINED_YEAR,
+  YOUTUBE_VIDEO_COUNT,
 } from "@/lib/site";
 import { BrandIcon } from "@/components/BrandIcon";
 
-interface FollowInfo {
-  count: number;
-  following: boolean;
-}
-
 export default function FollowSection() {
   const { t } = useI18n();
-  const [follow, setFollow] = useState<FollowInfo | null>(null);
-  const [authed, setAuthed] = useState<null | boolean>(null);
-  const [busy, setBusy] = useState(false);
+  const [views, setViews] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/follow")
+    fetch("/api/site/stats")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: FollowInfo | null) => {
-        if (!cancelled && data) setFollow(data);
+      .then((d: { totalViews: number } | null) => {
+        if (!cancelled && d) setViews(d.totalViews);
       })
       .catch(() => {});
-    fetch("/api/me")
-      .then((r) => r.json() as Promise<{ visitor?: unknown; creator?: unknown }>)
-      .then((d) => setAuthed(!!d.visitor || !!d.creator))
-      .catch(() => setAuthed(false));
-    /* 任意关注入口 toggle 后广播，圆形头像 ring 高亮同步 */
-    const loadFollow = () => {
-      fetch("/api/follow")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: FollowInfo | null) => {
-          if (!cancelled && data) setFollow(data);
-        })
-        .catch(() => {});
-    };
-    window.addEventListener("follow-changed", loadFollow);
     return () => {
       cancelled = true;
-      window.removeEventListener("follow-changed", loadFollow);
     };
   }, []);
-
-  const toggleFollow = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const res = await fetch("/api/follow", { method: "POST" });
-      if (res.ok) {
-        const d = (await res.json()) as FollowInfo;
-        setFollow(d);
-        /* 圆形头像 toggle 后同样广播，按钮与头像墙同步 */
-        window.dispatchEvent(new Event("follow-changed"));
-      } else if (res.status === 401) {
-        window.location.href = "/login";
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <section className="h-full">
@@ -77,56 +37,53 @@ export default function FollowSection() {
         <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
           {t("follow.title")}
         </h2>
-        <div className="flex items-center gap-4 mt-4">
-          {authed === null ? (
+        {/* YouTube 影片入口：封面图 + 标题 + 元信息（参考视频卡排版） */}
+        <a href="/works" className="group mt-4 block">
+          <div className="relative aspect-video overflow-hidden rounded-lg">
             <Image
-              src="/logo-64.png"
-              alt={SITE_NAME}
-              width={64}
-              height={64}
-              className="w-16 h-16 shrink-0 rounded-full border border-gray-200 dark:border-gray-700"
+              src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Modern%20tech%20YouTube%20video%20cover%2C%20dark%20blue%20coding%20screen%20with%20glowing%20code%2C%20VPS%20server%20room%20background%2C%20neon%20cyan%20accents%2C%20cinematic%20lighting%2C%20professional%20thumbnail%20design&image_size=landscape_16_9"
+              alt={t("nav.works")}
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
-          ) : authed ? (
-            <button
-              onClick={toggleFollow}
-              disabled={busy}
-              title={follow?.following ? t("follow.followed") : t("follow.followSite")}
-              className="shrink-0 rounded-full cursor-pointer disabled:cursor-default"
-            >
-              <Image
-                src="/logo-64.png"
-                alt={SITE_NAME}
-                width={64}
-                height={64}
-                className={`w-16 h-16 rounded-full border border-gray-200 dark:border-gray-700 transition-opacity ${
-                  follow?.following ? "opacity-90 ring-2 ring-primary" : ""
-                }`}
-              />
-            </button>
-          ) : (
-            <Link
-              href="/login"
-              title={t("follow.followLogin")}
-              className="shrink-0 rounded-full"
-            >
-              <Image
-                src="/logo-64.png"
-                alt={SITE_NAME}
-                width={64}
-                height={64}
-                className="w-16 h-16 rounded-full border border-gray-200 dark:border-gray-700"
-              />
-            </Link>
-          )}
-          <div className="min-w-0">
-            <a
-              href="/works"
-              className="font-semibold text-gray-900 dark:text-gray-100 hover:text-primary transition-colors"
-            >
-              {t("nav.works")}
-            </a>
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-12 w-16 items-center justify-center rounded-xl bg-black/60 text-white transition-colors group-hover:bg-red-600/90">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </span>
           </div>
-        </div>
+          <h3 className="mt-3 text-lg font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary transition-colors">
+            {t("nav.works")}
+          </h3>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
+            <span className="inline-flex items-center gap-1.5">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                <path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z" />
+              </svg>
+              {t("follow.joined").replace("{year}", YOUTUBE_JOINED_YEAR)}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                <path d="M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2zm4.5 3.5v5l4.5-2.5-4.5-2.5z" />
+              </svg>
+              {t("follow.videoCount").replace("{n}", String(YOUTUBE_VIDEO_COUNT))}
+            </span>
+          </div>
+          <div className="mt-1 flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+              <path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z" />
+            </svg>
+            {views === null
+              ? "…"
+              : t("follow.viewTimes").replace(
+                  "{n}",
+                  views.toLocaleString()
+                )}
+          </div>
+        </a>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
           {t("site.desc")}
         </p>

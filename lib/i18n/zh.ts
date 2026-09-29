@@ -56,8 +56,9 @@ const zh: Record<string, string> = {
 
   // 关注我（YouTube）
   "follow.title": "关注本站",
-  "follow.views": "总浏览",
-  "follow.viewCount": "浏览次数",
+  "follow.joined": "{year} 年加入",
+  "follow.videoCount": "{n} 支视频",
+  "follow.viewTimes": "{n} 次浏览",
   "follow.works": "作品",
   "follow.followers": "关注者",
   "follow.followersCount": "关注者（{n} 人）",
