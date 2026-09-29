@@ -53,7 +53,7 @@
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
 | `/` | 首页（重定向） | 否 | 308 永久重定向 → `/about` |
-| `/about` | 关于我（站点主页面） | 否 | 四大业务 + 联系方式 + 关注创作者 + 产品展示 + 留言 / 充值服务 + 一键分享 + 粉丝头像墙 |
+| `/about` | 关于我（站点主页面） | 否 | 关注创作者 + 产品展示 + 留言 / 充值服务 + 一键分享 + 粉丝头像墙 |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/videos` | 视频作品 | 否 | 响应式网格 1/2/3 列 |
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
@@ -592,7 +592,6 @@ my-blog/
 ├── components/                       # React 组件
 │   ├── creator/
 │   │   └── CreatorTabs.tsx           #   创作者后台 Tabs 导航（关于页/后台复用）
-│   ├── AboutContent.tsx              #   关于我（Reveal 渐显）
 │   ├── ArticleCard.tsx               #   文章卡片
 │   ├── BrandIcon.tsx                 #   官方品牌图标（simple-icons）
 │   ├── ContactClient.tsx             #   留言表单（客户端提交）

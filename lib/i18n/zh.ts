@@ -41,19 +41,6 @@ const zh: Record<string, string> = {
   // 关于
   "about.desc":
     "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
-  "about.biz1Title": "🎬 技术流剪辑",
-  "about.biz1Desc": "剪辑自学笔记，分享叙事镜头、画面剪辑的个人学习思路",
-  "about.biz2Title": "🧩 AE / PR 脚本插件",
-  "about.biz2Desc": "个人独立开发的开源剪辑插件，免费开源分享，仅用于技术交流",
-  "about.biz3Title": "🤖 AI 全栈开发",
-  "about.biz3Desc": "Web、AI 全栈自学记录，分享自制工具源码与开发实操心得",
-  "about.biz4Title": "🎓 剪辑学习教程",
-  "about.biz4Desc": "免费剪辑实操笔记、插件使用教学，记录个人创作学习方法",
-  "about.contactTitle": "同好交流渠道",
-  "about.contactDesc":
-    "以下仅为技术学习交流渠道，不承接任何剪辑、开发类商业订单，无付费咨询服务，欢迎技术爱好者一起交流学习。",
-  "about.email": "📩 邮箱：1940905115@qq.com",
-  "about.qq": "💬 QQ：1940905115",
   "about.contactMail": "邮箱",
 
   // 页脚

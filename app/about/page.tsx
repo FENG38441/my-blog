@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import AboutContent from "@/components/AboutContent";
 import {
   ContactClient,
   FollowSection,
@@ -37,8 +36,6 @@ const websiteJsonLd = {
 export default function AboutPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
-      <AboutContent />
-
       <FollowSection />
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">

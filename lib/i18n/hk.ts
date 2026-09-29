@@ -41,19 +41,6 @@ const hk: Record<string, string> = {
   // 关于
   "about.desc":
     "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
-  "about.biz1Title": "🎬 技術流剪片",
-  "about.biz1Desc": "剪片自學筆記，分享敘事鏡頭、畫面剪接嘅個人學習思路",
-  "about.biz2Title": "🧩 AE / PR 腳本插件",
-  "about.biz2Desc": "個人獨立開發嘅開源剪片插件，免費開源分享，只係用嚟技術交流",
-  "about.biz3Title": "🤖 AI 全棧開發",
-  "about.biz3Desc": "Web、AI 全棧自學記錄，分享自製工具源碼同埋開發實作心得",
-  "about.biz4Title": "🎓 剪片學習教程",
-  "about.biz4Desc": "免費剪片實作筆記、插件使用教學，記低個人創作學習方法",
-  "about.contactTitle": "同好交流渠道",
-  "about.contactDesc":
-    "以下只係技術學習交流渠道，唔接任何剪片、開發類商業訂單，無付費諮詢服務，歡迎技術愛好者一齊交流學習。",
-  "about.email": "📩 電郵：1940905115@qq.com",
-  "about.qq": "💬 QQ：1940905115",
   "about.contactMail": "電郵",
 
   // 页脚

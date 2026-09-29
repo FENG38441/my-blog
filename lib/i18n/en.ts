@@ -38,19 +38,6 @@ const en: Record<string, string> = {
 
   "about.desc":
     "Sharing VPS tips, residential IP, proxy setup, open-source plugin dev, AI, video editing and self-taught full-stack skills. This site only records my personal creations.",
-  "about.biz1Title": "🎬 Technical Editing",
-  "about.biz1Desc": "Self-study notes on editing: sharing personal thoughts on narrative shots and visual editing.",
-  "about.biz2Title": "🧩 AE / PR Scripts & Plugins",
-  "about.biz2Desc": "Independently developed open-source editing plugins, shared for free, for technical exchange only.",
-  "about.biz3Title": "🤖 AI Full-stack Dev",
-  "about.biz3Desc": "Web & AI full-stack self-learning logs: sharing source code of self-made tools and hands-on dev notes.",
-  "about.biz4Title": "🎓 Editing Learning Tutorials",
-  "about.biz4Desc": "Free hands-on editing notes and plugin usage tutorials, recording personal creative learning methods.",
-  "about.contactTitle": "Fellow Enthusiast Channels",
-  "about.contactDesc":
-    "These are only technical learning & exchange channels. No editing or development commercial orders, no paid consulting. Fellow tech lovers welcome to exchange and learn together.",
-  "about.email": "📩 Email: 1940905115@qq.com",
-  "about.qq": "💬 QQ: 1940905115",
   "about.contactMail": "Email",
 
   "footer.github": "GitHub",
