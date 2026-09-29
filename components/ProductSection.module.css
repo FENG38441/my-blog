@@ -7,7 +7,7 @@
 }
 
 .compact {
-  padding: 1.5rem;
+  padding: 20px;
 }
 
 .heading {
@@ -30,6 +30,15 @@
   line-height: 1.6;
 }
 
+.compact .heading h2 {
+  font-size: clamp(20px, 2.2vw, 26px);
+}
+
+.compact .heading > p:last-child {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
 .layout {
   display: grid;
   /* 终端视觉在左、文案在右：stack 用 order 提前，列宽随之对调
@@ -47,8 +56,8 @@
 .compact .layout {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: start;
-  gap: 26px;
-  margin-top: 22px;
+  gap: 22px;
+  margin-top: 14px;
 }
 
 .selector {
@@ -63,6 +72,10 @@
   letter-spacing: 0.12em;
 }
 
+.compact .selectorLabel {
+  margin-bottom: 8px;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -73,8 +86,8 @@
 .compact .tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .tab {
@@ -94,6 +107,12 @@
   font-weight: 500;
   transition: color 0.25s, background 0.25s, border-color 0.25s,
     transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s;
+}
+
+.compact .tab {
+  min-height: 31px;
+  padding: 5px 10px;
+  font-size: 12px;
 }
 
 .tab span {
@@ -157,6 +176,10 @@
   color: #0f172a;
 }
 
+.compact .copy h3 {
+  font-size: clamp(20px, 2.2vw, 25px);
+}
+
 .desc {
   max-width: 55ch;
   margin: 16px 0 0;
@@ -165,11 +188,22 @@
   line-height: 1.7;
 }
 
+.compact .desc {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 15px;
+}
+
+.compact .tags {
+  margin-top: 10px;
+  gap: 6px;
 }
 
 .tag {
@@ -181,6 +215,11 @@
   font-size: 11px;
   line-height: 1.4;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s;
+}
+
+.compact .tag {
+  padding: 3px 8px;
+  font-size: 10px;
 }
 
 .tag:hover {
@@ -200,6 +239,11 @@
   text-decoration: none;
 }
 
+.compact .link {
+  margin-top: 12px;
+  font-size: 12px;
+}
+
 .link span {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -217,7 +261,7 @@
 
 .compact .stack {
   min-height: 0;
-  padding: 24px 8px 42px 12px;
+  padding: 16px 8px 34px 12px;
 }
 
 .layer {
@@ -241,7 +285,7 @@
 
 .compact .layer {
   width: calc(100% - 28px);
-  min-height: 240px;
+  min-height: 150px;
   padding: 16px;
   border-radius: 18px;
 }
@@ -296,7 +340,7 @@
 }
 
 .compact .main {
-  min-height: 318px;
+  min-height: 0;
   border-radius: 18px;
 }
 
@@ -310,6 +354,11 @@
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 10px;
+}
+
+.compact .top {
+  height: 40px;
+  padding: 0 16px;
 }
 
 .status {
@@ -337,15 +386,15 @@
 }
 
 .compact .output {
-  min-height: 250px;
-  padding: 18px 20px;
-  font-size: 11px;
-  line-height: 1.8;
+  min-height: 0;
+  padding: 12px 16px;
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .compact .caret {
-  right: 20px;
-  bottom: 18px;
+  right: 16px;
+  bottom: 12px;
 }
 
 .caret {
