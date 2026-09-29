@@ -203,7 +203,7 @@ export default function Navbar() {
           </Link>
           */}
 
-          <Link href="/" onClick={(e) => handleNavClick(e, "/")} className="hover:text-primary transition-colors">
+          <Link href="/works" onClick={(e) => handleNavClick(e, "/works")} className="hover:text-primary transition-colors">
             {t("nav.works")}
           </Link>
 
@@ -457,7 +457,7 @@ export default function Navbar() {
 
               <NavBtn
                 label={t("nav.works")}
-                onClick={() => go("/")}
+                onClick={() => go("/works")}
               />
 
               <NavBtn
