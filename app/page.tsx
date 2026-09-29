@@ -36,14 +36,14 @@ export default async function HomePage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-3">
-          <ProductSection compact />
+          <RechargeService />
         </div>
         <div id="contact" className="lg:col-span-2">
           <ContactClient />
         </div>
       </div>
 
-      <RechargeService />
+      <ProductSection />
 
       <script
         type="application/ld+json"
