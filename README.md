@@ -52,7 +52,7 @@
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
-| `/` | 首页（视频作品） | 否 | 直接渲染视频作品列表，导航「YouTube影片」指向 `/works` |
+| `/` | 首页（跳转） | 否 | 307 跳转 → `/about`（默认进入关于页） |
 | `/about` | 关于我（站点主页面） | 否 | 关注创作者 + 产品展示 + 留言 / 充值服务 + 一键分享 + 粉丝头像墙 |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
@@ -584,7 +584,7 @@ my-blog/
 │   ├── globals.css                   #   ⭐ 全局样式 + Tailwind + 移动端适配
 │   ├── layout.tsx                    #   ⭐ 根布局（viewport、Navbar、Footer）
 │   ├── not-found.tsx                 #   404 页面
-│   ├── page.tsx                      #   / 首页（视频作品列表）
+│   ├── page.tsx                      #   / 307 跳转 → /about
 │   ├── robots.ts / sitemap.ts        #   SEO（robots.txt / sitemap.xml 动态生成）
 │
 ├── components/                       # React 组件
