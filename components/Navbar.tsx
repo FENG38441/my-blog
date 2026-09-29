@@ -239,12 +239,6 @@ export default function Navbar() {
               >
                 {t("nav.profile")}
               </Link>
-              <button
-                onClick={handleLogout}
-                className="hover:text-primary transition-colors text-sm font-medium"
-              >
-                {t("nav.logout")}
-              </button>
             </>
           ) : visitor ? (
             <div className="relative" onMouseLeave={() => setUserMenuOpen(false)}>
@@ -564,12 +558,6 @@ export default function Navbar() {
                       className="w-full px-4 py-3 text-left text-base font-medium text-gray-800 hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors"
                     >
                       {t("nav.profile")}
-                    </button>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full px-4 py-3 text-left text-base font-medium text-gray-800 hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors"
-                    >
-                      {t("nav.logout")}
                     </button>
                   </div>
                 ) : visitor ? (
