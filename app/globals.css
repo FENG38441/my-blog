@@ -293,7 +293,67 @@ nav a:hover,
   transform: translateY(-1px);
 }
 
-/* 100vw 会把纵向滚动条宽度算进去（100vw > body 可用宽），可能产生横向溢出。
+/* ============================================================
+   首页半透明导航（覆盖在 3D 地球上）
+   - 背景与模糊放在 ::before 上，避免 backdrop-filter 把 header
+     变成 fixed 子元素（移动端全屏菜单）的包含块
+   - 仅首页未滚动过 hero 时启用（见 Navbar.tsx）
+   ============================================================ */
+.hero-nav {
+  background: transparent;
+}
+
+.hero-nav::before {
+  content: "";
+  position: absolute;
+  /* 向下延伸一段，让毛玻璃与白底在导航外自然溶解，消除底边硬线 */
+  inset: 0 0 -28px 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.32) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* 顶层导航文字改深蓝（浅色天空底）；下拉面板等深层内容保持原配色不受影响 */
+.hero-nav nav > a,
+.hero-nav nav > button,
+.hero-nav nav > div > a,
+.hero-nav nav > div > button,
+.hero-nav nav > div > div > a,
+.hero-nav nav > div > div > button {
+  color: #0b3a5e !important;
+}
+
+.hero-nav nav > a:hover,
+.hero-nav nav > button:hover,
+.hero-nav nav > div > a:hover,
+.hero-nav nav > div > button:hover,
+.hero-nav nav > div > div > a:hover,
+.hero-nav nav > div > div > button:hover {
+  color: #0284c7 !important;
+  transform: none;
+}
+
+/* 首页 hero 全屏出血用 100vw 会把纵向滚动条宽度算进去（100vw > body 可用宽），
+   产生约 8px 横向溢出 → 视口底部出现横向滚动条。
    - html 上的 overflow 才会传播到视口（Chrome 中 body 的 clip 不传播）
    - 先写 hidden 作旧浏览器回退，再以 clip 覆盖（clip 不创建滚动容器） */
 html,

@@ -161,6 +161,6 @@ export const config = {
   matcher: [
     // 全站页面与 API 走 middleware（CSP nonce + 写接口同源校验）；
     // 静态资源 / 媒体 / 订阅文件排除以减少开销
-    "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|logo.png|logos/|robots.txt|sitemap.xml|feed.xml|r2/|.*\\.(?:png|jpe?g|gif|webp|svg|ico|css|js|map|woff2?|ttf|otf|mp4|webm|mp3|json)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|logo.png|logos/|globe/|robots.txt|sitemap.xml|feed.xml|r2/|.*\\.(?:png|jpe?g|gif|webp|svg|ico|css|js|map|woff2?|ttf|otf|mp4|webm|mp3|json)$).*)",
   ],
 };
