@@ -8,7 +8,7 @@ export default async function RechargeService() {
     <section
       id="recharge"
       aria-labelledby="recharge-title"
-      className="w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
+      className="h-full w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
     >
       <div className="p-5 sm:p-7 lg:p-8">
         <div className="w-full">
