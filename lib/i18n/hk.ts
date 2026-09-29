@@ -16,6 +16,7 @@ const hk: Record<string, string> = {
   "nav.login": "登入",
   "nav.logout": "登出",
   "nav.creatorCenter": "創作者中心",
+  "nav.profile": "個人資料",
 
   // 首页
   "home.latestWorks": "最新作品",

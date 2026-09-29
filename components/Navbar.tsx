@@ -232,6 +232,13 @@ export default function Navbar() {
               >
                 {t("nav.creatorCenter")}
               </Link>
+              <Link
+                href="/profile"
+                onClick={(e) => handleNavClick(e, "/profile")}
+                className="hover:text-primary transition-colors text-sm font-medium"
+              >
+                {t("nav.profile")}
+              </Link>
               <button
                 onClick={handleLogout}
                 className="hover:text-primary transition-colors text-sm font-medium"
@@ -551,6 +558,12 @@ export default function Navbar() {
                       className="w-full px-4 py-3 text-left text-base font-semibold text-primary bg-gray-50 hover:bg-gray-100 active:bg-gray-200 rounded-lg transition-colors"
                     >
                       {t("nav.creatorCenter")}
+                    </button>
+                    <button
+                      onClick={() => go("/profile")}
+                      className="w-full px-4 py-3 text-left text-base font-medium text-gray-800 hover:bg-gray-50 active:bg-gray-100 rounded-lg transition-colors"
+                    >
+                      {t("nav.profile")}
                     </button>
                     <button
                       onClick={handleLogout}

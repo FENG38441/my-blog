@@ -14,6 +14,7 @@ const en: Record<string, string> = {
   "nav.login": "Login",
   "nav.logout": "Logout",
   "nav.creatorCenter": "Creator Center",
+  "nav.profile": "Profile",
 
   "home.latestWorks": "Latest Works",
   "home.viewAll": "View All →",

@@ -16,6 +16,7 @@ const zh: Record<string, string> = {
   "nav.login": "登录",
   "nav.logout": "退出",
   "nav.creatorCenter": "创作者中心",
+  "nav.profile": "个人资料",
 
   // 首页
   "home.latestWorks": "最新作品",
