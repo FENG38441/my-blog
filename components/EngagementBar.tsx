@@ -147,7 +147,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
       ) : (
         <div className="mb-6 text-sm text-gray-500">
           {t("commentLoginPre")}
-          <Link href="/login" className="text-primary hover:underline mx-1">
+          <Link href="/login" className="text-primary underline mx-1">
             {t("nav.login")}
           </Link>
           {t("commentLoginPost")}
@@ -156,7 +156,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
 
       <div className="space-y-4">
         {comments.length === 0 && (
-          <p className="text-sm text-gray-400">{t("commentEmpty")}</p>
+          <p className="text-sm text-gray-500">{t("commentEmpty")}</p>
         )}
         {comments.map((c) => (
           <div key={c.id} className="flex gap-3">
@@ -176,7 +176,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-gray-800">{c.name}</span>
-                <span className="text-xs text-gray-400">{c.date}</span>
+                <span className="text-xs text-gray-500">{c.date}</span>
               </div>
               <p className="text-sm text-gray-700 mt-1 whitespace-pre-wrap">
                 {c.content}

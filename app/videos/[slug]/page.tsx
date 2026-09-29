@@ -64,7 +64,7 @@ export default async function VideoDetailPage({
         <p className="text-gray-600 mt-2 sm:mt-3 leading-relaxed text-sm sm:text-base">
           {video.description}
         </p>
-        <p className="text-xs sm:text-sm text-gray-400 mt-3 sm:mt-4">
+        <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4">
           {t("video.publishDate", { date: video.date })}
         </p>
       </div>
