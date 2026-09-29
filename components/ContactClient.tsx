@@ -46,7 +46,7 @@ export default function ContactClient() {
 
   return (
     <div>
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">{t("contact.title")}</h1>
+      <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">{t("contact.title")}</h2>
 
       {/* 留言表单 */}
       <form

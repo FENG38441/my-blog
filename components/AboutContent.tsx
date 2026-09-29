@@ -26,19 +26,19 @@ export default async function AboutContent() {
       {/* 四大业务 */}
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz1Title")}</h3>
+          <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz1Title")}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("about.biz1Desc")}</p>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz2Title")}</h3>
+          <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz2Title")}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("about.biz2Desc")}</p>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz3Title")}</h3>
+          <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz3Title")}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("about.biz3Desc")}</p>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz4Title")}</h3>
+          <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t("about.biz4Title")}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("about.biz4Desc")}</p>
         </div>
       </div>

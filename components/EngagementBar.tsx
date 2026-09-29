@@ -121,9 +121,9 @@ export default function EngagementBar({ workId }: { workId: string }) {
         </button>
       </div>
 
-      <h3 className="text-lg font-bold text-gray-900 mb-4">
+      <h2 className="text-lg font-bold text-gray-900 mb-4">
         {t("comments", { n: comments.length })}
-      </h3>
+      </h2>
 
       {authed?.visitor ? (
         <form onSubmit={submitComment} className="mb-6">
