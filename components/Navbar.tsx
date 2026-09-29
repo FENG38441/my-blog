@@ -179,15 +179,12 @@ export default function Navbar() {
 
   // 桌面端导航点击：跨页保留原有路由加载；同页整页重载当前页面
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    console.log("[Navbar] 点击导航:", href, "| 当前路径:", window.location.pathname);
     if (!isSamePage(href)) {
       // ③ 不同路由：保持原有切换逻辑不变
       // （ProgressBar 全局拦截同源链接走整页跳转，由浏览器原生标签页加载圈展示加载进度）
-      console.log("[Navbar] 跨页导航，保留原有路由加载:", href);
       return;
     }
     // ② 相同路由：整页重载 → 浏览器标签页原生加载圈（favicon 处旋转动画）+ 页面完全重新渲染
-    console.log("[Navbar] 当前页导航，整页重载当前页面:", href);
     e.preventDefault();
     reloadCurrentPage(href);
   };
@@ -196,13 +193,10 @@ export default function Navbar() {
   const go = (href: string) => {
     setMobileOpen(false);
     setLangMobileOpen(false);
-    console.log("[Navbar] 点击导航:", href, "| 当前路径:", window.location.pathname);
     if (!isSamePage(href)) {
-      console.log("[Navbar] 移动端跨页导航:", href);
       window.location.assign(href);
       return;
     }
-    console.log("[Navbar] 移动端当前页导航，整页重载当前页面:", href);
     reloadCurrentPage(href);
   };
 
