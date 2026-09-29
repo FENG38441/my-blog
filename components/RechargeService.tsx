@@ -10,7 +10,7 @@ export default async function RechargeService() {
       aria-labelledby="recharge-title"
       className="w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
     >
-      <div className="p-5 sm:p-7 lg:p-10 xl:p-12">
+      <div className="p-5 sm:p-7 lg:p-8">
         <div className="w-full">
           <p className="rounded-md bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-700 lg:px-4 lg:py-3 dark:bg-amber-900/20 dark:text-amber-300">
             {t("recharge.note")}
@@ -44,8 +44,8 @@ export default async function RechargeService() {
             ))}
           </div>
 
-          {/* 核心卖点：带对勾的要点，双列网格填满横向空间 */}
-          <ul className="mt-4 grid gap-x-6 gap-y-2.5 text-sm leading-relaxed text-gray-600 sm:grid-cols-2 lg:mt-5 lg:gap-x-8 lg:gap-y-3 lg:text-base dark:text-gray-400">
+          {/* 核心卖点：带对勾的要点，单列列表适配窄栏 */}
+          <ul className="mt-4 grid gap-y-2.5 text-sm leading-relaxed text-gray-600 lg:mt-5 lg:gap-y-3 lg:text-base dark:text-gray-400">
             {(
               [
                 "recharge.point1",
