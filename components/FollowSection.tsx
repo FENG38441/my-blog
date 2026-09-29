@@ -22,7 +22,6 @@ export default function FollowSection() {
   const { t } = useI18n();
   const [follow, setFollow] = useState<FollowInfo | null>(null);
   const [authed, setAuthed] = useState<null | boolean>(null);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,24 +51,6 @@ export default function FollowSection() {
     };
   }, []);
 
-  const toggleFollow = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const res = await fetch("/api/follow", { method: "POST" });
-      if (res.ok) {
-        const d = (await res.json()) as FollowInfo;
-        setFollow(d);
-        /* 圆形头像 toggle 后同样广播，按钮与头像墙同步 */
-        window.dispatchEvent(new Event("follow-changed"));
-      } else if (res.status === 401) {
-        window.location.href = "/login";
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <section className="h-full">
       {/* 关注本站 */}
@@ -87,11 +68,10 @@ export default function FollowSection() {
               className="w-16 h-16 shrink-0 rounded-full border border-gray-200 dark:border-gray-700"
             />
           ) : authed ? (
-            <button
-              onClick={toggleFollow}
-              disabled={busy}
-              title={follow?.following ? t("follow.followed") : t("follow.followSite")}
-              className="shrink-0 rounded-full cursor-pointer disabled:cursor-default"
+            <Link
+              href="/profile"
+              title={t("nav.profile")}
+              className="shrink-0 rounded-full"
             >
               <Image
                 src="/logo-64.webp"
@@ -102,7 +82,7 @@ export default function FollowSection() {
                   follow?.following ? "opacity-90 ring-2 ring-primary" : ""
                 }`}
               />
-            </button>
+            </Link>
           ) : (
             <Link
               href="/login"
