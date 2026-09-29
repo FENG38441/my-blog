@@ -243,8 +243,9 @@ export default function Navbar() {
           ) : visitor ? (
             <div className="relative" onMouseLeave={() => setUserMenuOpen(false)}>
               <button
+                onClick={(e) => handleNavClick(e, "/profile")}
                 onMouseEnter={() => setUserMenuOpen(true)}
-                className="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors"
+                className="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors cursor-pointer"
               >
                 {visitor.avatar ? (
                   <Image
@@ -562,7 +563,10 @@ export default function Navbar() {
                   </div>
                 ) : visitor ? (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg">
+                    <div
+                      onClick={() => go("/profile")}
+                      className="flex items-center gap-3 px-4 py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+                    >
                       {visitor.avatar ? (
                         <Image
                           src={visitor.avatar}
