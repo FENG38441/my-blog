@@ -114,8 +114,8 @@ export async function GET(req: NextRequest) {
     const anomaly = await detectLoginAnomaly(userData.login, getReqMeta(req));
     await logAudit(req, "oauth_login", { actor: userData.login, detail: "github", anomaly });
 
-    // 创作者（白名单账号）登录邮件提醒：异常登录时主题/正文升级为红色告警
-    if (getOwnerUsernames().has(userData.login)) {
+    // 正常登录不发邮件（避免骚扰）；仅异常登录（新设备/新地区/新IP）即时红色告警
+    if (getOwnerUsernames().has(userData.login) && anomaly) {
       await sendLoginAlertMail({
         login: userData.login,
         provider: "github",
@@ -123,7 +123,7 @@ export async function GET(req: NextRequest) {
         country: req.headers.get("cf-ipcountry") || undefined,
         userAgent: req.headers.get("user-agent") || undefined,
         anomaly,
-      }).catch((e) => console.warn("[mail] 登录提醒发送失败:", e));
+      }).catch((e) => console.warn("[mail] 登录告警发送失败:", e));
     }
 
     const res = NextResponse.redirect(new URL("/", req.url));
