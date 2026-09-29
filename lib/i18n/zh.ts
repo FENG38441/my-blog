@@ -465,7 +465,6 @@ const zh: Record<string, string> = {
 
   // 零散
   "nav.openMenu": "打开菜单",
-  "hero.siteIntro": "站点介绍",
   "contact.submitFail": "提交失败",
   "contact.submitFailRetry": "提交失败，请稍后重试",
 };

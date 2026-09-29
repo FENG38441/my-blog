@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, useRef, useCallback } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 import { SITE_NAME } from "@/lib/site";
 
@@ -30,36 +30,9 @@ export default function Navbar() {
   const [creator, setCreator] = useState(false);
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const router = useRouter();
-  // 首页 3D 地球为浅色全屏背景：未滚过首屏时导航用白色半透明玻璃样式，
-  // 滚入内容区后恢复实底，保证可读性。
-  // 初始值直接取 isHome，避免 SSR 首帧先渲染白色实底再闪烁
-  const pathname = usePathname();
-  const isHome = pathname === "/" || pathname === "/home";
-  const [overlayNav, setOverlayNav] = useState(isHome);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   // 移动端菜单开合按钮：mousedown 外部关闭监听需豁免它，否则按下的 mousedown 先关菜单、随后的 click 又把菜单展开，表现为 X 关不上
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isHome) {
-      setOverlayNav(false);
-      return;
-    }
-    let threshold = 0;
-    const measure = () => {
-      const hero = document.querySelector<HTMLElement>(".hero-globe");
-      threshold = hero ? hero.offsetTop + hero.offsetHeight - 72 : 0;
-    };
-    const onScroll = () => setOverlayNav(window.scrollY <= threshold);
-    measure();
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-    };
-  }, [isHome]);
 
   // 暗色模式
   const [dark, setDark] = useState(false);
@@ -202,9 +175,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors ${
-        overlayNav ? "hero-nav" : "bg-white dark:bg-gray-900 shadow-sm"
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 shadow-sm"
     >
       <nav className="page-container h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center">
         {/* Logo */}

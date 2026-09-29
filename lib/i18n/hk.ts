@@ -465,7 +465,6 @@ const hk: Record<string, string> = {
 
   // 零散
   "nav.openMenu": "打開選單",
-  "hero.siteIntro": "網站介紹",
   "contact.submitFail": "提交失敗",
   "contact.submitFailRetry": "提交失敗，請稍後再試",
 };

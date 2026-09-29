@@ -33,7 +33,6 @@
 | 框架 | **Next.js 15.5.18 (App Router)** | 全栈 React，动态路由声明 `runtime = "edge"` 跑在 Edge Runtime |
 | 语言 | **TypeScript 5.5** | 严格类型安全 |
 | 样式 | **Tailwind CSS 3.4** | 原子化 CSS，自定义断点 xs(380)/sm(640)/md(768)/lg(1024) |
-| 3D 地球 | **globe.gl 2.x + three 0.186** | 首屏 Hero 写实蓝色大理石地球（带飞线/涟漪/自转） |
 | 部署 | **Cloudflare Pages** + `@cloudflare/next-on-pages` | Git push 自动构建部署 + 全球 CDN |
 | 数据库 | **Cloudflare D1 (SQLite)** | 作品 / 留言 / 点赞 / 评论 |
 | 对象存储 | **Cloudflare R2** | 视频 / 图片上传（10GB 免费） |
@@ -53,7 +52,7 @@
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
-| `/` | 首页 | 否 | Hero（3D 地球）+ 最新作品 6 篇 + 关注创作者板块 |
+| `/` | 首页 | 否 | 关注创作者 + 产品展示 + 留言 / 充值服务 |
 | `/about` | 关于我 | 否 | 个人介绍 + 一键分享 + 关注按钮 + 粉丝头像墙（Reveal 渐显） |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/videos` | 视频作品 | 否 | 响应式网格 1/2/3 列 |
@@ -503,8 +502,6 @@ npx wrangler d1 info my-blog-db
 | **卡片网格** | `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6` | Home、Works、RelatedVideos |
 | **Tabs 筛选栏** | `overflow-x-auto + .no-scrollbar`（横滑不显示滚动条） | WorksPageClient、后台作品管理 |
 | **最小触控 44×44** | 所有 `<button>` `<input>` 在 `max-width:767px` 强制 `min-height:44px` | globals.css |
-| **Hero 头像/标题** | `w-14 sm:w-[72px] md:w-[88px]`，`clamp()` 动态字号 | components/Hero.tsx + globals.css |
-| **首屏信息卡片（移动端）** | `max-width:767px` 下 `.hero-globe-inner` 设 `display:none`，手机端不显示毛玻璃卡片、完整展示 3D 地球；桌面端卡片在左、地球在右 | app/globals.css |
 | **详情页标题** | `text-xl sm:text-3xl leading-tight` 防止 2 行标题断行丑 | 文章页、视频页 |
 | **发布表单** | 正文+预览 `grid-cols-1 md:grid-cols-2`（手机上下堆叠对照） | components/PublishForm.tsx |
 | **弹窗 / Modal** | `items-end sm:items-center`（手机底部抽屉式，PC 居中） | ManageClient、作品管理编辑、删除确认 |
@@ -589,7 +586,7 @@ my-blog/
 │   ├── globals.css                   #   ⭐ 全局样式 + Tailwind + 移动端适配
 │   ├── layout.tsx                    #   ⭐ 根布局（viewport、Navbar、Footer）
 │   ├── not-found.tsx                 #   404 页面
-│   ├── page.tsx                      #   / 首页（Hero + 最新作品）
+│   ├── page.tsx                      #   / 首页（关注 + 产品展示 + 留言）
 │   ├── robots.ts / sitemap.ts        #   SEO（robots.txt / sitemap.xml 动态生成）
 │
 ├── components/                       # React 组件
@@ -604,8 +601,6 @@ my-blog/
 │   ├── FollowSection.tsx             #   首页关注创作者板块
 │   ├── FollowerWall.tsx              #   粉丝头像墙（关于页）
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
-│   ├── GlobeScene.tsx                #   3D 地球场景（globe.gl 渲染）
-│   ├── Hero.tsx                      #   首页 Hero（3D 地球 + 毛玻璃信息卡片）
 │   ├── HomeSections.tsx              #   首页下方区块动态加载壳（next/dynamic 拆 chunk 不抢 LCP 带宽）
 │   ├── IdleLogout.tsx                #   后台闲置 15 分钟自动登出
 │   ├── LanguageProvider.tsx          #   三语上下文（简/繁/EN）
@@ -658,10 +653,9 @@ my-blog/
 │   └── 0005_accounts_dm.sql          #   users 账号表 + dm_messages 私信表
 │
 ├── public/                           # 静态资源
-│   ├── globe/                        #   3D 地球贴图 + GeoJSON
 │   └── logos/                        #   官方品牌 Logo 图标库
 │
-├── scripts/                          # 构建辅助脚本（地球 GeoJSON 生成 / 官方图标校验）
+├── scripts/                          # 构建辅助脚本（官方图标校验）
 │
 ├── .env.example                      # ⭐ 环境变量模板（完整注释）
 ├── patch-symlink-preload.js          # ⭐ Windows symlink EPERM 补丁（NODE_OPTIONS preload 加载）
@@ -780,7 +774,7 @@ npx wrangler secret put AUTH_SECRET
 
 ---
 
-### ❌ Q7：手机访问样式错乱 — Hero 溢出 / 卡片横向滚动条
+### ❌ Q7：手机访问样式错乱 / 横向滚动条
 
 **最常见 3 原因**：
 1. **没写 viewport meta**：本项目 [app/layout.tsx](app/layout.tsx#L24-L30) 已通过 Next.js `viewport` 导出标准配置，确认你打开的是线上最新部署。
@@ -851,7 +845,7 @@ git push
 | **LCP** | 站名 logo 按 28 / 64px 拆分小文件，导航栏加载约省 129 KiB | public/logo-32.png、public/logo-64.png |
 | **TBT** | i18n 三语字典按语言拆分（`lib/i18n/{zh,hk,en}.ts`），非当前语言懒加载，首屏同步 JS 约减 80KB | [lib/i18n](lib/i18n/)、[i18n.ts](lib/i18n.ts) |
 | **TBT** | 品牌图标表 core/full 拆分，81 个全量图标按需补载 | [BrandIcon.tsx](components/BrandIcon.tsx) |
-| **TBT** | 首页留言 / 关注 / 产品板块 `next/dynamic` 动态加载，不进初始脚本清单、不与 LCP 海报抢带宽 | [HomeSections.tsx](components/HomeSections.tsx) |
+| **TBT** | 首页留言 / 关注 / 产品板块 `next/dynamic` 动态加载，不进初始脚本清单 | [HomeSections.tsx](components/HomeSections.tsx) |
 | **CLS** | 正文图片 SSR 阶段从 R2 按 Range 读文件头解析 PNG / GIF / WebP / JPEG 尺寸并注入 width/height（按 URL 缓存），消除 PSI「图片缺少明确宽高」诊断 + 防布局偏移 | [imageMeta.ts](lib/imageMeta.ts)、[MdxContent.tsx](components/MdxContent.tsx) |
 | **Speed Index** | 首张正文图 eager 低优先级，与封面并行加载 | [MdxContent.tsx](components/MdxContent.tsx) |
 | **a11y** | 页面标题层级修正（消除 PSI 标题降序违规）、评论区 / 视频页对比度 gray-400→gray-500、登录链接补下划线（不只靠颜色辨识） | 首页 / 关于 / 文章页等 |

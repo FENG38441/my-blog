@@ -445,7 +445,6 @@ const en: Record<string, string> = {
   "adminWorks.saveFail": "Save failed",
 
   "nav.openMenu": "Open menu",
-  "hero.siteIntro": "Site introduction",
   "contact.submitFail": "Submit failed",
   "contact.submitFailRetry": "Submit failed, please try again later",
 };
