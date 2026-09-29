@@ -151,7 +151,7 @@ export default function Navbar() {
   };
 
   // 桌面端导航点击：跨页保留原有路由加载；同页整页重载当前页面
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleNavClick = (e: React.MouseEvent<HTMLElement>, href: string) => {
     if (!isSamePage(href)) {
       // ③ 不同路由：保持原有切换逻辑不变
       // （ProgressBar 全局拦截同源链接走整页跳转，由浏览器原生标签页加载圈展示加载进度）
