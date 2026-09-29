@@ -73,7 +73,7 @@ export default function FollowSection() {
   return (
     <section className="h-full">
       {/* 关注本站 */}
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-6 flex flex-col h-full">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-6 flex flex-col justify-between h-full">
         <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
           {t("follow.title")}
         </h2>
@@ -131,7 +131,7 @@ export default function FollowSection() {
           {t("site.desc")}
         </p>
         <FollowerWall />
-        <FollowButton className="mt-auto pt-5" />
+        <FollowButton className="mt-5" />
         <div className="flex gap-2 mt-3">
           <a
             href={YOUTUBE_SUBSCRIBE_URL}
