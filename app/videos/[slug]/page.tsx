@@ -49,7 +49,7 @@ export default async function VideoDetailPage({
 
   return (
     <div className="py-2 sm:py-0">
-      <Link href="/works/videos" className="text-xs sm:text-sm text-primary hover:underline">
+      <Link href="/" className="text-xs sm:text-sm text-primary hover:underline">
         {t("video.back")}
       </Link>
 
