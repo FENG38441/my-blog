@@ -45,7 +45,6 @@ const hk: Record<string, string> = {
   "recharge.topup": "儲值",
 
   // 关于
-  "about.tagline": "開源插件開發者 · 全棧 · VPS / AI / 剪片",
   "about.desc":
     "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
   "about.biz1Title": "🎬 技術流剪片",

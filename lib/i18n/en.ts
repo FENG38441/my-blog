@@ -42,7 +42,6 @@ const en: Record<string, string> = {
     "Open to enterprise teams, individuals, educational institutions and developer communities — contact support to confirm plans and offers.",
   "recharge.topup": "Top-up",
 
-  "about.tagline": "Open-source plugin developer · Full-stack · VPS / AI / video editing",
   "about.desc":
     "Sharing VPS tips, residential IP, proxy setup, open-source plugin dev, AI, video editing and self-taught full-stack skills. This site only records my personal creations.",
   "about.biz1Title": "🎬 Technical Editing",

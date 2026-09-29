@@ -45,7 +45,6 @@ const zh: Record<string, string> = {
   "recharge.topup": "充值",
 
   // 关于
-  "about.tagline": "开源插件开发者 · 全栈 · VPS / AI / 剪片",
   "about.desc":
     "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
   "about.biz1Title": "🎬 技术流剪辑",
