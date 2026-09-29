@@ -39,7 +39,7 @@
 | 登录鉴权 | **Web Crypto HMAC + Cookie** + OAuth | 自研无第三方 SDK；支持 GitHub & Gitee |
 | 视频播放 | `react-player` + **Range 206 Partial Content** | 流式分段播放，支持进度条拖动 |
 | Markdown | `next-mdx-remote` + `remark-gfm` + `highlight.js` | 文章正文 + 代码高亮 |
-| 邮件通知 | **Resend API** / MailChannels / SMTP 三选 | 访客留言同步发邮件 |
+| 邮件通知 | **Resend API** / MailChannels / SMTP 三选 | 访客留言同步发邮件 + 异常登录即时告警 |
 | 限流 | 内存 RateLimiter | 每个 IP 按端点粒度限流 |
 | 图标 | `simple-icons 16` + favicon.im CDN | 81 个官方品牌 Logo |
 | 数据校验 | `zod 4` | API 入参校验 |
@@ -70,7 +70,7 @@
 | `/mgmt-7f3a-9b2c/analytics` | 作品分析 | 白名单 | 全部作品浏览 / 点赞 / 评论数据汇总 + 排行 |
 | `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
-| `/mgmt-7f3a-9b2c/security` | 安全中心 | 白名单 | 登录设备 / 异地登录提醒 / 审计日志 |
+| `/mgmt-7f3a-9b2c/security` | 安全中心 | 白名单 | 登录设备 / 异地登录提醒 / 审计日志 + 异常登录 ⚠ 徽标 |
 
 ### 🔧 后端 API（34 个端点，Edge Runtime）
 
@@ -450,6 +450,8 @@ npx wrangler pages deploy .vercel/output/static   # 项目名/绑定/vars 取自
 | `0003_engagement_features.sql` | 互动功能扩展：`work_views`（作品浏览计数）+ `follows`（本站关注者） |
 | `0004_security_hardening.sql` | 安全加固三表：~~`admin_sessions`（后台门禁会话）~~ + ~~`login_attempts`（登录失败限流）~~ + `audit_logs`（审计日志）。前两张表随「后台二次验证」功能移除后已不再被代码读写，保留表结构不影响运行 |
 | `0005_accounts_dm.sql` | 账号 + 私信两表：`users`（OAuth 登录自动建档，pbkdf2 密码字段留作扩展）+ `dm_messages`（站内私信，含已读 / 未读索引）。生产运行时 `ensureAccountTables()` 会自动建表，漏跑迁移也不影响 |
+| `0006_audit_location.sql` | `audit_logs` 加 `location` 列（登录 / 操作时的 Cloudflare 地理位置 city + region） |
+| `0007_audit_anomaly.sql` | `audit_logs` 加 `anomaly` 列（异常登录检测标记：`device` / `region` / `ip` 逗号分隔，安全中心 ⚠ 徽标 + 邮件红色告警） |
 
 每次新增迁移文件后，同时跑本地 + 远程：
 
@@ -636,7 +638,7 @@ my-blog/
 │   ├── mail.ts                       #   邮件三通道（Resend/MailChannels/SMTP）
 │   ├── messages.ts                   #   留言 + 回复
 │   ├── rate-limit.ts                 #   按 IP 限流
-│   ├── security.ts                   #   OAuth 白名单守卫 + 审计日志
+│   ├── security.ts                   #   OAuth 白名单守卫 + 审计日志 + 异常登录检测
 │   ├── slug.ts                       #   文章 slug 生成（日期+拼音）
 │   ├── storage.ts                    #   存储（R2 ↔ public/uploads 回退）
 │   ├── validation.ts                 #   Zod schema 校验
@@ -647,7 +649,9 @@ my-blog/
 │   ├── 0002_add_owner_status.sql     #   作品归属 & 状态字段
 │   ├── 0003_engagement_features.sql  #   浏览计数 work_views + 关注 follows
 │   ├── 0004_security_hardening.sql   #   审计日志等三表（前两张随 MFA 移除弃用）
-│   └── 0005_accounts_dm.sql          #   users 账号表 + dm_messages 私信表
+│   ├── 0005_accounts_dm.sql          #   users 账号表 + dm_messages 私信表
+│   ├── 0006_audit_location.sql       #   audit_logs 加 location（city + region）
+│   └── 0007_audit_anomaly.sql        #   audit_logs 加 anomaly（异常登录标记）
 │
 ├── public/                           # 静态资源
 │   └── logos/                        #   官方品牌 Logo 图标库
@@ -807,7 +811,7 @@ git push
 
 ## 10. 安全设计
 
-本项目在安全上采用「多层防御」策略，共 17 项保护：
+本项目在安全上采用「多层防御」策略，共 18 项保护：
 
 | 防护层 | 说明 |
 |---|---|
@@ -824,10 +828,11 @@ git push
 | 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY）通过 `wrangler pages secret put` 或 Dashboard **Variables and Secrets** 加密存储 |
 | 1️⃣2️⃣ 后台鉴权 | 后台页与所有管理 API 仅认可 `ALLOWED_USERNAMES` 白名单内的 OAuth 身份（middleware 拦截 + 每个接口再校验一次）；**后台二次验证（MFA / TOTP）已按需求移除** |
 | 1️⃣3️⃣ 后台闲置自动登出 | 后台页面闲置 15 分钟自动登出（`IdleLogout` 组件 → `/api/logout` 清除登录 Cookie） |
-| 1️⃣4️⃣ 操作审计日志 | 登录 IP / 时间 / 设备与后台增删改操作全部落库（D1 `audit_logs`），安全中心页可查 |
+| 1️⃣4️⃣ 操作审计日志 | 登录 IP / 时间 / 设备 / 地理位置与后台增删改操作全部落库（D1 `audit_logs`），安全中心页可查 |
 | 1️⃣5️⃣ 高危操作二次确认 | 评论删除等高危操作改为样式化确认弹窗，防误触 |
 | 1️⃣6️⃣ CSP script nonce（SEC-001） | CSP 由 `middleware.ts` 每请求生成随机 nonce 注入，生产环境 `script-src` 以 `nonce-xxx` 取代 `'unsafe-inline'`，Next.js 框架脚本自动打 nonce，阻断注入的内联脚本执行 |
 | 1️⃣7️⃣ 写接口同源校验 | 所有非 GET/HEAD/OPTIONS 的 `/api/*` 请求在 middleware 校验 Origin / Referer 同源（自身源 + `APP_ORIGIN` 白名单），不匹配返回 403，作为会话 Cookie SameSite=Lax 之外的 CSRF 纵深防御 |
+| 1️⃣8️⃣ 异常登录检测与主动告警 | 每次登录与历史成功登录（最近 200 条）比对设备 / 地区 / IP，命中新特征即在安全中心标记 ⚠ 琥珀色徽标并**即时发送红色告警邮件**；正常登录不发电邮（降噪），首次登录建立基准不误报 |
 
 ---
 
@@ -858,7 +863,7 @@ git push
 │  1. wrangler d1 create my-blog-db
 │  2. wrangler r2 bucket create my-blog-uploads
 │  3. wrangler d1 execute my-blog-db --remote \
-│        --file=./migrations/0001_init.sql        （0002/0003/0004/0005 同理）
+│        --file=./migrations/0001_init.sql        （0002~0007 同理）
 │  4. Dashboard → Workers & Pages → Pages → 连接 Git 仓库 my-blog
 │        构建命令 npx @cloudflare/next-on-pages@1
 │        输出目录 .vercel/output/static
