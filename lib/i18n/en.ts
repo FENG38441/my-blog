@@ -15,15 +15,9 @@ const en: Record<string, string> = {
   "nav.logout": "Logout",
   "nav.creatorCenter": "Creator Center",
 
-  "home.heroTitle": "Hi, I'm Brion",
-  "home.heroDesc":
-    "Sharing VPS tips, residential IPs, censorship-circumvention setups, open-source plugin development, AI, video editing and full-stack self-learning. This site only records my personal creations.",
-  "home.viewWorks": "View Works",
-  "home.globeHint": "Drag to rotate · Scroll to zoom",
   "home.latestWorks": "Latest Works",
   "home.viewAll": "View All →",
   "home.empty": "No works yet.",
-  "home.avatarAlt": "Avatar",
 
   // Recharge
   "recharge.eyebrow": "Contact support to recharge",

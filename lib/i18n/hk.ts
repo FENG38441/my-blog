@@ -18,15 +18,9 @@ const hk: Record<string, string> = {
   "nav.creatorCenter": "創作者中心",
 
   // 首页
-  "home.heroTitle": "你好，我係 Brion",
-  "home.heroDesc":
-    "分享 VPS 資訊、住宅 IP、科學上網、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
-  "home.viewWorks": "睇下作品",
-  "home.globeHint": "拖曳旋轉 · 滾輪縮放",
   "home.latestWorks": "最新作品",
   "home.viewAll": "睇晒全部 →",
   "home.empty": "暫時未有作品。",
-  "home.avatarAlt": "頭像",
 
   // 代充值
   "recharge.eyebrow": "客服諮詢代儲值",

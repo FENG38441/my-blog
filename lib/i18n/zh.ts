@@ -18,15 +18,9 @@ const zh: Record<string, string> = {
   "nav.creatorCenter": "创作者中心",
 
   // 首页
-  "home.heroTitle": "你好，我是 Brion",
-  "home.heroDesc":
-    "分享 VPS 资讯、住宅 IP、科学上网、开源插件开发、AI、剪片与全栈技术自学分享。这个网站只记录我的个人创作。",
-  "home.viewWorks": "查看作品",
-  "home.globeHint": "拖动旋转 · 滚轮缩放",
   "home.latestWorks": "最新作品",
   "home.viewAll": "查看全部 →",
   "home.empty": "暂无作品。",
-  "home.avatarAlt": "头像",
 
   // 代充值
   "recharge.eyebrow": "客服咨询代充值",
