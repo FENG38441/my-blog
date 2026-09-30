@@ -17,7 +17,7 @@
 5. [部署（当前生产：Cloudflare Pages）](#3-部署当前生产cloudflare-pages)
 6. [OAuth 应用创建详解](#4-oauth-应用创建详解)
 7. [D1 数据库迁移](#5-d1-数据库迁移)
-8. [移动端响应式适配说明](#6-移动端响应式适配说明)
+8. [移动端响应式适配 & 资源工具维护规范](#6-移动端响应式适配说明)
 9. [项目目录结构](#7-项目目录结构)
 10. [npm Script 速查表](#8-npm-script-速查表)
 11. [常见问题 FAQ（故障排查）](#9-常见问题-faq故障排查)
@@ -41,7 +41,7 @@
 | Markdown | `next-mdx-remote` + `remark-gfm` + `highlight.js` | 文章正文 + 代码高亮 |
 | 邮件通知 | **Resend API** / MailChannels / SMTP 三选 | 访客留言同步发邮件 + 异常登录即时告警 |
 | 限流 | 内存 RateLimiter | 每个 IP 按端点粒度限流 |
-| 图标 | `simple-icons 16` + favicon.im CDN | 81 个官方品牌 Logo |
+| 图标 | `simple-icons 16` + **官方 favicon 本地化** | 86 个资源图标，其中 35 个站点官方 favicon 已落地到 `public/logos/official/` |
 | 数据校验 | `zod 4` | API 入参校验 |
 
 ---
@@ -58,7 +58,7 @@
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
 | `/videos/[slug]` | 视频详情 | 否 | 播放器 + 描述 + 相关视频 3 条 |
 | `/works/articles/[slug]` | 文章详情 | 否 | MDX 正文 + 标签 + 代码高亮 |
-| `/resources` | 资源工具导航 | 否 | 81 个品牌图标 5 大类 7 子类 |
+| `/resources` | 资源工具导航 | 否 | 86 个品牌图标 · 2 大类（海外 / 国内）· 9 子类，图标全部取自各站点官方 favicon |
 | `/contact` | 访客留言 | 否 | 表单 → 邮件通知 + D1 存库 |
 | `/login` | OAuth 登录 | 否 | GitHub / Gitee 双按钮 |
 | `/profile` | 个人资料 | 需登录 | 从 OAuth 拉取用户信息、仓库、组织 |
@@ -67,6 +67,7 @@
 | `/publish` | 旧发布入口 | 否 | 仅重定向到后台发布页（兼容旧链接） |
 | `/mgmt-7f3a-9b2c/publish` | 发布作品 | 白名单 | 视频 / 文章切换，Markdown 实时预览 |
 | `/mgmt-7f3a-9b2c/works` | 作品管理 | 白名单 | 状态筛选 / 上下架 / 编辑 / 删除 |
+| `/mgmt-7f3a-9b2c/comments` | 评论管理 | 白名单 | 全站评论列表（含所属作品）+ 删除 |
 | `/mgmt-7f3a-9b2c/analytics` | 作品分析 | 白名单 | 全部作品浏览 / 点赞 / 评论数据汇总 + 排行 |
 | `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
@@ -95,8 +96,9 @@
 | GET | `/feed.xml` | RSS 订阅（最新作品） | 公开 |
 | GET | `/api/comments/latest` | 最新 5 条评论（含作品信息） | 公开 |
 | GET | `/api/site/stats` | 全站总浏览 + 已发布作品数 | 公开 |
-| POST | `/api/contact` | 留言提交 | 公开 |
-| POST | `/api/contact/[id]` | 留言回复 | 白名单 |
+| GET/POST | `/api/contact` | 留言列表 / 提交留言（表单 → 邮件通知 + D1 存库） | GET 白名单 · POST 公开 |
+| DELETE | `/api/contact/[id]` | 删除留言 | 白名单 |
+| POST | `/api/contact/reply` | 回复留言 | 白名单 |
 | POST | `/api/upload` | 文件上传（视频/图片） | 白名单 |
 | GET/POST | `/api/admin/works` | 作品管理 CRUD | 白名单 |
 | PATCH/DELETE | `/api/admin/works/[id]` | 作品更新/删除 | 白名单 |
@@ -183,6 +185,8 @@ npm run dev
 > - 点赞 / 评论 / 留言：内存存储（重启服务清空）
 >
 > 生产环境设为 `true` → 自动切换到 Cloudflare D1 + R2。
+
+> 🔐 **本地密钥单独存放**：本地调试用的敏感变量（`AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `MAIL_API_KEY` 等）建议写到仓库根目录 `.dev.vars`（Wrangler 本地密钥文件），该文件已被 `.gitignore` 排除，不会误提交。
 
 ---
 
@@ -523,6 +527,38 @@ npx wrangler d1 info my-blog-db
 2. 本机 `ipconfig` 查 Wi-Fi 网卡 IPv4（如 192.168.0.102）
 3. 手机连同一 Wi-Fi → Safari/Chrome 访问 `http://192.168.0.102:3000`
 
+### 6.4 资源工具维护规范（新增资源 / 官方图标）
+
+资源导航数据集中在 [data/resources.json](data/resources.json)，结构为 `category → subCategory → items`，每条 `name` / `description` 都需提供 `zh` / `hk` / `en` 三语。当前共 **86 个资源 · 2 大类（海外平台 / 国内平台）· 9 子类**。
+
+图标渲染优先级（[components/ResourceCard.tsx](components/ResourceCard.tsx)）：
+
+| 优先级 | 来源 | 说明 |
+|---|---|---|
+| 1️⃣ | `officialLocalLogoMap` | `public/logos/official/` 下的本地官方图标文件（首选，离线可用、加载最快） |
+| 2️⃣ | `officialLogoUrlMap` | 站点自身远程 logo URL（官方直链） |
+| 3️⃣ | `officialVectorIconMap` | `simple-icons` 矢量图标 |
+| 4️⃣ | 兜底 | 名称首字母 |
+
+> ⚠️ **硬性要求：资源图标必须 100% 来自官方站点**——不自行绘制、不使用第三方图标镜像或近似替代品。
+
+**新增一个资源的 4 步：**
+
+1. 从官方 HTML 的 `<link rel="icon">` 取 favicon 真实地址：
+   ```bash
+   curl -sL https://example.com | grep -o '<link[^>]*rel="[^"]*icon[^"]*"[^>]*>'
+   ```
+2. 下载并统一转成 PNG（文件名规则：域名点换下划线，如 `skillhub_cn.png`），放进 `public/logos/official/`
+3. 在 `ResourceCard.tsx` 的 `officialLocalLogoMap` 加一行：`"example.com": "/logos/official/example_com.png"`
+4. 在 `data/resources.json` 对应分类的 `items` 追加条目（AI 类工具默认归入「国内平台 / AI 人工智能工具」）
+
+验证（本地 dev server 已启动时）：
+
+```bash
+curl -s --noproxy '*' http://localhost:3000/resources | grep -c "example.com"
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/logos/official/example_com.png
+```
+
 ---
 
 ## 7. 项目目录结构
@@ -621,7 +657,7 @@ my-blog/
 │   └── WorksVideoCard.tsx            #   作品页视频卡片
 │
 ├── data/                             # 本地开发 JSON 数据（NEXT_PUBLIC_USE_CF_STORAGE=false）
-│   └── resources.json                #   资源导航数据（user-works.json 运行时生成，已 gitignore）
+│   └── resources.json                #   资源导航数据（三语 zh/hk/en，user-works.json 运行时生成，已 gitignore）
 │
 ├── lib/                              # 业务逻辑库（Workers 兼容）
 │   ├── account.ts                    #   账号数据层（users 表自动建表 / OAuth 建档 / 联系人）
@@ -654,7 +690,7 @@ my-blog/
 │   └── 0007_audit_anomaly.sql        #   audit_logs 加 anomaly（异常登录标记）
 │
 ├── public/                           # 静态资源
-│   └── logos/                        #   官方品牌 Logo 图标库
+│   └── logos/official/               #   资源工具官方图标库（35 个站点官方 favicon，新增规范见 6.4）
 │
 ├── scripts/                          # 构建辅助脚本（官方图标校验）
 │
@@ -846,7 +882,7 @@ git push
 | **LCP** | `/r2/` 图片 `.webp` 孪生回退：同名 `.webp` 存在则优先回源（最大 1221KB → 54KB） | [r2/[key]/route.ts](app/r2/[key]/route.ts)、[imageMeta.ts](lib/imageMeta.ts) |
 | **LCP** | 站名 logo 按 28 / 64px 拆分小文件，导航栏加载约省 129 KiB | public/logo-32.png、public/logo-64.png |
 | **TBT** | i18n 三语字典按语言拆分（`lib/i18n/{zh,hk,en}.ts`），非当前语言懒加载，首屏同步 JS 约减 80KB | [lib/i18n](lib/i18n/)、[i18n.ts](lib/i18n.ts) |
-| **TBT** | 品牌图标表 core/full 拆分，81 个全量图标按需补载 | [BrandIcon.tsx](components/BrandIcon.tsx) |
+| **TBT** | 品牌图标表 core/full 拆分，86 个全量图标按需补载 | [BrandIcon.tsx](components/BrandIcon.tsx) |
 | **TBT** | 关于页留言 / 关注 / 产品板块 `next/dynamic` 动态加载，不进初始脚本清单 | [HomeSections.tsx](components/HomeSections.tsx) |
 | **CLS** | 正文图片 SSR 阶段从 R2 按 Range 读文件头解析 PNG / GIF / WebP / JPEG 尺寸并注入 width/height（按 URL 缓存），消除 PSI「图片缺少明确宽高」诊断 + 防布局偏移 | [imageMeta.ts](lib/imageMeta.ts)、[MdxContent.tsx](components/MdxContent.tsx) |
 | **Speed Index** | 首张正文图 eager 低优先级，与封面并行加载 | [MdxContent.tsx](components/MdxContent.tsx) |
@@ -876,6 +912,14 @@ git push
 │            --project-name=my-blog --branch=main
 └──────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## 更新记录
+
+| 日期 | 变更 |
+|---|---|
+| 2026-09-30 | 资源工具新增 **Dify 创作者中心**（`creators.dify.ai/dashboard/templates`）与 **SkillHub**（`skillhub.cn`），图标均取自各自站点官方 favicon 并本地化；README 数据校准（86 个资源 · 2 大类 9 子类 · 34 个 API 端点 · 20 个页面路由），新增 [6.4 资源工具维护规范](#64-资源工具维护规范新增资源--官方图标) |
 
 ---
 

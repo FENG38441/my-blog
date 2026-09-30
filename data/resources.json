@@ -892,6 +892,34 @@
         },
         "url": "https://www.minimaxi.com/audio/voice-isolator",
         "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "Dify 创作者中心",
+          "hk": "Dify 創作者中心",
+          "en": "Dify Creator Center"
+        },
+        "description": {
+          "zh": "Dify 官方创作者模板中心，浏览与发布 AI 应用、Workflow 与 Agent 模板",
+          "hk": "Dify 官方創作者模板中心，瀏覽與發佈 AI 應用、Workflow 與 Agent 模板",
+          "en": "Dify official creator template hub for AI apps, workflows and agent templates"
+        },
+        "url": "https://creators.dify.ai/dashboard/templates",
+        "icon": "favicon"
+      },
+      {
+        "name": {
+          "zh": "SkillHub",
+          "hk": "SkillHub",
+          "en": "SkillHub"
+        },
+        "description": {
+          "zh": "专为中国用户优化的 AI Skills 社区，精选高质量 AI 技能与智能体模板",
+          "hk": "專為中國用戶優化的 AI Skills 社區，精選高質量 AI 技能與智能體模板",
+          "en": "AI Skills community optimized for Chinese users, featuring curated high-quality agent skills"
+        },
+        "url": "https://skillhub.cn/",
+        "icon": "favicon"
       }
     ]
   },

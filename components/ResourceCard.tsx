@@ -75,6 +75,8 @@ const officialLocalLogoMap: Record<string, string> = {
   "tvcbook.com": "/logos/official/tvcbook_com.ico",
   "xfdyorder.zzbtool.com": "/logos/official/xfdyorder_zzbtool_com.png",
   "lookae.com": "/logos/official/lookae_com.ico",
+  "creators.dify.ai": "/logos/official/creators_dify_ai.png",
+  "skillhub.cn": "/logos/official/skillhub_cn.png",
 };
 
 // Icons declared by each official site. Prefer the official site's own SVG
