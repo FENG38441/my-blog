@@ -52,8 +52,8 @@
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
-| `/` | 首页（跳转） | 否 | 307 跳转 → `/about`（默认进入关于页） |
-| `/about` | 关于我（站点主页面） | 否 | 关注创作者 + 产品展示 + 留言 / 充值服务 + 一键分享 + 粉丝头像墙 |
+| `/` | 首页（站点主页面） | 否 | 关注创作者 + 产品展示 + 留言 / 充值服务 + 一键分享 + 粉丝头像墙；`canonical` = `/`，sitemap 首条（priority 1.0） |
+| `/about` | 关于我 | 否 | 与首页共用 `components/SiteIntro.tsx`；`canonical` 指向 `/`，故不列入 sitemap（保留为旧链接入口） |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
 | `/videos/[slug]` | 视频详情 | 否 | 播放器 + 描述 + 相关视频 3 条 |
@@ -566,7 +566,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/logos/official/ex
 ```
 my-blog/
 ├── app/                              # ⭐ Next.js App Router（页面 + API 同目录）
-│   ├── about/                        #   /about 关于我（站点主页面：关注/产品/留言/充值）
+│   ├── about/                        #   /about 关于我（与首页共用 SiteIntro，canonical → /）
 │   │   └── page.tsx
 │   ├── api/                          #   📡 API Routes（Edge Runtime）
 │   │   ├── admin/                    #     管理接口（白名单）
@@ -622,7 +622,7 @@ my-blog/
 │   ├── globals.css                   #   ⭐ 全局样式 + Tailwind + 移动端适配
 │   ├── layout.tsx                    #   ⭐ 根布局（viewport、Navbar、Footer）
 │   ├── not-found.tsx                 #   404 页面
-│   ├── page.tsx                      #   / 307 跳转 → /about
+│   ├── page.tsx                      #   / 首页（真页面：SiteIntro + 站点级 title/description，canonical = /）
 │   ├── robots.ts / sitemap.ts        #   SEO（robots.txt / sitemap.xml 动态生成）
 │
 ├── components/                       # React 组件
@@ -650,6 +650,7 @@ my-blog/
 │   ├── Reveal.tsx                    #   渐显动画容器
 │   ├── ProductSection.tsx            #   产品展示板块
 │   ├── RechargeService.tsx           #   充值服务卡片
+│   ├── SiteIntro.tsx                 #   站点介绍内容（首页 / 与 /about 共用，含 WebSite JSON-LD）
 │   ├── VideoCard.tsx                 #   视频卡片
 │   ├── VideoPlayer.tsx               #   ⭐ 视频播放器（懒加载+Range）
 │   ├── WorkStats.tsx                 #   作品浏览/点赞/评论统计展示
@@ -919,6 +920,7 @@ git push
 
 | 日期 | 变更 |
 |---|---|
+| 2026-10-01 | 首页 `/` 由 307 跳转改为真页面（SEO 修复）：新增 `components/SiteIntro.tsx`，首页与 `/about` 共用同一份内容；首页 `title` 用 `absolute` 直取「精神小伙部落 - VPS · AI · 剪片 · 全栈自学」、`description` 取 `site.desc`、`canonical = /`；`/about` 的 `canonical` 改为 `/` 并移出 sitemap，sitemap 首条补上 `/`（priority 1.0）。修复搜索引擎把首页标题显示成「关于 \| 精神小伙部落」的问题；统计数字复核无变化（86 个资源 · 2 大类 9 子类 · 34 个 API 端点 · 20 个页面路由） |
 | 2026-09-30 | 资源工具新增 **Dify 创作者中心**（`creators.dify.ai/dashboard/templates`）与 **SkillHub**（`skillhub.cn`），图标均取自各自站点官方 favicon 并本地化；README 数据校准（86 个资源 · 2 大类 9 子类 · 34 个 API 端点 · 20 个页面路由），新增 [6.4 资源工具维护规范](#64-资源工具维护规范新增资源--官方图标) |
 
 ---
