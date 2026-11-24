@@ -15,6 +15,8 @@ interface AdminWork {
   description?: string;
   coverImage?: string;
   videoUrl?: string;
+  bilibiliUrl?: string;
+  youtubeUrl?: string;
   duration?: string;
   content?: string;
   category?: string;
@@ -54,6 +56,7 @@ export default function AdminWorksPage() {
   const [filterType, setFilterType] = useState("all");
   const [editingWork, setEditingWork] = useState<AdminWork | null>(null);
   const [deletingWork, setDeletingWork] = useState<AdminWork | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const fetchWorks = useCallback(async () => {
     setLoading(true);
@@ -144,6 +147,12 @@ export default function AdminWorksPage() {
       <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
           <h1 className="text-xl sm:text-2xl font-bold">{t("adminWorks.title")}</h1>
           <div className="flex gap-2">
+            <button
+              onClick={() => setCreating(true)}
+              className="px-3 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 min-h-[40px]"
+            >
+              ＋ 新建作品
+            </button>
             <button
               onClick={fetchWorks}
               className="px-3 py-2 text-sm border rounded hover:bg-white min-h-[40px]"
@@ -245,6 +254,34 @@ export default function AdminWorksPage() {
               setEditingWork(null);
             } catch (e) {
               alert(e instanceof Error ? e.message : t("adminWorks.saveFail"));
+            }
+          }}
+        />
+      )}
+
+      {/* Create Modal */}
+      {creating && (
+        <CreateModal
+          onClose={() => setCreating(false)}
+          onSave={async (newWork) => {
+            try {
+              const res = await fetch("/api/admin/works", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newWork),
+              });
+              if (res.status === 401 || res.status === 403) {
+                setError("forbidden");
+                return;
+              }
+              if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.error || "创建失败");
+              }
+              setCreating(false);
+              await fetchWorks();
+            } catch (e) {
+              alert(e instanceof Error ? e.message : "创建失败");
             }
           }}
         />
@@ -405,6 +442,39 @@ function EditModal({
   const { t } = useI18n();
   const [form, setForm] = useState<Partial<AdminWork>>({ ...work });
   const [uploading, setUploading] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+
+  // 链接变化 → 自动拉元信息（debounce 800ms）
+  useEffect(() => {
+    if (work.type !== "video") return;
+    const timer = setTimeout(async () => {
+      const bili = (form.bilibiliUrl || "").trim();
+      const yt = (form.youtubeUrl || "").trim();
+      if (!bili && !yt) return;
+      setPreviewing(true);
+      try {
+        const params = new URLSearchParams();
+        if (bili) params.set("bilibiliUrl", bili);
+        if (yt) params.set("youtubeUrl", yt);
+        const res = await fetch(`/api/works/preview?${params}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const meta = json.bilibili || json.youtube;
+        if (!meta) return;
+        setForm((prev) => {
+          const next = { ...prev };
+          if (!next.title && meta.title) next.title = meta.title;
+          if (!next.coverImage && meta.coverImage) next.coverImage = meta.coverImage;
+          if (!next.duration && meta.duration) next.duration = meta.duration;
+          return next;
+        });
+      } finally {
+        setPreviewing(false);
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.bilibiliUrl, form.youtubeUrl, work.type]);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoReady, setVideoReady] = useState(false);
@@ -600,6 +670,39 @@ function EditModal({
             </select>
           </div>
 
+          {/* 视频平台链接（仅 video 类型） */}
+          {work.type === "video" && (
+            <div className="space-y-3 pt-2 border-t border-gray-100">
+              <div className="text-sm font-semibold text-gray-700">视频平台嵌入</div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">B 站链接</label>
+                <input
+                  type="text"
+                  placeholder="https://www.bilibili.com/video/BVxxxxxxxxx"
+                  value={form.bilibiliUrl || ""}
+                  onChange={(e) => setForm({ ...form, bilibiliUrl: e.target.value })}
+                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">YouTube 链接</label>
+                <input
+                  type="text"
+                  placeholder="https://www.youtube.com/watch?v=xxxxxxxxx"
+                  value={form.youtubeUrl || ""}
+                  onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
+                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                />
+              </div>
+              {previewing && (
+                <div className="text-xs text-blue-600 flex items-center gap-1">
+                  <span className="inline-block w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                  正在拉取封面 / 标题 / 时长...
+                </div>
+              )}
+            </div>
+          )}
+
           {work.type === "article" && (
             <div>
               <label className="block text-sm font-medium mb-1">Slug</label>
@@ -646,6 +749,212 @@ function EditModal({
             className="px-4 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 min-h-[44px] flex-1 sm:flex-none"
           >
             {t("adminWorks.save")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ==== 新建作品弹窗 ====
+function CreateModal({
+  onClose,
+  onSave,
+}: {
+  onClose: () => void;
+  onSave: (work: Record<string, unknown>) => void;
+}) {
+  const { t } = useI18n();
+  const [form, setForm] = useState<Record<string, unknown>>({
+    type: "video",
+    status: "published",
+  });
+  const [previewing, setPreviewing] = useState(false);
+
+  const isVideo = form.type === "video";
+
+  // 链接变化 → 自动拉元信息
+  useEffect(() => {
+    if (!isVideo) return;
+    const timer = setTimeout(async () => {
+      const bili = (form.bilibiliUrl as string)?.trim() || "";
+      const yt = (form.youtubeUrl as string)?.trim() || "";
+      if (!bili && !yt) return;
+      setPreviewing(true);
+      try {
+        const params = new URLSearchParams();
+        if (bili) params.set("bilibiliUrl", bili);
+        if (yt) params.set("youtubeUrl", yt);
+        const res = await fetch(`/api/works/preview?${params}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const meta = json.bilibili || json.youtube;
+        if (!meta) return;
+        setForm((prev) => {
+          const next: Record<string, unknown> = { ...prev };
+          if (!next.title && meta.title) next.title = meta.title;
+          if (!next.coverImage && meta.coverImage) next.coverImage = meta.coverImage;
+          if (!next.duration && meta.duration) next.duration = meta.duration;
+          return next;
+        });
+      } finally {
+        setPreviewing(false);
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.bilibiliUrl, form.youtubeUrl, isVideo]);
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+      <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
+        <h3 className="text-lg font-bold mb-4">新建作品</h3>
+
+        <div className="space-y-3">
+          {/* 类型切换 */}
+          <div>
+            <label className="block text-sm font-medium mb-1">类型</label>
+            <div className="flex gap-2">
+              {(["video", "article"] as const).map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setForm({ ...form, type })}
+                  className={`px-4 py-2 rounded-lg text-sm min-h-[40px] ${
+                    form.type === type
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-100 text-gray-700"
+                  }`}
+                >
+                  {type === "video" ? "🎬 视频" : "📝 文章"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 标题 */}
+          <div>
+            <label className="block text-sm font-medium mb-1">{t("adminWorks.titleLabel")} *</label>
+            <input
+              type="text"
+              required
+              value={(form.title as string) || ""}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
+              placeholder={isVideo ? "视频标题" : "文章标题"}
+            />
+          </div>
+
+          {/* 简介 */}
+          <div>
+            <label className="block text-sm font-medium mb-1">{t("adminWorks.descLabel")}</label>
+            <textarea
+              value={(form.description as string) || ""}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className="w-full border rounded px-3 py-2 text-sm sm:text-base"
+              rows={2}
+              placeholder="简短描述（选填）"
+            />
+          </div>
+
+          {/* 视频类型专属：平台链接 */}
+          {isVideo && (
+            <div className="space-y-3 pt-2 border-t border-gray-100">
+              <div className="text-sm font-semibold text-gray-700">视频平台嵌入（至少填一个）</div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">B 站链接</label>
+                <input
+                  type="text"
+                  placeholder="https://www.bilibili.com/video/BVxxxxxxxxx"
+                  value={(form.bilibiliUrl as string) || ""}
+                  onChange={(e) => setForm({ ...form, bilibiliUrl: e.target.value })}
+                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">YouTube 链接</label>
+                <input
+                  type="text"
+                  placeholder="https://www.youtube.com/watch?v=xxxxxxxxx"
+                  value={(form.youtubeUrl as string) || ""}
+                  onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
+                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                />
+              </div>
+              {previewing && (
+                <div className="text-xs text-blue-600 flex items-center gap-1">
+                  <span className="inline-block w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                  正在拉取封面 / 标题 / 时长...
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 文章类型专属：slug */}
+          {!isVideo && (
+            <div>
+              <label className="block text-sm font-medium mb-1">Slug（URL 路径）</label>
+              <input
+                type="text"
+                placeholder="my-article"
+                value={(form.slug as string) || ""}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+              />
+            </div>
+          )}
+
+          {/* 分类 */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label className="block text-sm font-medium mb-1">{t("adminWorks.categoryLabel")}</label>
+              <input
+                type="text"
+                value={(form.category as string) || ""}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm"
+                placeholder="如：设计 / 开发"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">{t("adminWorks.subCategoryLabel")}</label>
+              <input
+                type="text"
+                value={(form.subCategory as string) || ""}
+                onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
+                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm"
+                placeholder="选填"
+              />
+            </div>
+          </div>
+
+          {/* 状态 */}
+          <div>
+            <label className="block text-sm font-medium mb-1">{t("adminWorks.statusField")}</label>
+            <select
+              value={(form.status as string) || "published"}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm bg-white"
+            >
+              <option value="published">立即发布</option>
+              <option value="draft">保存草稿</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex gap-2 justify-end mt-5 sm:mt-6">
+          <button
+            onClick={onClose}
+            className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
+          >
+            取消
+          </button>
+          <button
+            onClick={() => onSave(form)}
+            disabled={!form.title || String(form.title).trim() === ""}
+            className="px-4 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 min-h-[44px] flex-1 sm:flex-none"
+          >
+            创建
           </button>
         </div>
       </div>

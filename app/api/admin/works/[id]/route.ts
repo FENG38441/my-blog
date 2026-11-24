@@ -50,6 +50,7 @@ export async function PATCH(
   const allowedKeys = [
     "title", "description", "coverImage", "videoUrl", "duration",
     "content", "category", "subCategory", "date", "status", "tags",
+    "bilibiliUrl", "youtubeUrl", "aspectRatio", "slug", "type",
   ];
   const partial: Record<string, unknown> = {};
   for (const key of allowedKeys) {

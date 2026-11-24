@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import VideoPlayer from "@/components/VideoPlayer";
+import SmartVideoPlayer from "@/components/SmartVideoPlayer";
 import VideoCard from "@/components/VideoCard";
 import EngagementBar from "@/components/EngagementBar";
 import { getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
-export const runtime = "edge";
+// 本地 dev 下 Edge runtime 读不到 fs 最新 JSON，改用 Node runtime
+// 生产环境走 D1，Node runtime 同样 OK（不需要 fs）
+export const runtime = "nodejs";
 
 // 内容来自 D1，发布后需立即生效，因此不走 ISR 静态缓存。
 // （OpenNext 默认 incrementalCache 为 dummy，ISR 写入缓存会抛错导致详情页 500）
@@ -20,7 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const t = await getT();
-  const video = await getVideoByIdAsync(slug);
+  const video = await getVideoByIdAsync(decodeURIComponent(slug));
   if (!video) return { title: t("video.notFound") };
   return {
     title: video.title,
@@ -42,7 +44,7 @@ export default async function VideoDetailPage({
 }) {
   const { slug } = await params;
   const t = await getT();
-  const video = await getVideoByIdAsync(slug);
+  const video = await getVideoByIdAsync(decodeURIComponent(slug));
   if (!video) notFound();
 
   const related = await getRelatedVideosAsync(video.id, 3);
@@ -54,7 +56,7 @@ export default async function VideoDetailPage({
       </Link>
 
       <div className="mt-4 sm:mt-6">
-        <VideoPlayer url={video.videoUrl} />
+        <SmartVideoPlayer video={video} />
       </div>
 
       <div className="mt-4 sm:mt-6 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">

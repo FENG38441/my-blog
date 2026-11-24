@@ -55,11 +55,22 @@ function randomNonce(): string {
  * Next.js 从请求头读到 CSP 后，会给自身渲染的脚本自动打 nonce；
  * 开发模式保留 'unsafe-eval'（HMR / React Refresh 需要）。
  */
+/** 允许的 iframe 嵌入源白名单：B站播放器 + YouTube 系列域名 + Vimeo */
+const ALLOWED_FRAME_HOSTS = [
+  "https://player.bilibili.com",
+  "https://www.youtube.com",
+  "https://youtube.com",
+  "https://www.youtube-nocookie.com",
+  "https://youtube-nocookie.com",
+  "https://player.vimeo.com",
+] as const;
+
 function buildCsp(nonce: string): string {
   const isDev = process.env.NODE_ENV === "development";
+  const frameSrc = ["'self'", ...ALLOWED_FRAME_HOSTS].join(" ");
   const scriptSrc = isDev
     ? "'self' 'unsafe-inline' 'unsafe-eval'"
-    : `'self' 'nonce-${nonce}' https://www.youtube.com https://player.vimeo.com https://static.cloudflareinsights.com`;
+    : `'self' 'nonce-${nonce}' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://youtube-nocookie.com https://player.bilibili.com https://player.vimeo.com https://static.cloudflareinsights.com`;
   return [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
@@ -67,7 +78,7 @@ function buildCsp(nonce: string): string {
     "img-src 'self' https: data: blob:",
     "font-src 'self' data:",
     "connect-src 'self' https: wss:",
-    "frame-src 'self' https://www.youtube.com https://player.vimeo.com",
+    `frame-src ${frameSrc}`,
     "frame-ancestors 'none'",
     "media-src 'self' https: blob:",
     "worker-src 'self' blob:",

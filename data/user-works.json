@@ -1,4 +1,31 @@
 {
-  "videos": [],
+  "videos": [
+    {
+      "type": "video",
+      "title": "YouTube Shorts 624HQTowtkA",
+      "category": "測試",
+      "youtubeUrl": "https://www.youtube.com/shorts/624HQTowtkA",
+      "coverImage": "https://i1.hdslb.com/bfs/archive/c19213188f913dff41a22c0ba0310ef9a7466635.jpg",
+      "duration": "0:12",
+      "status": "published",
+      "owner": "creator",
+      "slug": "youtube-shorts-624hqtowtka",
+      "id": "youtube-shorts-624hqtowtka",
+      "date": "2026-11-20"
+    },
+    {
+      "type": "video",
+      "title": "在林间滑行的12秒，是今年夏天最自由的时刻🌿",
+      "coverImage": "https://i1.hdslb.com/bfs/archive/c19213188f913dff41a22c0ba0310ef9a7466635.jpg",
+      "duration": "0:13",
+      "category": "測試",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1rF4k64EXy/?vd_source=e83389494496ef4e2ef01eca52231089",
+      "status": "published",
+      "owner": "creator",
+      "slug": "在林间滑行的12秒是今年夏天最自由的时刻",
+      "id": "在林间滑行的12秒是今年夏天最自由的时刻",
+      "date": "2026-11-20"
+    }
+  ],
   "articles": []
 }

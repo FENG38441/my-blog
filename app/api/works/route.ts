@@ -58,7 +58,8 @@ export async function POST(req: NextRequest) {
   const id = `u-${Date.now().toString(36)}`;
 
   if (data.type === "video") {
-    await saveUserWorkAsync("video", {
+    await saveUserWorkAsync({
+      type: "video",
       id,
       title: data.title,
       description: data.description,
@@ -71,7 +72,8 @@ export async function POST(req: NextRequest) {
     });
   } else {
     const slug = slugify(data.title);
-    await saveUserWorkAsync("article", {
+    await saveUserWorkAsync({
+      type: "article",
       id,
       slug,
       title: data.title,

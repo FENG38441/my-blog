@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>极简 iframe 测试 — 隔离排查黑屏根因</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    .player { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; margin: 20px 0; border-radius: 8px; overflow: hidden; }
+    .player iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    label { display: block; font-weight: bold; margin-top: 30px; }
+    .param { font-family: monospace; background: #f5f5f5; padding: 8px 12px; border-radius: 4px; font-size: 12px; word-break: break-all; margin: 6px 0 20px; }
+    h2 { border-bottom: 2px solid #eee; padding-bottom: 8px; margin-top: 50px; }
+  </style>
+</head>
+<body>
+  <h1>🔍 极简 iframe 隔离测试</h1>
+  <p>如果这里的视频也黑屏 → 不是 PlatformVideoPlayer 组件的问题，是浏览器/网络/CSP 问题。</p>
+  <p>如果这里能播 → 问题在组件逻辑，进一步查。</p>
+
+  <!-- ======================== B站 ======================== -->
+  <h2>B 站 player.html（autoplay=1&muted=1&high_quality=1&danmaku=0）</h2>
+  <label>BV 号：BV1rF4k64EXy</label>
+  <div class="param" id="bili-src">loading...</div>
+  <div class="player">
+    <iframe id="bili" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true" allow="autoplay; fullscreen; encrypted-media"></iframe>
+  </div>
+
+  <h2>B 站 player.html（不带 autoplay/mute —— 看是否至少有播放器 UI）</h2>
+  <div class="player">
+    <iframe src="https://player.bilibili.com/player.html?bvid=BV1rF4k64EXy&page=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true" allow="autoplay; fullscreen; encrypted-media"></iframe>
+  </div>
+
+  <!-- ======================== YouTube ======================== -->
+  <h2>YouTube embed（Big Buck Bunny — 确认允许 embed）</h2>
+  <label>ID：aqz-KE-bpKQ</label>
+  <div class="player">
+    <iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ?rel=0&modestbranding=1&autoplay=1&mute=1" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  </div>
+
+  <h2>YouTube embed（你的 shorts 视频）</h2>
+  <label>ID：624HQTowtkA</label>
+  <div class="player">
+    <iframe src="https://www.youtube.com/embed/624HQTowtkA?rel=0&modestbranding=1&autoplay=1&mute=1" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  </div>
+
+  <script>
+    // 把 B站 src 直接打到页面上方便对比
+    const biliSrc = `https://player.bilibili.com/player.html?bvid=BV1rF4k64EXy&page=1&high_quality=1&danmaku=0&autoplay=1&muted=1&pop=0`;
+    document.getElementById('bili').src = biliSrc;
+    document.getElementById('bili-src').textContent = biliSrc;
+  </script>
+</body>
+</html>

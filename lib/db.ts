@@ -15,6 +15,15 @@ import type { Video, Article } from "@/lib/data";
 import type { Message } from "@/lib/messages";
 import type { Comment } from "@/lib/engagement";
 
+/* ---------- Edge runtime fallback：静态 JSON 模块 ----------
+ * Edge runtime 没有 Node fs，Next.js 会把这些 JSON import 在构建时 inline 到 bundle。
+ * Node runtime 走 fs 读文件（开发时改 JSON 立刻热更新），Edge runtime 返回这里的快照。
+ * 注意：本地 Edge 模式下修改 data/*.json 需重启 dev server 才能生效。
+ */
+import edgeFallbackWorks from "@/data/user-works.json";
+import edgeFallbackMessages from "@/data/messages.json";
+import edgeFallbackEngagement from "@/data/engagement.json";
+
 // Node.js built-ins - only available in Node.js runtime, not in Edge/Workers
 let _fs: typeof import("fs") | null = null;
 let _path: typeof import("path") | null = null;
@@ -56,6 +65,12 @@ export interface WorkRow {
   description: string;
   cover_image: string;
   video_url: string;
+  /** B 站视频链接（可选，D1 未 ALTER 时不存在） */
+  bilibili_url?: string | null;
+  /** YouTube 视频链接（可选） */
+  youtube_url?: string | null;
+  /** 视频比例（可选："16:9" / "9:16"） */
+  aspect_ratio?: string | null;
   duration: string;
   content: string;
   category: string;
@@ -69,14 +84,18 @@ export interface WorkRow {
 
 /** 把一条 D1 work 行 → 业务层 Video */
 export function rowToVideo(r: WorkRow): Video {
+  const ar = r.aspect_ratio?.trim();
   return {
     id: r.id,
     title: r.title,
     description: r.description ?? "",
     coverImage: r.cover_image ?? "",
     videoUrl: r.video_url ?? "",
+    bilibiliUrl: r.bilibili_url?.trim() || undefined,
+    youtubeUrl: r.youtube_url?.trim() || undefined,
+    aspectRatio: ar === "16:9" || ar === "9:16" ? ar : undefined,
     duration: r.duration ?? "",
-    date: r.created_at.slice(0, 10),
+    date: r.created_at?.slice(0, 10) ?? "",
     tags: parseTags(r.tags_json),
     category: r.category ?? "",
     subCategory: r.sub_category ?? "",
@@ -95,7 +114,7 @@ export function rowToArticle(r: WorkRow): Article {
     coverImage: r.cover_image ?? "",
     category: r.category ?? "",
     subCategory: r.sub_category ?? "",
-    date: r.created_at.slice(0, 10),
+    date: r.created_at?.slice(0, 10) ?? "",
     tags: parseTags(r.tags_json),
     content: r.content ?? "",
     owner: r.owner_id ?? "creator",
@@ -166,9 +185,16 @@ export interface LocalStore {
 }
 
 export function readLocal(): LocalStore {
+  // Edge runtime 没有 Node fs → 返回预导入的 JSON 快照（构建时 inline）
+  // 本地 dev 下 Edge 页面 + 无 D1 binding 的场景走这里，保证有数据可读
   if (!ensureNodeModules()) {
-    return { works: { videos: [], articles: [] }, messages: [], engagement: {} };
+    return {
+      works: edgeFallbackWorks as { videos: Video[]; articles: Article[] },
+      messages: edgeFallbackMessages as Message[],
+      engagement: edgeFallbackEngagement as Record<string, { likes: string[]; comments: Comment[] }>,
+    };
   }
+  // Node runtime：fs 读文件（开发时改 JSON 立刻热更新，无需重新编译）
   const read = <T>(file: string, fallback: T): T => {
     const p = getPath()!.join(getProjectRoot(), "data", file);
     try {

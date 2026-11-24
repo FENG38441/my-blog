@@ -7,7 +7,14 @@ export interface Video {
   title: string;
   description: string;
   coverImage: string;
+  /** 原始视频 URL（mp4 / 任意源；若为空则用下方平台链接） */
   videoUrl: string;
+  /** B 站视频链接（任意格式，组件内自动解析；与 bilibiliId 二选一） */
+  bilibiliUrl?: string;
+  /** YouTube 视频链接（任意格式，组件内自动解析；与 youtubeId 二选一） */
+  youtubeUrl?: string;
+  /** 视频比例；未填时默认 16:9 */
+  aspectRatio?: "16:9" | "9:16";
   duration: string;
   date: string;
   tags?: string[];
@@ -91,7 +98,9 @@ export async function getAllWorksAsync(
       const works = await allWorksFromD1(filters);
       const videos = works.videos.map((v) => ({ ...v, type: "video" as const }));
       const articles = works.articles.map((a) => ({ ...a, type: "article" as const }));
-      return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+      return [...videos, ...articles]// 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
     } catch (e) {
       console.warn("[D1] works 读取失败：", e);
     }
@@ -102,7 +111,9 @@ export async function getAllWorksAsync(
   let articles = store.articles.map((a) => ({ ...a, type: "article" as const }));
   if (filters?.type === "video") articles = [];
   if (filters?.type === "article") videos = [];
-  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+  return [...videos, ...articles]// 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 /* ============================================================
@@ -150,9 +161,20 @@ export function saveUserWork(type: "video" | "article", data: Video | Article) {
  * 请求结束前 D1 写入尚未落盘导致的读不到问题。
  */
 export async function saveUserWorkAsync(
-  type: "video" | "article",
-  data: Video | Article
-) {
+  work: Record<string, unknown>
+): Promise<string> {
+  const type = (work.type as "video" | "article") || "video";
+  // 自动生成 slug / id（用户没填的话）
+  const slug =
+    (work.slug as string) ||
+    generateSlug(work.title as string) ||
+    `work-${Date.now()}`;
+  const id = (work.id as string) || slug;
+  const date =
+    (work.date as string) ||
+    new Date().toISOString().slice(0, 10);
+  const data = { ...work, slug, id, date } as unknown as Video | Article;
+
   const store = storage.readLocal();
   if (type === "video") store.works.videos.unshift(data as Video);
   else store.works.articles.unshift(data as Article);
@@ -160,6 +182,18 @@ export async function saveUserWorkAsync(
   await saveUserWorkD1(type, data).catch((e) =>
     console.warn("[D1] saveUserWork 失败：", e)
   );
+  return id;
+}
+
+function generateSlug(title: string): string {
+  if (!title) return "";
+  return title
+    .toLowerCase()
+    .replace(/[^\w\s\u4e00-\u9fa5-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 48);
 }
 
 async function saveUserWorkD1(type: WorkType, data: Video | Article) {
@@ -170,8 +204,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
     const v = data as Video;
     await db
       .prepare(
-        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
-         VALUES (?1,?2,?3,NULL,?4,?5,?6,?7,'',?8,?9,?10,?11,?12,?13,?14)`
+        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,bilibili_url,youtube_url,aspect_ratio,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
+         VALUES (?1,?2,?3,NULL,?4,?5,?6,?7,?8,?9,?10,'',?11,?12,?13,?14,?15,?16,?17)`
       )
       .bind(
         v.id,
@@ -180,6 +214,9 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
         v.description ?? "",
         v.coverImage ?? "",
         v.videoUrl ?? "",
+        v.bilibiliUrl ?? "",
+        v.youtubeUrl ?? "",
+        v.aspectRatio ?? "",
         v.duration ?? "",
         v.category ?? "",
         v.subCategory ?? "",
@@ -194,8 +231,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
     const a = data as Article;
     await db
       .prepare(
-        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
-         VALUES (?1,?2,?3,?4,'',?5,'','',?6,?7,?8,?9,?10,?11,?12,?13)`
+        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,bilibili_url,youtube_url,aspect_ratio,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
+         VALUES (?1,?2,?3,?4,'',?5,'','','','','',?6,?7,?8,?9,?10,?11,?12,?13)`
       )
       .bind(
         a.id,
@@ -286,6 +323,9 @@ async function updateUserWorkD1(id: string, partial: Partial<Video & Article>) {
     description: "description",
     cover_image: "coverImage",
     video_url: "videoUrl",
+    bilibili_url: "bilibiliUrl",
+    youtube_url: "youtubeUrl",
+    aspect_ratio: "aspectRatio",
     duration: "duration",
     content: "content",
     category: "category",
@@ -387,7 +427,9 @@ export function getVideos(): Video[] {
   return getUserWorks()
     .videos.filter(isPublished)
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export function getVideoById(id: string): Video | undefined {
@@ -404,7 +446,9 @@ export function getArticles(): Article[] {
   return getUserWorks()
     .articles.filter(isPublished)
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export function getArticleBySlug(slug: string): Article | undefined {
@@ -414,7 +458,9 @@ export function getArticleBySlug(slug: string): Article | undefined {
 export function getWorks(): WorkItem[] {
   const videos = getVideos().map((v) => ({ ...v, type: "video" as const }));
   const articles = getArticles().map((a) => ({ ...a, type: "article" as const }));
-  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+  return [...videos, ...articles]// 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export function getWorksByCategory(
@@ -438,7 +484,9 @@ export function getCreatorVideos(): Video[] {
   return getUserWorks()
     .videos.filter(isPublished)
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export function getCreatorVideoById(id: string): Video | undefined {
@@ -449,7 +497,9 @@ export function getCreatorArticles(): Article[] {
   return getUserWorks()
     .articles.filter(isPublished)
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export function getCreatorArticleBySlug(slug: string): Article | undefined {
@@ -459,7 +509,9 @@ export function getCreatorArticleBySlug(slug: string): Article | undefined {
 export function getCreatorWorks(): WorkItem[] {
   const videos = getCreatorVideos().map((v) => ({ ...v, type: "video" as const }));
   const articles = getCreatorArticles().map((a) => ({ ...a, type: "article" as const }));
-  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+  return [...videos, ...articles]// 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 /* ---------- 异步版本：优先 D1，降级本地 JSON ---------- */
@@ -469,7 +521,9 @@ export async function getCreatorVideosAsync(): Promise<Video[]> {
   return works.videos
     .filter(isPublished)
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export async function getCreatorArticlesAsync(): Promise<Article[]> {
@@ -477,7 +531,9 @@ export async function getCreatorArticlesAsync(): Promise<Article[]> {
   return works.articles
     .filter(isPublished)
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export async function getCreatorArticleBySlugAsync(slug: string): Promise<Article | undefined> {
@@ -493,7 +549,9 @@ export async function getCreatorWorksAsync(): Promise<WorkItem[]> {
   const articles = works.articles
     .filter(isPublished)
     .map((a) => ({ ...a, type: "article" as const }));
-  return [...videos, ...articles].sort((a, b) => b.date.localeCompare(a.date));
+  return [...videos, ...articles]// 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export async function getVideosAsync(): Promise<Video[]> {
@@ -501,7 +559,9 @@ export async function getVideosAsync(): Promise<Video[]> {
   return works.videos
     .filter(isPublished)
     .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
+    // 由 sortByDateDesc 统一处理
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+.sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 export async function getVideoByIdAsync(id: string): Promise<Video | undefined> {

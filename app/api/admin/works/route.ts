@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, OWNER_UID } from "@/lib/auth";
-import { getAllWorksAsync } from "@/lib/data";
+import { getAllWorksAsync, saveUserWorkAsync } from "@/lib/data";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { requireOwner } from "@/lib/security";
-export const runtime = "edge";
+import { logAudit, requireOwner } from "@/lib/security";
+// POST 写操作需要 Node runtime 才能写本地 JSON 文件（Edge runtime 无 fs）
+export const runtime = "nodejs";
 
 const ADMIN_RATE_STORE = "admin_api";
 const ADMIN_MAX_REQUESTS = 30;
@@ -26,7 +27,6 @@ export async function GET(req: NextRequest) {
   }
 
   const session = await getSession(req);
-  // OAuth 白名单创作者校验（后台二次验证已移除）
   const guard = requireOwner(session);
   if (!guard.ok) {
     return NextResponse.json({ error: "无权限访问" }, { status: 403 });
@@ -39,4 +39,64 @@ export async function GET(req: NextRequest) {
     owner_uid: OWNER_UID,
     works,
   });
+}
+
+// 新建作品
+export async function POST(req: NextRequest) {
+  const clientIp = getClientIp(req);
+  const rateResult = checkRateLimit("admin_write_api", clientIp, 10, 60);
+  if (!rateResult.allowed) {
+    return NextResponse.json({ error: "请求过于频繁" }, { status: 429 });
+  }
+
+  const session = await getSession(req);
+  const guard = requireOwner(session);
+  if (!guard.ok) {
+    return NextResponse.json({ error: "无权限" }, { status: 403 });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "请求格式错误" }, { status: 400 });
+  }
+
+  // 必填字段校验
+  const type = body.type as string;
+  const title = body.title as string;
+  if (!type || !["video", "article"].includes(type)) {
+    return NextResponse.json({ error: "type 必须是 video 或 article" }, { status: 400 });
+  }
+  if (!title || typeof title !== "string" || title.trim() === "") {
+    return NextResponse.json({ error: "title 必填" }, { status: 400 });
+  }
+
+  // 允许写入的字段白名单
+  const allowedKeys = [
+    "title", "description", "coverImage", "videoUrl", "duration",
+    "content", "category", "subCategory", "tags",
+    "bilibiliUrl", "youtubeUrl", "aspectRatio", "slug", "status",
+  ];
+  const work: Record<string, unknown> = { type, title: title.trim() };
+  for (const key of allowedKeys) {
+    if (key in body) work[key] = body[key];
+  }
+
+  // 默认值
+  if (!work.status) work.status = "published";
+  work.owner = "creator";
+
+  const id = await saveUserWorkAsync(work);
+  if (!id) {
+    return NextResponse.json({ error: "保存失败" }, { status: 500 });
+  }
+
+  await logAudit(req, "work_create", {
+    actor: guard.login,
+    target: id,
+    detail: `type=${type},title=${title}`,
+  });
+
+  return NextResponse.json({ id, ok: true }, { status: 201 });
 }

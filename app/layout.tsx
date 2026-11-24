@@ -27,6 +27,8 @@ export function generateMetadata(): Metadata {
   const t = createT("zh");
   return {
     metadataBase: new URL(SITE_URL),
+    // B站 CDN (i*.hdslb.com) 检查 Referer 会拒 localhost，no-referrer 让浏览器加载跨域图片不发 Referer
+    referrer: "no-referrer" as any,
     title: {
       default: `${SITE_NAME} - ${t("site.titleSuffix")}`,
       template: `%s | ${SITE_NAME}`,
