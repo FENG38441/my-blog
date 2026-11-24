@@ -1,10 +1,10 @@
-# 创作者个人博客系统（Next.js 15 + Cloudflare Pages 全栈部署）
+﻿# 创作者个人博客系统（Next.js 15 + Cloudflare Pages 全栈部署）
 
 > 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、站内私信（用户公开主页一键发私信）、作品分析 & 粉丝分析看板、资源工具导航、RSS 订阅、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Pages + D1 + R2（`@cloudflare/next-on-pages` 构建，Edge Runtime）。
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
-> 线上演示：🌐 https://www.bfbrion.top（自定义域名，https://bfbrion.top 同站） · Pages 默认分配域名：https://my-blog-1vf.pages.dev
+> 线上演示：🌐 https://my-blog.pages.dev（自定义域名，https://my-blog.pages.dev 同站） · Pages 默认分配域名：https://my-blog.pages.dev
 
 ---
 
@@ -198,7 +198,7 @@ npm run dev
 |---|---|---|---|---|
 | **`AUTH_SECRET`** | Secret | ✅ | - | ≥32 位随机 hex，Cookie 签名密钥 |
 | **`ALLOWED_USERNAMES`** | Normal | ✅ | - | 白名单用户名，逗号分隔（GitHub + Gitee 都认） |
-| `APP_ORIGIN` | Normal | ⭕ | - | 站点规范源（如 `https://www.bfbrion.top`）：OAuth redirect_uri 锚定 + 写接口同源校验白名单，防 Host 头注入 |
+| `APP_ORIGIN` | Normal | ⭕ | - | 站点规范源（如 `https://my-blog.pages.dev`）：OAuth redirect_uri 锚定 + 写接口同源校验白名单，防 Host 头注入 |
 | ~~`ADMIN_PASSWORD`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用** |
 | ~~`TOTP_SECRET`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用**，可从 Cloudflare Secrets 删除 |
 | `NEXT_PUBLIC_USE_CF_STORAGE` | Normal | 推荐 | `false` | `false`=本地 / `true`=Cloudflare D1+R2 |
@@ -223,7 +223,7 @@ npm run dev
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AUTH_SECRET=___________________________________________ （填 ≥32 位随机 hex）
 ALLOWED_USERNAMES=你的GitHub用户名,你的Gitee用户名
-APP_ORIGIN=https://www.bfbrion.top （站点规范源，本地开发可留空）
+APP_ORIGIN=https://my-blog.pages.dev （站点规范源，本地开发可留空）
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  2. GitHub OAuth（不用就留空）
@@ -278,7 +278,7 @@ NEXT_PUBLIC_USE_CF_STORAGE=false
 ### 3.0 前置准备（3 件事）
 
 1. **注册 Cloudflare 账号**：https://dash.cloudflare.com/sign-up
-2. **（可选）添加域名**：如果要用自己的域名（如 www.bfbrion.top），把域名 NS 服务器切到 Cloudflare。
+2. **（可选）添加域名**：如果要用自己的域名（如 www.my-blog.pages.dev），把域名 NS 服务器切到 Cloudflare。
 3. **安装 Wrangler 并登录**（仅方式 B 需要）：
    ```bash
    npm install -D wrangler@latest
@@ -326,7 +326,7 @@ npm run cf:deploy
 # 等价于：npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy
 ```
 
-部署成功会输出：`🌐 https://my-blog.<subdomain>.workers.dev`（或 `wrangler.jsonc` 里绑定的自定义域名 `www.bfbrion.top`）。
+部署成功会输出：`🌐 https://my-blog.<subdomain>.workers.dev`（或 `wrangler.jsonc` 里绑定的自定义域名 `www.my-blog.pages.dev`）。
 
 > 🪟 **Windows `EPERM: symlink` 构建失败**？先设置 preload 补丁环境变量（自动回退到复制文件）再构建部署：
 > ```powershell
@@ -382,7 +382,7 @@ npm run cf:preview
 | 变量 | `ALLOWED_USERNAMES` / `GITHUB_CLIENT_ID` / `GITEE_CLIENT_ID` / `MAIL_API_URL` / `MAIL_TO` / `MAIL_FROM` | 同 `.env` 模板 |
 | 加密 | `AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 同 `.env` 模板，需重新录入 |
 
-> 与 Workers（OpenNext）备用方案的差异：Pages 读取根目录 `wrangler.jsonc`（含 `pages_build_output_dir` 即视为 Pages 配置）——`wrangler pages deploy` 直传时会**自动同步**其中的 D1/R2 绑定与 `vars`（Git 集成构建同样读取），上表中的绑定/变量无需在 Dashboard 重复录入；仅加密变量（`AUTH_SECRET` / `*_CLIENT_SECRET` / `MAIL_API_KEY`）无法写进配置文件，需 `wrangler pages secret put <NAME> --project-name=my-blog` 或在 Dashboard **Settings → Variables and Secrets** 录入。所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `bfbrion.top` / `www.bfbrion.top` 绑定在本 Pages 项目的 **Custom domains**。
+> 与 Workers（OpenNext）备用方案的差异：Pages 读取根目录 `wrangler.jsonc`（含 `pages_build_output_dir` 即视为 Pages 配置）——`wrangler pages deploy` 直传时会**自动同步**其中的 D1/R2 绑定与 `vars`（Git 集成构建同样读取），上表中的绑定/变量无需在 Dashboard 重复录入；仅加密变量（`AUTH_SECRET` / `*_CLIENT_SECRET` / `MAIL_API_KEY`）无法写进配置文件，需 `wrangler pages secret put <NAME> --project-name=my-blog` 或在 Dashboard **Settings → Variables and Secrets** 录入。所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `my-blog.pages.dev` / `www.my-blog.pages.dev` 绑定在本 Pages 项目的 **Custom domains**。
 
 **⚠️ Git 集成 webhook 断裂排查**：若 push 后 Pages 迟迟不触发构建（Dashboard 最新部署停留在旧 commit），到 GitHub 仓库 **Settings → Webhooks** 确认 Cloudflare 的 webhook 存在且 Recent Deliveries 返回 2xx；必要时在 Pages 项目 **Settings → Builds & deployments** 断开并重新连接 Git 仓库。修复前可用本地构建直传应急：
 
@@ -404,9 +404,9 @@ npx wrangler pages deploy .vercel/output/static   # 项目名/绑定/vars 取自
 | 字段 | 填什么 |
 |---|---|
 | Application name | `MyBlog 登录`（随意，用户授权页会看到） |
-| Homepage URL | `https://www.bfbrion.top` |
+| Homepage URL | `https://my-blog.pages.dev` |
 | Application description | 可选，写个「我的个人博客第三方登录」即可 |
-| **Authorization callback URL** ⚠️ | `https://www.bfbrion.top/api/auth/github/callback` |
+| **Authorization callback URL** ⚠️ | `https://my-blog.pages.dev/api/auth/github/callback` |
 | ☑️ Enable Device Flow | **不勾选** |
 
 4. 点 **Register application**
@@ -426,8 +426,8 @@ npx wrangler pages deploy .vercel/output/static   # 项目名/绑定/vars 取自
 |---|---|
 | 应用名称 | `MyBlog Gitee 登录` |
 | 应用描述 | 可选 |
-| 应用主页 | `https://www.bfbrion.top` |
-| **应用回调地址** ⚠️⚠️⚠️ | `https://www.bfbrion.top/api/auth/gitee/callback` |
+| 应用主页 | `https://my-blog.pages.dev` |
+| **应用回调地址** ⚠️⚠️⚠️ | `https://my-blog.pages.dev/api/auth/gitee/callback` |
 | 权限 | 默认勾选 `user_info`、`emails` 就行，别多勾 |
 
 4. ⚠️ **Gitee 回调地址必须精确匹配**：不能多末尾斜杠、不能写 http、不能少路径（`/api/auth/gitee/callback` 少任何一段都会报 `redirect_uri 不匹配`）。
@@ -779,11 +779,11 @@ npx wrangler secret put AUTH_SECRET
 **精确对照**：
 
 ```
-✅ 正确：   https://www.bfbrion.top/api/auth/gitee/callback
-❌ 错误 1：https://www.bfbrion.top/api/auth/gitee/callback/  （末尾多斜杠）
-❌ 错误 2：http://www.bfbrion.top/api/auth/gitee/callback    （http 不是 https）
-❌ 错误 3：https://bfbrion.top/api/auth/gitee/callback       （少了 www）
-❌ 错误 4：https://www.bfbrion.top/gitee/callback           （路径少了 /api/auth）
+✅ 正确：   https://my-blog.pages.dev/api/auth/gitee/callback
+❌ 错误 1：https://my-blog.pages.dev/api/auth/gitee/callback/  （末尾多斜杠）
+❌ 错误 2：http://www.my-blog.pages.dev/api/auth/gitee/callback    （http 不是 https）
+❌ 错误 3：https://my-blog.pages.dev/api/auth/gitee/callback       （少了 www）
+❌ 错误 4：https://my-blog.pages.dev/gitee/callback           （路径少了 /api/auth）
 ```
 
 ---
@@ -861,7 +861,7 @@ git push
 | 7️⃣ 按 IP 限流 | `lib/rate-limit.ts` 端点级限流：留言 10 次/分、上传 5 次/分、点赞 20 次/分 |
 | 8️⃣ Zod Schema 校验 | 所有 API 入参通过 zod schema 校验，拒绝畸形请求 |
 | 9️⃣ 评论/留言 XSS | 评论内容 React 渲染不做 innerHTML；留言通过邮件 API 发送前转义 |
-| 🔟 根域 301 跳转 | `bfbrion.top → www.bfbrion.top`，避免 Cookie 跨子域问题 |
+| 🔟 根域 301 跳转 | `my-blog.pages.dev → www.my-blog.pages.dev`，避免 Cookie 跨子域问题 |
 | 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY）通过 `wrangler pages secret put` 或 Dashboard **Variables and Secrets** 加密存储 |
 | 1️⃣2️⃣ 后台鉴权 | 后台页与所有管理 API 仅认可 `ALLOWED_USERNAMES` 白名单内的 OAuth 身份（middleware 拦截 + 每个接口再校验一次）；**后台二次验证（MFA / TOTP）已按需求移除** |
 | 1️⃣3️⃣ 后台闲置自动登出 | 后台页面闲置 15 分钟自动登出（`IdleLogout` 组件 → `/api/logout` 清除登录 Cookie） |
@@ -906,7 +906,7 @@ git push
 │        输出目录 .vercel/output/static
 │  5. Settings 绑定 D1(DB)/R2(UPLOADS) + 环境变量
 │        （AUTH_SECRET / ALLOWED_USERNAMES / OAuth 凭据 / 邮件凭据）
-│  6. push main 自动部署 → ✅ https://www.bfbrion.top
+│  6. push main 自动部署 → ✅ https://my-blog.pages.dev
 │  应急直传（webhook 断裂时）：
 │        npx @cloudflare/next-on-pages@1
 │        npx wrangler pages deploy .vercel/output/static \
