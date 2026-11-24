@@ -26,7 +26,7 @@ export function generateMetadata(): Metadata {
   // 静态元数据（默认简中）：不读 cookies，保证根布局可静态渲染
   const t = createT("zh");
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
     // B站 CDN (i*.hdslb.com) 检查 Referer 会拒 localhost，no-referrer 让浏览器加载跨域图片不发 Referer
     referrer: "no-referrer" as any,
     title: {
@@ -48,7 +48,9 @@ export function generateMetadata(): Metadata {
       apple: "/apple-icon.png",
     },
     alternates: {
-      types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+      ...(SITE_URL
+        ? { types: { "application/rss+xml": `${SITE_URL}/feed.xml` } }
+        : {}),
     },
   };
 }
