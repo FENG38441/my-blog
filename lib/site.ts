@@ -18,3 +18,14 @@ export const YOUTUBE_JOINED_YEAR = "2022";
 /* ---------------- 快手（关注我板块） ---------------- */
 
 export const KUAISHOU_HOME_URL = "https://v.kuaishou.com/JNwPZjc1";
+
+/* ---------------- 其他社交平台 ---------------- */
+
+export const BILIBILI_HOME_URL =
+  "https://space.bilibili.com/633007744?spm_id_from=333.337.search-card.all.click";
+export const X_HOME_URL = "https://x.com/li26441";
+export const INSTAGRAM_HOME_URL = "https://www.instagram.com/li26441/";
+export const TIKTOK_HOME_URL = "https://www.tiktok.com/@fengshao969";
+export const XIAOHONGSHU_HOME_URL =
+  "https://www.xiaohongshu.com/user/profile/5bfbf5fff1a8c7000166436d";
+export const THREADS_HOME_URL = "https://www.threads.com/@li26441";

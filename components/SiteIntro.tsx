@@ -1,5 +1,6 @@
 import {
   ContactClient,
+  FollowSection,
   ProductSection,
 } from "@/components/HomeSections";
 import RechargeService from "@/components/RechargeService";
@@ -25,8 +26,15 @@ const websiteJsonLd = {
 export default function SiteIntro() {
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* 顶行：从想法到可用产品 */}
-      <ProductSection />
+      {/* 顶行：左关注本站，右从想法到可用产品 */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
+        <div className="lg:col-span-2">
+          <FollowSection />
+        </div>
+        <div className="lg:col-span-3">
+          <ProductSection compact />
+        </div>
+      </div>
 
       {/* 第二行：左代充值，右留言 */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
