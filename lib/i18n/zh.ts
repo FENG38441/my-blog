@@ -59,6 +59,10 @@ const zh: Record<string, string> = {
   "about.services.s3": "开源插件 / AI 应用开发",
   "about.services.s4": "Premiere / After Effects 视频后期",
   "about.services.s5": "远程技术协助与咨询",
+  "about.services.s6": "指纹浏览器环境搭建与配置",
+  "about.services.s7": "导演工作台",
+  "about.services.s8": "ComfyUI 私有化部署",
+  "about.services.s9": "报错排查与问题解决",
 
   // 页脚
   "footer.github": "GitHub",

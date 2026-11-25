@@ -95,6 +95,10 @@ export default async function AboutPage() {
     t("about.services.s3"),
     t("about.services.s4"),
     t("about.services.s5"),
+    t("about.services.s6"),
+    t("about.services.s7"),
+    t("about.services.s8"),
+    t("about.services.s9"),
   ];
 
   return (

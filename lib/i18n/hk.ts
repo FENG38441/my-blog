@@ -59,6 +59,10 @@ const hk: Record<string, string> = {
   "about.services.s3": "開源插件 / AI 應用開發",
   "about.services.s4": "Premiere / After Effects 剪片後期",
   "about.services.s5": "遠程技術協助同諮詢",
+  "about.services.s6": "指紋瀏覽器環境搭建同配置",
+  "about.services.s7": "導演工作台",
+  "about.services.s8": "ComfyUI 私有化部署",
+  "about.services.s9": "報錯排查同問題解決",
 
   // 页脚
   "footer.github": "GitHub",

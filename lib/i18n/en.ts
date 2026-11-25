@@ -56,6 +56,10 @@ const en: Record<string, string> = {
   "about.services.s3": "Open-source plugins / AI apps",
   "about.services.s4": "Premiere / After Effects video editing",
   "about.services.s5": "Remote tech consulting & support",
+  "about.services.s6": "Fingerprint browser setup & config",
+  "about.services.s7": "Director workbench",
+  "about.services.s8": "ComfyUI private deployment",
+  "about.services.s9": "Error troubleshooting & fixing",
 
   "footer.github": "GitHub",
   "footer.bilibili": "Bilibili",
