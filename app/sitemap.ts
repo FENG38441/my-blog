@@ -3,9 +3,6 @@ import { getCreatorArticlesAsync, getCreatorVideosAsync } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // 未配置站点域名时不生成 sitemap（避免绝对 URL 无效）
-  if (!SITE_URL) return [];
-
   const [articles, videos] = await Promise.all([
     getCreatorArticlesAsync(),
     getCreatorVideosAsync(),

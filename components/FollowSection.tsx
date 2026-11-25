@@ -6,7 +6,12 @@ import Image from "next/image";
 import { useI18n } from "@/components/LanguageProvider";
 import FollowerWall from "@/components/FollowerWall";
 import FollowButton from "@/components/FollowButton";
-import { SITE_NAME } from "@/lib/site";
+import {
+  SITE_NAME,
+  YOUTUBE_SUBSCRIBE_URL,
+  KUAISHOU_HOME_URL,
+} from "@/lib/site";
+import { BrandIcon } from "@/components/BrandIcon";
 
 interface FollowInfo {
   count: number;
@@ -107,6 +112,26 @@ export default function FollowSection() {
         </p>
         <FollowerWall />
         <FollowButton className="mt-5" />
+        <div className="flex gap-2 mt-3">
+          <a
+            href={YOUTUBE_SUBSCRIBE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 dark:border-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:border-[#FF0000] hover:text-[#FF0000] transition-colors"
+          >
+            <BrandIcon name="SiYoutube" size={16} />
+            {t("follow.subscribe")}
+          </a>
+          <a
+            href={KUAISHOU_HOME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 dark:border-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:border-[#FF4906] hover:text-[#FF4906] transition-colors"
+          >
+            <BrandIcon name="SiKuaishou" size={16} />
+            {t("follow.kuaishou")}
+          </a>
+        </div>
       </div>
 
     </section>

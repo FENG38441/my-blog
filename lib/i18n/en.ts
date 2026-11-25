@@ -36,16 +36,32 @@ const en: Record<string, string> = {
     "Open to enterprise teams, individuals, educational institutions and developer communities — contact support to confirm plans and offers.",
 
   "about.desc":
-    "Sharing VPS tips, residential IP, proxy setup, open-source plugin dev, AI, video editing and self-taught full-stack skills. This site only records my personal creations.",
+    "About Brion — bio, tech stack, and contact info. VPS tinkering, residential IP, open-source plugins, AI apps, video editing and full-stack development.",
   "about.contactMail": "Email",
+  "about.me.title": "About Me",
+  "about.me.desc":
+    "Hi, I'm Brion. I enjoy tinkering with VPS, residential IPs and network tools, and I also build open-source plugins, AI apps, video editing scripts and full-stack projects. This site is where I collect my daily learnings and creations — tool reviews, product demos and service offerings all live here.",
+  "about.tech.title": "Tech Stack",
+  "about.contact.title": "Get in Touch",
+  "about.contact.desc":
+    "Want to collaborate, ask a question, get remote help, or just say hi? Drop me a message or reach out through any social platform.",
+  "about.stats.title": "Site Stats",
+  "about.stats.works": "Works",
+  "about.stats.videos": "Videos",
+  "about.stats.articles": "Articles",
+  "about.stats.views": "Total Views",
+  "about.services.title": "What I Can Do",
+  "about.services.s1": "VPS / residential IP setup & config",
+  "about.services.s2": "Cloudflare Workers + D1 full-stack",
+  "about.services.s3": "Open-source plugins / AI apps",
+  "about.services.s4": "Premiere / After Effects video editing",
+  "about.services.s5": "Remote tech consulting & support",
 
   "footer.github": "GitHub",
   "footer.bilibili": "Bilibili",
   "footer.x": "X",
   "footer.youtube": "YouTube",
-  "footer.douyin": "Douyin",
   "footer.kuaishou": "Kuaishou",
-  "footer.runninghub": "RunningHub",
 
   // Resources
   "resources.title": "Resources",

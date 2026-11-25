@@ -39,17 +39,33 @@ const zh: Record<string, string> = {
 
   // 关于
   "about.desc":
-    "分享 VPS 资讯、住宅 IP、网络工具、开源插件开发、AI、剪片与全栈技术自学心得。这个网站只记下我的个人创作。",
+    "关于精神小伙——个人介绍、技术栈、联系方式。VPS、住宅 IP、开源插件、AI 应用、剪片与全栈开发。",
   "about.contactMail": "邮箱",
+  "about.me.title": "关于我",
+  "about.me.desc":
+    "Hi，我是精神小伙。平时喜欢折腾 VPS、住宅 IP、网络工具，也在做开源插件、AI 应用、剪片和全栈开发。这个站点是我把日常学习和创作集中记录的地方——工具分享、产品演示、服务承接都在这里。",
+  "about.tech.title": "技术栈",
+  "about.contact.title": "联系我",
+  "about.contact.desc":
+    "想合作、想咨询、想远程协助、或者只是想打个招呼？随时留言或通过社交平台找我。",
+  "about.stats.title": "站点数据",
+  "about.stats.works": "作品",
+  "about.stats.videos": "视频",
+  "about.stats.articles": "文章",
+  "about.stats.views": "总浏览",
+  "about.services.title": "我能帮你做什么",
+  "about.services.s1": "VPS / 住宅 IP 部署与配置",
+  "about.services.s2": "Cloudflare Workers + D1 全栈开发",
+  "about.services.s3": "开源插件 / AI 应用开发",
+  "about.services.s4": "Premiere / After Effects 视频后期",
+  "about.services.s5": "远程技术协助与咨询",
 
   // 页脚
   "footer.github": "GitHub",
   "footer.bilibili": "B站",
   "footer.x": "X",
   "footer.youtube": "YouTube",
-  "footer.douyin": "抖音",
   "footer.kuaishou": "快手",
-  "footer.runninghub": "RunningHub",
 
   // 资源工具
   "resources.title": "资源工具",

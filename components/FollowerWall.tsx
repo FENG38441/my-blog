@@ -85,6 +85,12 @@ export default function FollowerWall() {
       {/* 关注者头像墙 */}
       {followers !== null && (
         <div className="mt-5">
+          <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            {t("follow.followersCount").replace(
+              "{n}",
+              String(count ?? followers.length)
+            )}
+          </div>
           <div className="mt-3 grid grid-cols-6 gap-2">
             {followers.map((f) => (
               <a

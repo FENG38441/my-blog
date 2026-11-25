@@ -39,17 +39,33 @@ const hk: Record<string, string> = {
 
   // 关于
   "about.desc":
-    "分享 VPS 資訊、住宅 IP、網絡工具、開源插件開發、AI、剪片同全棧技術自學分享。呢個網站只記低我嘅個人創作。",
+    "關於精神小夥——個人介紹、技術棧、聯絡方式。VPS、住宅 IP、開源插件、AI 應用、剪片同全棧開發。",
   "about.contactMail": "電郵",
+  "about.me.title": "關於我",
+  "about.me.desc":
+    "Hi，我係精神小夥。平時鍾意搞 VPS、住宅 IP、網絡工具，又喺度做緊開源插件、AI 應用、剪片同全棧開發。呢個站係我將日日常識同創作集中記錄嘅地方——工具分享、產品演示、服務承接都喺度。",
+  "about.tech.title": "技術棧",
+  "about.contact.title": "聯絡我",
+  "about.contact.desc":
+    "想合作、想諮詢、想遠程協助，或者只係想打個招呼？隨時留言或者透過社交平台搵我。",
+  "about.stats.title": "站點數據",
+  "about.stats.works": "作品",
+  "about.stats.videos": "影片",
+  "about.stats.articles": "文章",
+  "about.stats.views": "總瀏覽",
+  "about.services.title": "我可以幫你做啲咩",
+  "about.services.s1": "VPS / 住宅 IP 部署同配置",
+  "about.services.s2": "Cloudflare Workers + D1 全棧開發",
+  "about.services.s3": "開源插件 / AI 應用開發",
+  "about.services.s4": "Premiere / After Effects 剪片後期",
+  "about.services.s5": "遠程技術協助同諮詢",
 
   // 页脚
   "footer.github": "GitHub",
   "footer.bilibili": "B站",
   "footer.x": "X",
   "footer.youtube": "YouTube",
-  "footer.douyin": "抖音",
   "footer.kuaishou": "快手",
-  "footer.runninghub": "RunningHub",
 
   // 资源工具
   "resources.title": "資源工具",

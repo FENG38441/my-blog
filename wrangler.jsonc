@@ -46,8 +46,7 @@
   // 平滑轮换密钥：wrangler secret put AUTH_SECRET_PREVIOUS 保留旧密钥 7 天（Cookie 最长有效期），
   // 期满后删除：wrangler secret delete AUTH_SECRET_PREVIOUS
   "vars": {
-    "APP_ORIGIN": "https://my-blog.pages.dev",
-    "NEXT_PUBLIC_SITE_URL": "https://my-blog.pages.dev",
+    "APP_ORIGIN": "https://www.bfbrion.top",
     "SESSION_EPOCH": "1",
     "ALLOWED_USERNAMES": "Vvv1940905115,dataspac",
     "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
