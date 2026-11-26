@@ -28,7 +28,7 @@ async function fetchBilibiliMeta(bvid: string): Promise<VideoMeta | null> {
       Referer: "https://www.bilibili.com/",
     },
     cf: { cacheTtl: 3600 },
-  });
+  } as RequestInit);
   if (!res.ok) return null;
   const json = (await res.json()) as { code: number; data?: { title: string; pic: string; duration: number } };
   if (json?.code !== 0 || !json.data) return null;
@@ -46,7 +46,7 @@ async function fetchYouTubeMeta(id: string): Promise<VideoMeta | null> {
     const res = await fetch(oembed, {
       headers: { "User-Agent": "Mozilla/5.0" },
       cf: { cacheTtl: 3600 },
-    });
+    } as RequestInit);
     if (res.ok) {
       const json = (await res.json()) as { title: string; thumbnail_url: string };
       return {

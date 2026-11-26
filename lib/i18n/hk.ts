@@ -140,6 +140,11 @@ const hk: Record<string, string> = {
   "video.publishDate": "發布日期：{date}",
   "video.related": "相關影片作品 · 推薦",
   "video.notFound": "搵唔到影片",
+  "video.likeThis": "鍾意呢類內容",
+  "video.dislikeThis": "唔鍾意呢類內容",
+  "video.share": "分享呢條影片",
+  "video.recommend": "推薦影片",
+  "video.linkCopied": "連結已複製",
 
   // 作品 / 文章 / 视频作品 列表页
   "works.title": "作品",
@@ -240,6 +245,8 @@ const hk: Record<string, string> = {
   // 侧边栏
   "sidebar.title": "作品分類",
   "sidebar.all": "全部",
+  "sidebar.searchPlaceholder": "搜尋推薦...",
+  "sidebar.searchNoResults": "冇匹配嘅推薦",
 
   // 卡片
   "card.article": "文章",

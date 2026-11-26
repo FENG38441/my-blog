@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getCreatorArticleBySlugAsync, getCreatorArticlesAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
-import ArticleActionBar from "@/components/ArticleActionBar";
+import ActionBar from "@/components/ActionBar";
 import RecommendedArticles, { type RecommendItem } from "@/components/RecommendedArticles";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
@@ -79,7 +79,7 @@ export default async function ArticlePage({ params }: Props) {
     })
     .slice(0, 5)
     .map((a) => ({
-      slug: a.slug,
+      href: `/works/articles/${a.slug}`,
       title: a.title,
       coverImage: a.coverImage,
       date: a.date,
@@ -109,9 +109,14 @@ export default async function ArticlePage({ params }: Props) {
       />
 
       {/* 左侧悬浮操作栏 */}
-      <ArticleActionBar workId={article.id} slug={slug} title={article.title} />
+      <ActionBar
+        workId={article.id}
+        sharePath={`/works/articles/${slug}`}
+        title={article.title}
+        kind="article"
+      />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
         {/* 主内容列 */}
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
@@ -175,7 +180,7 @@ export default async function ArticlePage({ params }: Props) {
         {/* 右侧推荐栏 */}
         <aside className="hidden xl:block">
           <div className="sticky top-24">
-            <RecommendedArticles items={recommended} heading={t("articles.recommend")} />
+            <RecommendedArticles items={recommended} heading={t("articles.recommend")} searchHref="/works?type=article" />
           </div>
         </aside>
       </div>

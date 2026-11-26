@@ -8,16 +8,22 @@ import { useI18n } from "@/components/LanguageProvider";
 
 interface Props {
   works: WorkItem[];
+  initialQuery?: string;
+  initialType?: TypeFilter;
 }
 
 type TypeFilter = "all" | "video" | "article";
 
 const PAGE_SIZE = 12;
 
-export default function WorksPageClient({ works }: Props) {
+export default function WorksPageClient({
+  works,
+  initialQuery = "",
+  initialType = "all",
+}: Props) {
   const { t } = useI18n();
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
-  const [query, setQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>(initialType);
+  const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {

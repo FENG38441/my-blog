@@ -5,12 +5,17 @@ import { useI18n } from "@/components/LanguageProvider";
 
 interface Props {
   workId: string;
-  slug: string;
+  /** 分享链接路径，如 /works/articles/xxx 或 /videos/xxx */
+  sharePath: string;
   title: string;
+  /** 内容类型，决定 i18n 文案前缀（articles / video） */
+  kind: "article" | "video";
 }
 
-export default function ArticleActionBar({ workId, slug, title }: Props) {
+export default function ActionBar({ workId, sharePath, title, kind }: Props) {
   const { t } = useI18n();
+  const prefix = kind === "video" ? "video" : "articles";
+
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [disliked, setDisliked] = useState(false);
@@ -90,7 +95,7 @@ export default function ArticleActionBar({ workId, slug, title }: Props) {
   };
 
   const share = async () => {
-    const url = `${window.location.origin}/works/articles/${slug}`;
+    const url = `${window.location.origin}${sharePath}`;
     try {
       if (navigator.share) {
         await navigator.share({ title, url });
@@ -101,9 +106,9 @@ export default function ArticleActionBar({ workId, slug, title }: Props) {
     }
     try {
       await navigator.clipboard.writeText(url);
-      showToast(t("articles.linkCopied"));
+      showToast(t(`${prefix}.linkCopied`));
     } catch {
-      window.prompt(t("articles.share"), url);
+      window.prompt(t(`${prefix}.share`), url);
     }
   };
 
@@ -113,7 +118,7 @@ export default function ArticleActionBar({ workId, slug, title }: Props) {
     "text-gray-600 dark:text-[#E8E8E8] hover:bg-gray-50 dark:hover:bg-[#383838]";
 
   return (
-    <div className="hidden xl:flex fixed left-5 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
+    <div className="hidden xl:flex absolute -left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
       {toast && (
         <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-black/80 text-white text-xs px-2.5 py-1.5">
           {toast}
@@ -124,8 +129,8 @@ export default function ArticleActionBar({ workId, slug, title }: Props) {
       <button
         type="button"
         onClick={toggleLike}
-        aria-label={t("articles.likeThis")}
-        title={t("articles.likeThis")}
+        aria-label={t(`${prefix}.likeThis`)}
+        title={t(`${prefix}.likeThis`)}
         className={`${btnBase} ${liked ? "!text-primary !border-primary" : ""}`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -143,8 +148,8 @@ export default function ArticleActionBar({ workId, slug, title }: Props) {
       <button
         type="button"
         onClick={toggleDislike}
-        aria-label={t("articles.dislikeThis")}
-        title={t("articles.dislikeThis")}
+        aria-label={t(`${prefix}.dislikeThis`)}
+        title={t(`${prefix}.dislikeThis`)}
         className={`${btnBase} ${disliked ? "!text-primary !border-primary" : ""}`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill={disliked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -153,12 +158,12 @@ export default function ArticleActionBar({ workId, slug, title }: Props) {
         </svg>
       </button>
 
-      {/* 分享此文章 */}
+      {/* 分享 */}
       <button
         type="button"
         onClick={share}
-        aria-label={t("articles.share")}
-        title={t("articles.share")}
+        aria-label={t(`${prefix}.share`)}
+        title={t(`${prefix}.share`)}
         className={btnBase}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

@@ -140,6 +140,11 @@ const zh: Record<string, string> = {
   "video.publishDate": "发布日期：{date}",
   "video.related": "相关视频作品 · 推荐",
   "video.notFound": "视频未找到",
+  "video.likeThis": "喜欢此类内容",
+  "video.dislikeThis": "不喜欢此类内容",
+  "video.share": "分享此影片",
+  "video.recommend": "推荐影片",
+  "video.linkCopied": "链接已复制",
 
   // 作品 / 文章 / 视频作品 列表页
   "works.title": "作品",
@@ -240,6 +245,8 @@ const zh: Record<string, string> = {
   // 侧边栏
   "sidebar.title": "作品分类",
   "sidebar.all": "全部",
+  "sidebar.searchPlaceholder": "搜索推荐...",
+  "sidebar.searchNoResults": "没有匹配的推荐",
 
   // 卡片
   "card.article": "文章",

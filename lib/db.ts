@@ -189,9 +189,9 @@ export function readLocal(): LocalStore {
   // 本地 dev 下 Edge 页面 + 无 D1 binding 的场景走这里，保证有数据可读
   if (!ensureNodeModules()) {
     return {
-      works: edgeFallbackWorks as { videos: Video[]; articles: Article[] },
-      messages: edgeFallbackMessages as Message[],
-      engagement: edgeFallbackEngagement as Record<string, { likes: string[]; comments: Comment[] }>,
+      works: edgeFallbackWorks as unknown as { videos: Video[]; articles: Article[] },
+      messages: edgeFallbackMessages as unknown as Message[],
+      engagement: edgeFallbackEngagement as unknown as Record<string, { likes: string[]; comments: Comment[] }>,
     };
   }
   // Node runtime：fs 读文件（开发时改 JSON 立刻热更新，无需重新编译）

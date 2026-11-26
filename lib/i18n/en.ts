@@ -134,6 +134,11 @@ const en: Record<string, string> = {
   "video.publishDate": "Published: {date}",
   "video.related": "Related Videos · Recommended",
   "video.notFound": "Video Not Found",
+  "video.likeThis": "Like this kind of content",
+  "video.dislikeThis": "Not interested",
+  "video.share": "Share this video",
+  "video.recommend": "Recommended videos",
+  "video.linkCopied": "Link copied",
 
   "works.title": "Works",
   "works.desc": "Brion's portfolio: video tutorials and original articles.",
@@ -233,6 +238,8 @@ const en: Record<string, string> = {
 
   "sidebar.title": "Categories",
   "sidebar.all": "All",
+  "sidebar.searchPlaceholder": "Search recommendations...",
+  "sidebar.searchNoResults": "No matching recommendations",
 
   "card.article": "Article",
   "card.video": "Video",

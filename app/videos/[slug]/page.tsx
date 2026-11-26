@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SmartVideoPlayer from "@/components/SmartVideoPlayer";
-import VideoCard from "@/components/VideoCard";
 import EngagementBar from "@/components/EngagementBar";
+import ActionBar from "@/components/ActionBar";
+import RecommendedArticles, { type RecommendItem } from "@/components/RecommendedArticles";
 import { getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
@@ -47,7 +48,13 @@ export default async function VideoDetailPage({
   const video = await getVideoByIdAsync(decodeURIComponent(slug));
   if (!video) notFound();
 
-  const related = await getRelatedVideosAsync(video.id, 3);
+  const related = await getRelatedVideosAsync(video.id, 5);
+  const recommended: RecommendItem[] = related.map((v) => ({
+    href: `/videos/${v.id}`,
+    title: v.title,
+    coverImage: v.coverImage,
+    date: v.date,
+  }));
 
   return (
     <div className="py-2 sm:py-0">
@@ -55,36 +62,41 @@ export default async function VideoDetailPage({
         {t("video.back")}
       </Link>
 
-      <div className="mt-4 sm:mt-6">
-        <SmartVideoPlayer video={video} />
-      </div>
+      {/* 左侧悬浮操作栏 */}
+      <ActionBar
+        workId={video.id}
+        sharePath={`/videos/${video.id}`}
+        title={video.title}
+        kind="video"
+      />
 
-      <div className="mt-4 sm:mt-6 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">
-        <h1 className="text-lg sm:text-2xl font-bold text-gray-900 leading-snug">
-          {video.title}
-        </h1>
-        <p className="text-gray-600 mt-2 sm:mt-3 leading-relaxed text-sm sm:text-base">
-          {video.description}
-        </p>
-        <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4">
-          {t("video.publishDate", { date: video.date })}
-        </p>
-      </div>
+      <div className="mt-4 sm:mt-6 max-w-6xl mx-auto px-4 sm:px-6 relative xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
+        {/* 主内容列 */}
+        <div className="min-w-0">
+          <SmartVideoPlayer video={video} />
 
-      {related.length > 0 && (
-        <section className="mt-8 sm:mt-12">
-          <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-3 sm:mb-5">
-            {t("video.related")}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {related.map((v) => (
-              <VideoCard key={v.id} video={v} />
-            ))}
+          <div className="mt-4 sm:mt-6 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">
+            <h1 className="text-lg sm:text-2xl font-bold text-gray-900 leading-snug">
+              {video.title}
+            </h1>
+            <p className="text-gray-600 mt-2 sm:mt-3 leading-relaxed text-sm sm:text-base">
+              {video.description}
+            </p>
+            <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4">
+              {t("video.publishDate", { date: video.date })}
+            </p>
           </div>
-        </section>
-      )}
 
-      <EngagementBar workId={video.id} />
+          <EngagementBar workId={video.id} />
+        </div>
+
+        {/* 右侧推荐影片栏 */}
+        <aside className="hidden xl:block">
+          <div className="sticky top-24">
+            <RecommendedArticles items={recommended} heading={t("video.recommend")} searchHref="/works?type=video" />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
