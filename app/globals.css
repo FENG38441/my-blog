@@ -3,9 +3,7 @@
 @tailwind utilities;
 
 /* ============================================
-   全局 CSS 重置：统一盒子模型，减少浏览器渲染差异
-   （Tailwind Preflight 已含 box-sizing，此处显式声明兜底，
-    防止全局元素意外撑宽页面）
+   全局 CSS 重置
    ============================================ */
 *,
 *::before,
@@ -21,7 +19,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 媒体元素不超出容器宽度 */
 img,
 video,
 canvas,
@@ -30,20 +27,71 @@ iframe {
   max-width: 100%;
 }
 
+/* ============================================
+   主题色映射：把 Tailwind 默认类映射到 CSS 变量
+   这样组件里用 bg-white / dark:bg-gray-800 就能自动吃到变量值
+   ============================================ */
+
+/* ---- 亮色（Tailwind 默认）---- */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  background-color: #f8fafc;
-  color: #1f2937;
+  background-color: var(--tw-bg-page, #F8FAFC);
+  color: var(--tw-text-primary, #0F172A);
   overflow-x: hidden;
 }
 
+/* 全局 Tailwind 类 → CSS 变量映射（仅在 dark 时生效） */
 .dark body {
-  background-color: #030712;
-  color: #d1d5db;
+  background-color: var(--tw-bg-page);
+  color: var(--tw-text-primary);
 }
 
-/* 移动端安全区域适配 */
+/* 导航栏 / Footer 暗色 */
+.dark .bg-gray-900 { background-color: var(--tw-bg-surface) !important; }
+
+/* 卡片 / 弹窗 —— 这是最关键的！确保比背景亮一层 */
+.dark .bg-white { background-color: var(--tw-bg-card) !important; }
+.dark .bg-gray-800 { background-color: var(--tw-bg-card) !important; }
+
+/* 次级容器 / hover 态 */
+.dark .bg-gray-700,
+.dark .hover\:bg-gray-700:hover,
+.dark .hover\:bg-gray-800:hover {
+  background-color: var(--tw-bg-hover) !important;
+}
+.dark .bg-gray-100 { background-color: var(--tw-bg-hover) !important; }
+
+/* 边框统一 */
+.dark .border-gray-200,
+.dark .border-gray-300,
+.dark .border-gray-600,
+.dark .border-gray-700,
+.dark .border-gray-800 {
+  border-color: var(--tw-border) !important;
+}
+
+/* 文字层级 */
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-gray-700,
+.dark .text-gray-100,
+.dark .text-gray-200 {
+  color: var(--tw-text-primary) !important;
+}
+.dark .text-gray-600,
+.dark .text-gray-500,
+.dark .text-gray-400,
+.dark .text-gray-300 {
+  color: var(--tw-text-secondary) !important;
+}
+
+/* 侧边栏 / 弹层内 hover */
+.dark .hover\:bg-gray-600:hover { background-color: var(--tw-bg-hover) !important; }
+
+/* ============================================
+   移动端安全区域
+   ============================================ */
 @supports (padding: max(0px)) {
   body {
     padding-left: env(safe-area-inset-left);
@@ -57,7 +105,6 @@ body {
   button {
     -webkit-tap-highlight-color: rgba(37, 99, 235, 0.15);
   }
-  /* 移动端禁止 hover 动效导致的卡顿 */
   a.block.p-4.bg-white.border:hover,
   .resource-card:hover,
   .card:hover,
@@ -66,7 +113,7 @@ body {
   a.block.bg-white.rounded-xl.shadow:hover,
   a.group.block.bg-white.rounded-lg.shadow:hover {
     transform: none;
-    box-shadow: 0 4px 12px -4px rgba(79, 140, 255, 0.2);
+    box-shadow: var(--tw-shadow-card-hover);
   }
   button:hover,
   .btn:hover,
@@ -79,7 +126,9 @@ body {
   }
 }
 
-/* 让 MDX 内容有基础排版 */
+/* ============================================
+   MDX 内容排版
+   ============================================ */
 .prose-mdx h1 {
   font-size: clamp(1.5rem, 4vw, 1.8rem);
   font-weight: 800;
@@ -110,19 +159,19 @@ body {
   line-height: 1.7;
 }
 .prose-mdx code {
-  background: #f1f5f9;
+  background: var(--tw-bg-hover, #F1F5F9);
   padding: 0.1rem 0.35rem;
   border-radius: 0.25rem;
   font-size: 0.85em;
   word-break: break-word;
 }
 .prose-mdx pre {
-  background: #f8fafc;
+  background: var(--tw-bg-hover, #F8FAFC);
   padding: 0.875rem;
   border-radius: 0.5rem;
   overflow-x: auto;
   margin: 1rem 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--tw-border);
   -webkit-overflow-scrolling: touch;
 }
 .prose-mdx pre code {
@@ -146,11 +195,11 @@ body {
   margin: 0.75rem 0;
 }
 .prose-mdx blockquote {
-  border-left: 4px solid #e2e8f0;
+  border-left: 4px solid var(--tw-border);
   padding: 0.5rem 1rem;
-  color: #64748b;
+  color: var(--tw-text-secondary);
   margin: 1rem 0;
-  background: #f8fafc;
+  background: var(--tw-bg-hover);
   border-radius: 0 0.375rem 0.375rem 0;
 }
 .prose-mdx img {
@@ -159,23 +208,18 @@ body {
   border-radius: 0.5rem;
 }
 .prose-mdx a {
-  color: #2f6df6;
+  color: var(--tw-primary);
   text-decoration: underline;
   word-break: break-word;
 }
 .prose-mdx hr {
   border: none;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--tw-border);
   margin: 1.5rem 0;
 }
-.prose-mdx strong {
-  font-weight: 700;
-}
-.prose-mdx em {
-  font-style: italic;
-}
+.prose-mdx strong { font-weight: 700; }
+.prose-mdx em { font-style: italic; }
 
-/* MDX 移动端调整 */
 @media (max-width: 640px) {
   .prose-mdx pre {
     padding: 0.75rem;
@@ -188,9 +232,9 @@ body {
   }
 }
 
-/* ============================================================
+/* ============================================
    区块滚动入场
-   ============================================================ */
+   ============================================ */
 .reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -201,233 +245,126 @@ body {
   transform: none;
 }
 
-/* ============================================================
-   全局平滑滚动
-   ============================================================ */
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
-/* ============================================================
-   卡片悬停动效
-   ============================================================ */
-/* 资源工具卡片 */
+/* ============================================
+   卡片 / 按钮 动效
+   ============================================ */
 a.block.p-4.bg-white.border,
 .resource-card,
 .card,
-.tool-card {
+.tool-card,
+a.block.bg-white.rounded-lg.shadow,
+a.block.bg-white.rounded-xl.shadow,
+a.group.block.bg-white.rounded-lg.shadow {
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  border: 1px solid var(--tw-border);
+  box-shadow: var(--tw-shadow-card);
 }
 
 a.block.p-4.bg-white.border:hover,
 .resource-card:hover,
 .card:hover,
-.tool-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 24px -8px rgba(79, 140, 255, 0.25);
-  border-color: #4f8cff !important;
-}
-
-/* 文章/视频作品卡片 */
-a.block.bg-white.rounded-lg.shadow,
-a.block.bg-white.rounded-xl.shadow,
-a.group.block.bg-white.rounded-lg.shadow {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border: 1px solid transparent;
-}
-
+.tool-card:hover,
 a.block.bg-white.rounded-lg.shadow:hover,
 a.block.bg-white.rounded-xl.shadow:hover,
 a.group.block.bg-white.rounded-lg.shadow:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 24px -8px rgba(79, 140, 255, 0.25);
-  border-color: #4f8cff;
+  box-shadow: var(--tw-shadow-card-hover);
+  border-color: var(--tw-primary);
 }
 
-/* ============================================================
-   按钮悬停动效
-   ============================================================ */
-button,
-.btn,
-.button {
+button, .btn, .button {
   transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease;
 }
-
-button:hover,
-.btn:hover,
-.button:hover {
+button:hover, .btn:hover, .button:hover {
   transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
-/* ============================================================
-   头像呼吸发光动画
-   ============================================================ */
-.avatar,
-.profile-img {
+/* ============================================
+   头像呼吸发光
+   ============================================ */
+.avatar, .profile-img {
   animation: avatarGlow 2.5s ease-in-out infinite;
 }
-
 @keyframes avatarGlow {
   0%, 100% {
-    box-shadow: 0 0 0 5px rgba(79, 140, 255, 0.15),
-                0 0 16px rgba(79, 140, 255, 0.25);
+    box-shadow: 0 0 0 5px rgba(79, 140, 255, 0.15), 0 0 16px rgba(79, 140, 255, 0.25);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(79, 140, 255, 0.08),
-                0 0 26px rgba(79, 140, 255, 0.45);
+    box-shadow: 0 0 0 8px rgba(79, 140, 255, 0.08), 0 0 26px rgba(79, 140, 255, 0.45);
   }
 }
 
-/* ============================================================
-   导航链接悬停动效
-   ============================================================ */
-nav a,
-.nav-link {
+/* 导航链接 */
+nav a, .nav-link {
   transition: color 0.3s ease, transform 0.3s ease;
 }
-
-nav a:hover,
-.nav-link:hover {
-  color: #4f8cff !important;
+nav a:hover, .nav-link:hover {
+  color: var(--tw-primary);
   transform: translateY(-1px);
 }
 
-/* ============================================================
-   首页半透明导航（覆盖在 3D 地球上）
-   - 背景与模糊放在 ::before 上，避免 backdrop-filter 把 header
-     变成 fixed 子元素（移动端全屏菜单）的包含块
-   - 仅首页未滚动过 hero 时启用（见 Navbar.tsx）
-   ============================================================ */
-.hero-nav {
-  background: transparent;
-}
-
+/* Hero 导航毛玻璃 */
+.hero-nav { background: transparent; }
 .hero-nav::before {
   content: "";
   position: absolute;
-  /* 向下延伸一段，让毛玻璃与白底在导航外自然溶解，消除底边硬线 */
   inset: 0 0 -28px 0;
   z-index: -1;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(255, 255, 255, 0.32) 68%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(180deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.32) 68%, rgba(255,255,255,0) 100%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 0%,
-    #000 calc(100% - 28px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    #000 0%,
-    #000 calc(100% - 28px),
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
   pointer-events: none;
 }
-
-/* 顶层导航文字改深蓝（浅色天空底）；下拉面板等深层内容保持原配色不受影响 */
-.hero-nav nav > a,
-.hero-nav nav > button,
-.hero-nav nav > div > a,
-.hero-nav nav > div > button,
-.hero-nav nav > div > div > a,
-.hero-nav nav > div > div > button {
+.hero-nav nav > a, .hero-nav nav > button,
+.hero-nav nav > div > a, .hero-nav nav > div > button,
+.hero-nav nav > div > div > a, .hero-nav nav > div > div > button {
   color: #0b3a5e !important;
 }
-
-.hero-nav nav > a:hover,
-.hero-nav nav > button:hover,
-.hero-nav nav > div > a:hover,
-.hero-nav nav > div > button:hover,
-.hero-nav nav > div > div > a:hover,
-.hero-nav nav > div > div > button:hover {
+.hero-nav nav > a:hover, .hero-nav nav > button:hover,
+.hero-nav nav > div > a:hover, .hero-nav nav > div > button:hover,
+.hero-nav nav > div > div > a:hover, .hero-nav nav > div > div > button:hover {
   color: #0284c7 !important;
   transform: none;
 }
 
-/* 首页 hero 全屏出血用 100vw 会把纵向滚动条宽度算进去（100vw > body 可用宽），
-   产生约 8px 横向溢出 → 视口底部出现横向滚动条。
-   - html 上的 overflow 才会传播到视口（Chrome 中 body 的 clip 不传播）
-   - 先写 hidden 作旧浏览器回退，再以 clip 覆盖（clip 不创建滚动容器） */
-html,
-body {
-  overflow-x: hidden;
-  overflow-x: clip;
-}
+/* 全局滚动条隐藏 */
+html, body { overflow-x: hidden; overflow-x: clip; }
 
-
-
-/* ============================================================
-   暗色模式 - 资源工具图标规范
-   ============================================================
-   图标规格：
-   - 容器尺寸：40×40px (w-10 h-10)
-   - 图标尺寸：22×22px (BrandIcon / react-icons)
-   - Favicon：20×20px (w-5 h-5)
-   - 格式：SVG（品牌）、PNG（favicon 32px Google API）
-   - 圆角：8px (rounded-lg)
-   - 安全间距：图标相对容器居中，容器 margin 不变
-   - 最小显示尺寸：请勿缩小图标至 16px 以下
-   - 颜色：使用品牌官方色值 (hex from simple-icons)
-   - 禁止：✅ 禁止用 CSS filter 改变品牌色
-           ✅ 禁止将官方品牌图标改为单色灰度
-           ✅ 禁止修改 SVG viewBox 比例
-   ============================================================ */
-
-/* ============================================================
-   通用工具类
-   ============================================================ */
-
-/* 隐藏滚动条（横滑 tab 用） */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* 移动端通用：按钮与链接最小触控区域 44px（可按需叠加） */
-@media (max-width: 767px) {
-  button,
-  .btn,
-  [role="button"],
-  input[type="submit"],
-  input[type="button"] {
-    min-height: 44px;
-  }
-  textarea,
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="search"],
-  input[type="date"],
-  select {
-    min-height: 44px;
-    font-size: 16px; /* iOS Safari 防放大 */
-  }
-}
-
-/* 禁止iOS Safari在横屏时自动放大字体 */
-body {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+/* 暗色 hero 导航也要毛玻璃 */
+.dark .hero-nav::before {
+  background: linear-gradient(180deg, rgba(20,20,20,0.85) 0%, rgba(20,20,20,0.5) 68%, rgba(20,20,20,0) 100%);
 }
 
 /* ============================================
-   全局主容器：内容封顶 1200px 居中，背景仍可全屏
-   - width: min(100%, 1200px)  窄屏铺满、宽屏封顶 1200px 居中
-   - padding-inline: max(16px, 3vw)  弹性边距，最小 16px
-   仅约束内容层（正文/卡片/导航/表单），
-   页面背景、渐变、全屏色块不受影响
+   暗色模式规范
    ============================================ */
+/* 图标规格：40×40 容器 / 22×22 图标 / 8px 圆角 / 品牌官方色值 */
+
+/* 通用工具 */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 移动端触控区域 44px */
+@media (max-width: 767px) {
+  button, .btn, [role="button"], input[type="submit"], input[type="button"] {
+    min-height: 44px;
+  }
+  textarea, input[type="text"], input[type="email"], input[type="password"],
+  input[type="search"], input[type="date"], select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* iOS Safari 防放大 */
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* 全局主容器 */
 .page-container {
   width: min(100%, 1200px);
   margin-left: auto;
