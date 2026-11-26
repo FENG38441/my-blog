@@ -121,7 +121,7 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
   const btnTextColor = { color: "var(--tw-text-primary)" } as const;
 
   return (
-    <div className="hidden xl:flex absolute -left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
+    <div className="flex absolute left-4 md:left-5 xl:-left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
       {toast && (
         <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-black/80 text-white text-xs px-2.5 py-1.5">
           {toast}
