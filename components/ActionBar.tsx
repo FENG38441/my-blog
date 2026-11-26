@@ -115,7 +115,10 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
   const btnBase =
     "relative w-12 h-12 rounded-xl flex items-center justify-center border transition-colors " +
     "bg-white dark:bg-[#2C2C2C] border-gray-200 dark:border-[#3B3B3B] " +
-    "text-gray-600 dark:text-[#E8E8E8] hover:bg-gray-50 dark:hover:bg-[#383838]";
+    "hover:bg-gray-50 dark:hover:bg-[#383838]";
+
+  // globals.css 覆盖了 .dark .text-gray-* 用 !important，这里用 inline style 保证颜色可控
+  const btnTextColor = { color: "var(--tw-text-primary)" } as const;
 
   return (
     <div className="hidden xl:flex absolute -left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
@@ -131,6 +134,7 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
         onClick={toggleLike}
         aria-label={t(`${prefix}.likeThis`)}
         title={t(`${prefix}.likeThis`)}
+        style={btnTextColor}
         className={`${btnBase} ${liked ? "!text-primary !border-primary" : ""}`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -150,6 +154,7 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
         onClick={toggleDislike}
         aria-label={t(`${prefix}.dislikeThis`)}
         title={t(`${prefix}.dislikeThis`)}
+        style={btnTextColor}
         className={`${btnBase} ${disliked ? "!text-primary !border-primary" : ""}`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill={disliked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -164,6 +169,7 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
         onClick={share}
         aria-label={t(`${prefix}.share`)}
         title={t(`${prefix}.share`)}
+        style={btnTextColor}
         className={btnBase}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
