@@ -146,6 +146,11 @@ const hk: Record<string, string> = {
   "works.desc": "Brion 嘅作品集：教學影片同埋原創文章。",
   "articles.title": "文章",
   "articles.notFound": "搵唔到文章",
+  "articles.likeThis": "鍾意呢類內容",
+  "articles.dislikeThis": "唔鍾意呢類內容",
+  "articles.share": "分享呢篇文章",
+  "articles.recommend": "推薦文章",
+  "articles.linkCopied": "連結已複製",
   "workvideos.title": "影片作品",
 
   // 发布页

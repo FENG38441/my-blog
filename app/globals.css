@@ -28,6 +28,43 @@ iframe {
 }
 
 /* ============================================
+   主题色令牌（CSS 变量）
+   亮色 = :root，暗色 = .dark 覆盖
+   ============================================ */
+:root {
+  --tw-bg-page:     #F8FAFC;
+  --tw-bg-surface:  #FFFFFF;
+  --tw-bg-card:     #FFFFFF;
+  --tw-bg-hover:    #F1F5F9;
+  --tw-bg-muted:    #F8FAFC;
+  --tw-text-primary:   #0F172A;
+  --tw-text-secondary: #475569;
+  --tw-text-muted:     #94A3B8;
+  --tw-border:      #E2E8F0;
+  --tw-border-subtle: #F1F5F9;
+  --tw-primary:     #2563EB;
+  --tw-shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --tw-shadow-card-hover: 0 8px 24px -8px rgba(37,99,235,0.2);
+}
+
+/* 暗色 — 参考图实测色值（#242424 / #1F1F1F / #2C2C2C / #3B3B3B） */
+.dark {
+  --tw-bg-page:     #242424;
+  --tw-bg-surface:  #242424;
+  --tw-bg-card:     #1F1F1F;
+  --tw-bg-hover:    #2C2C2C;
+  --tw-bg-muted:    #2C2C2C;
+  --tw-text-primary:   #F5F5F5;
+  --tw-text-secondary: #ADADAD;
+  --tw-text-muted:     #8A8A8A;
+  --tw-border:      #3B3B3B;
+  --tw-border-subtle: #303030;
+  --tw-primary:     #2563EB;
+  --tw-shadow-card: 0 1px 2px rgba(0,0,0,0.4);
+  --tw-shadow-card-hover: 0 8px 24px -8px rgba(0,0,0,0.6);
+}
+
+/* ============================================
    主题色映射：把 Tailwind 默认类映射到 CSS 变量
    这样组件里用 bg-white / dark:bg-gray-800 就能自动吃到变量值
    ============================================ */
@@ -47,47 +84,63 @@ body {
   color: var(--tw-text-primary);
 }
 
-/* 导航栏 / Footer 暗色 */
+/* 关键：同时匹配 .dark:xxx 变体类 与 普通类，否则暗色值不生效 */
+
+/* 页面底 / 导航栏 / Footer */
+.dark .dark\:bg-gray-950,
+.dark .bg-gray-950 { background-color: var(--tw-bg-page) !important; }
+.dark .dark\:bg-gray-900,
 .dark .bg-gray-900 { background-color: var(--tw-bg-surface) !important; }
 
-/* 卡片 / 弹窗 —— 这是最关键的！确保比背景亮一层 */
+/* 卡片 / 弹窗 / 面板 —— 比背景亮一层 */
+.dark .dark\:bg-gray-800,
+.dark .bg-gray-800,
 .dark .bg-white { background-color: var(--tw-bg-card) !important; }
-.dark .bg-gray-800 { background-color: var(--tw-bg-card) !important; }
 
-/* 次级容器 / hover 态 */
+/* 次级容器 */
+.dark .dark\:bg-gray-700,
 .dark .bg-gray-700,
-.dark .hover\:bg-gray-700:hover,
-.dark .hover\:bg-gray-800:hover {
-  background-color: var(--tw-bg-hover) !important;
-}
 .dark .bg-gray-100 { background-color: var(--tw-bg-hover) !important; }
 
+/* hover 态 */
+.dark .dark\:hover\:bg-gray-800:hover,
+.dark .dark\:hover\:bg-gray-700:hover,
+.dark .dark\:hover\:bg-gray-600:hover,
+.dark .hover\:bg-gray-800:hover,
+.dark .hover\:bg-gray-700:hover,
+.dark .hover\:bg-gray-600:hover,
+.dark .hover\:bg-gray-100:hover,
+.dark .hover\:bg-gray-50:hover { background-color: var(--tw-bg-hover) !important; }
+
 /* 边框统一 */
-.dark .border-gray-200,
-.dark .border-gray-300,
-.dark .border-gray-600,
-.dark .border-gray-700,
-.dark .border-gray-800 {
+.dark .dark\:border-gray-900, .dark .border-gray-900,
+.dark .dark\:border-gray-800, .dark .border-gray-800,
+.dark .dark\:border-gray-700, .dark .border-gray-700,
+.dark .dark\:border-gray-600, .dark .border-gray-600,
+.dark .dark\:border-gray-500, .dark .border-gray-500,
+.dark .dark\:border-gray-400, .dark .border-gray-400,
+.dark .dark\:border-gray-300, .dark .border-gray-300,
+.dark .dark\:border-gray-200, .dark .border-gray-200,
+.dark .dark\:border-gray-100, .dark .border-gray-100 {
   border-color: var(--tw-border) !important;
 }
 
-/* 文字层级 */
-.dark .text-gray-900,
-.dark .text-gray-800,
-.dark .text-gray-700,
-.dark .text-gray-100,
-.dark .text-gray-200 {
+/* 主文字层级 */
+.dark .dark\:text-gray-900, .dark .text-gray-900,
+.dark .dark\:text-gray-800, .dark .text-gray-800,
+.dark .dark\:text-gray-700, .dark .text-gray-700,
+.dark .dark\:text-gray-200, .dark .text-gray-200,
+.dark .dark\:text-gray-100, .dark .text-gray-100 {
   color: var(--tw-text-primary) !important;
 }
-.dark .text-gray-600,
-.dark .text-gray-500,
-.dark .text-gray-400,
-.dark .text-gray-300 {
+
+/* 次文字层级 */
+.dark .dark\:text-gray-600, .dark .text-gray-600,
+.dark .dark\:text-gray-500, .dark .text-gray-500,
+.dark .dark\:text-gray-400, .dark .text-gray-400,
+.dark .dark\:text-gray-300, .dark .text-gray-300 {
   color: var(--tw-text-secondary) !important;
 }
-
-/* 侧边栏 / 弹层内 hover */
-.dark .hover\:bg-gray-600:hover { background-color: var(--tw-bg-hover) !important; }
 
 /* ============================================
    移动端安全区域

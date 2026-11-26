@@ -139,6 +139,11 @@ const en: Record<string, string> = {
   "works.desc": "Brion's portfolio: video tutorials and original articles.",
   "articles.title": "Articles",
   "articles.notFound": "Article Not Found",
+  "articles.likeThis": "Like this kind of content",
+  "articles.dislikeThis": "Not interested",
+  "articles.share": "Share this article",
+  "articles.recommend": "Recommended",
+  "articles.linkCopied": "Link copied",
   "workvideos.title": "Video Works",
 
   "publish.title": "Publish",

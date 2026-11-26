@@ -146,6 +146,11 @@ const zh: Record<string, string> = {
   "works.desc": "Brion 的作品集：视频教程与原创文章。",
   "articles.title": "文章",
   "articles.notFound": "文章未找到",
+  "articles.likeThis": "喜欢此类内容",
+  "articles.dislikeThis": "不喜欢此类内容",
+  "articles.share": "分享此文章",
+  "articles.recommend": "推荐文章",
+  "articles.linkCopied": "链接已复制",
   "workvideos.title": "视频作品",
 
   // 发布页

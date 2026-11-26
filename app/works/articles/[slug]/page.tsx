@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCreatorArticleBySlugAsync } from "@/lib/data";
+import { getCreatorArticleBySlugAsync, getCreatorArticlesAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
+import ArticleActionBar from "@/components/ArticleActionBar";
+import RecommendedArticles, { type RecommendItem } from "@/components/RecommendedArticles";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { extractMarkdownImageUrls, getImageDims } from "@/lib/imageMeta";
@@ -65,6 +67,26 @@ export default async function ArticlePage({ params }: Props) {
   const imageDims = await getImageDims(extractMarkdownImageUrls(bodySource));
   const author = await getAuthorProfile();
 
+  // 推荐：同分类优先，其次最新，排除当前文章
+  const allArticles = await getCreatorArticlesAsync();
+  const recommended: RecommendItem[] = allArticles
+    .filter((a) => a.slug !== slug)
+    .sort((a, b) => {
+      const aSame = a.category === article.category ? 1 : 0;
+      const bSame = b.category === article.category ? 1 : 0;
+      if (aSame !== bSame) return bSame - aSame;
+      return (b.date ?? "").localeCompare(a.date ?? "");
+    })
+    .slice(0, 5)
+    .map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      coverImage: a.coverImage,
+      date: a.date,
+    }));
+
+  const t = await getT();
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -85,56 +107,78 @@ export default async function ArticlePage({ params }: Props) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
-          {author.avatar && (
-            <Image
-              src={author.avatar}
-              alt={author.name}
-              width={36}
-              height={36}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-1 ring-gray-200 dark:ring-gray-700"
-            />
-          )}
-          <div className="text-xs sm:text-sm text-gray-500">
-            <span className="font-medium text-gray-700 dark:text-gray-300">
-              {author.name}
-            </span>
-            <span className="mx-1.5">·</span>
-            <span>{article.date}</span>
-          </div>
-        </div>
-        <h1 className="text-xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight">
-          {article.title}
-        </h1>
-      </div>
-      <div className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gray-100 max-w-4xl mx-auto">
-        <Image
-          src={coverSrc}
-          alt={article.title}
-          fill
-          unoptimized
-          className="w-full h-full object-cover"
-          sizes="(max-width: 896px) 100vw, 896px"
-          priority
-        />
-      </div>
-      <div className="mt-6 sm:mt-8 max-w-4xl mx-auto">
-        {(article.tags ?? []).length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6 sm:mb-8">
-            {(article.tags ?? []).map((tag) => (
-              <span
-                key={tag}
-                className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded"
-              >
-                {tag}
+
+      {/* 左侧悬浮操作栏 */}
+      <ArticleActionBar workId={article.id} slug={slug} title={article.title} />
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
+        {/* 主内容列 */}
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
+            {author.avatar && (
+              <Image
+                src={
+                  author.avatar.includes("googleusercontent.com")
+                    ? "/logo.png"
+                    : author.avatar
+                }
+                alt={author.name}
+                width={36}
+                height={36}
+                unoptimized
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-1 ring-gray-200 dark:ring-gray-700"
+              />
+            )}
+            <div className="text-xs sm:text-sm text-gray-500">
+              <span className="font-medium text-gray-700 dark:text-gray-300">
+                {author.name}
               </span>
-            ))}
+              <span className="mx-1.5">·</span>
+              <span>{article.date}</span>
+            </div>
           </div>
-        )}
-        <MdxContent source={bodySource} dims={imageDims} />
+          <h1 className="text-xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight">
+            {article.title}
+          </h1>
+
+          <div className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gray-100">
+            <Image
+              src={coverSrc}
+              alt={article.title}
+              fill
+              unoptimized
+              className="w-full h-full object-cover"
+              sizes="(max-width: 896px) 100vw, 896px"
+              priority
+            />
+          </div>
+
+          <div className="mt-6 sm:mt-8">
+            {(article.tags ?? []).length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-6 sm:mb-8">
+                {(article.tags ?? []).map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+            <MdxContent source={bodySource} dims={imageDims} />
+          </div>
+
+          <EngagementBar workId={article.id} />
+        </div>
+
+        {/* 右侧推荐栏 */}
+        <aside className="hidden xl:block">
+          <div className="sticky top-24">
+            <RecommendedArticles items={recommended} heading={t("articles.recommend")} />
+          </div>
+        </aside>
       </div>
-      <EngagementBar workId={article.id} />
     </article>
   );
 }
