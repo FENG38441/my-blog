@@ -70,6 +70,7 @@ const zh: Record<string, string> = {
   "footer.x": "X",
   "footer.youtube": "YouTube",
   "footer.kuaishou": "快手",
+  "footer.aboutUs": "法律条款与服务说明",
 
   // 资源工具
   "resources.title": "资源工具",
@@ -470,6 +471,182 @@ const zh: Record<string, string> = {
   "nav.openMenu": "打开菜单",
   "contact.submitFail": "提交失败",
   "contact.submitFailRetry": "提交失败，请稍后重试",
+
+  // 法律页面（服务条款 / 服务说明 / 隐私政策）
+  "legal.lastUpdated": "最后更新",
+  "legal.title": "法律条款与服务说明",
+
+  // === 服务条款 ===
+  "legal.terms.link": "服务条款",
+  "legal.terms.title": "用户服务条款",
+  "legal.terms.sections.preamble.title": "前言",
+  "legal.terms.sections.preamble.body": "欢迎使用精神小伙部落网站（以下简称「本网站」）。本条款是您（以下简称「用户」）与本网站运营者之间关于使用本网站各项服务所订立的协议。请您在使用前仔细阅读本条款的全部内容。一旦您注册、登录、访问或使用本网站的任何服务，即表示您已充分阅读、理解并同意接受本条款的全部约束。",
+
+  "legal.terms.sections.service.title": "服务范围",
+  "legal.terms.sections.service.body": "本网站为用户提供视频作品浏览、文章阅读、留言咨询、私信交流等在线内容服务，同时提供 VPS 部署、Cloudflare 全栈开发、AI 应用定制、视频后期制作、指纹浏览器环境搭建、ComfyUI 私有化部署及报错排查等付费技术咨询与实施服务。本网站有权根据运营需要随时调整、增加或减少服务内容，并将通过站内公告、邮件等方式提前通知用户。",
+
+  "legal.terms.sections.account.title": "账号管理",
+  "legal.terms.sections.account.body": "用户需通过 Gitee 或 GitHub 第三方授权登录本网站，登录后即可发表评论、发送私信、提交留言等。账号安全由用户自行负责：",
+  "legal.terms.sections.account.item1": "用户应妥善保管自己的第三方账号密码，因密码泄露导致的任何损失由用户自行承担；",
+  "legal.terms.sections.account.item2": "不得将自己的登录账号转借、出租、出售或以任何方式提供给第三方使用；",
+  "legal.terms.sections.account.item3": "发现账号被盗用或存在异常登录时，应立即通知本网站运营者采取冻结、排查等安全措施；",
+  "legal.terms.sections.account.item4": "用户可以随时在个人中心注销账号，注销后其发表的评论、留言、私信记录将一并清除，数据无法恢复。",
+
+  "legal.terms.sections.conduct.title": "用户行为规范",
+  "legal.terms.sections.conduct.body": "用户在使用本网站期间，必须遵守中华人民共和国相关法律法规及本条款规定，禁止从事以下行为：",
+  "legal.terms.sections.conduct.item1": "发布、传播、存储违反宪法、法律法规或社会公序良俗的内容，包括但不限于政治敏感信息、淫秽色情、暴力恐怖、赌博诈骗、封建迷信等；",
+  "legal.terms.sections.conduct.item2": "恶意刷单、刷量、刷赞、刷评论，或通过自动化脚本、机器人程序干扰网站正常运营；",
+  "legal.terms.sections.conduct.item3": "使用技术手段攻击、入侵、扫描本网站服务器，或尝试非法获取系统数据；",
+  "legal.terms.sections.conduct.item4": "发布、上传侵犯他人著作权、肖像权、名誉权、隐私权等合法权益的内容；",
+  "legal.terms.sections.conduct.item5": "利用本网站发布商业广告、垃圾信息、传销推广等未经许可的营销内容；",
+  "legal.terms.sections.conduct.item6": "冒充他人身份、捏造事实诽谤他人、煽动对立情绪或实施其它扰乱社区秩序的行为。",
+
+  "legal.terms.sections.content.title": "内容规范",
+  "legal.terms.sections.content.body": "用户在本网站发表的评论、留言、私信等内容应遵守《用户行为规范》，且须为原创或获得授权。本网站运营者有权对用户发布的内容进行审核，对于违反规范的内容有权不发布、删除或屏蔽，且无需事先通知用户。因用户发布违规内容造成的第三方索赔或行政处罚，由用户自行承担全部责任，本网站不承担连带责任。",
+
+  "legal.terms.sections.copyright.title": "知识产权声明",
+  "legal.terms.sections.copyright.body": "本网站所有原创内容，包括但不限于文章、视频、图片、软件代码、页面设计、界面布局等，其知识产权归本网站运营者所有，受《中华人民共和国著作权法》及相关法律法规保护。未经本网站运营者书面许可，任何单位或个人不得以复制、转载、摘抄、镜像、反向工程、反编译、反汇编或其它方式使用本网站内容。用户在本网站发表的原创评论、留言，用户保留著作权，但授予本网站一项免费、非独占、永久、全球范围内的使用权，用于展示、存储、分发及社区运营相关用途。",
+
+  "legal.terms.sections.payment.title": "付费服务条款",
+  "legal.terms.sections.payment.body": "付费技术咨询与实施服务的费用由双方在服务开始前通过书面形式（站内私信、邮件等）协商确定，付费内容、交付标准、服务时限等均以协商结果为准。本网站接受微信、支付宝、银行转账等主流支付方式，款项到账后服务正式启动。付费服务完成后不支持无理由退款，如因本网站原因未能完成约定服务，用户有权要求按未完成比例退还相应费用。具体退款政策详见《服务说明》。",
+
+  "legal.terms.sections.ban.title": "账号封禁与处置",
+  "legal.terms.sections.ban.body": "用户违反本条款任何一项规定的，本网站运营者有权视情节轻重采取以下处置措施：",
+  "legal.terms.sections.ban.item1": "轻度违规：首次违规将通过站内消息或邮件方式发出警告，限期整改；",
+  "legal.terms.sections.ban.item2": "中度违规：在限期内未整改或再次违规的，将临时限制其部分功能（如禁止评论、禁止发帖），限制期限视违规情节决定；",
+  "legal.terms.sections.ban.item3": "严重违规：违反国家法律法规、造成恶劣社会影响或屡次违规且拒不整改的账号，本网站有权永久封禁，不得再次注册使用。",
+
+  "legal.terms.sections.liability.title": "免责声明",
+  "legal.terms.sections.liability.body": "本网站提供的所有内容、建议、教程、服务等均为参考性质，不构成任何形式的承诺或担保。用户因使用本网站内容或付费服务所做的任何决定、采取的任何行动，其结果由用户自行承担。本网站运营者在法律允许的最大范围内，不对以下情况承担责任：因使用本网站信息造成的直接或间接损失；因不可抗力（包括但不限于自然灾害、政府行为、网络中断、服务器故障、第三方服务异常等）导致的服务中断或数据丢失；因用户自身操作失误或违反本条款导致的账号封禁或经济损失。",
+
+  "legal.terms.sections.modify.title": "条款变更",
+  "legal.terms.sections.modify.body": "本网站运营者有权根据业务发展、法律法规变化或运营需要，对本条款进行修订。修订后的条款将在本网站上公布，自公布之日起生效。用户在条款修订后继续使用本网站服务的，视为同意接受修订后条款的全部约束。若用户不同意修订后的条款，应停止使用本网站的所有服务。",
+
+  "legal.terms.sections.dispute.title": "争议解决",
+  "legal.terms.sections.dispute.body": "本条款的订立、执行和解释及争议的解决均应适用中华人民共和国法律。如双方就本条款内容或其执行发生任何争议，应尽量友好协商解决；协商不成时，任何一方均可向本网站运营者所在地有管辖权的人民法院提起诉讼。本网站运营者的住所地位于中华人民共和国广东省深圳市。",
+
+  "legal.terms.sections.contact.title": "联系方式",
+  "legal.terms.sections.contact.body": "如对本条款有任何疑问、意见或建议，请通过以下方式联系我们：电子邮箱 1940905115@qq.com，或使用本网站右下角的浮动联系头像发送私信。我们将在收到您的反馈后 3 个工作日内给予回复。",
+
+  // === 服务说明 ===
+  "legal.service.link": "服务说明",
+  "legal.service.title": "服务说明",
+  "legal.service.sections.overview.title": "服务概述",
+  "legal.service.sections.overview.body": "精神小伙部落致力于为个人开发者、跨境从业者、自媒体创作者及小型团队提供一站式技术咨询与远程实施服务。我们的使命是让复杂的技术变得简单可用，让每一个有想法的人都能快速落地自己的项目。我们的服务覆盖从基础设施搭建到 AI 工作流定制的完整技术栈，所有服务均由拥有多年实战经验的技术专家一对一交付。",
+
+  "legal.service.sections.what.title": "服务内容详细列表",
+  "legal.service.sections.what.body": "以下是我们目前提供的核心服务，每项服务均可单独购买或组合打包：",
+  "legal.service.sections.what.sub1": "VPS / 住宅 IP 部署与配置",
+  "legal.service.sections.what.desc1": "为您的项目精选性价比最优的海外 VPS（Vultr、BandwagonHost、Hetzner、Linode 等）或住宅 IP 代理服务，提供从系统安装（Ubuntu/Debian/CentOS）、基础安全加固（SSH 密钥登录、防火墙配置、fail2ban）、Web 服务部署（Nginx/Apache/Caddy）到 SSL 证书申请与自动续期的完整一条龙服务。",
+  "legal.service.sections.what.sub2": "Cloudflare Workers + D1 全栈开发",
+  "legal.service.sections.what.desc2": "基于 Cloudflare 边缘计算生态，为您构建高性能、零服务器、全球加速的现代 Web 应用。包括 Workers API 开发、D1 关系型数据库设计与迁移、KV/R2 对象存储接入、Workers AI 调用、Pages 静态站点部署与配置优化等全套技术方案。",
+  "legal.service.sections.what.sub3": "AI 应用与开源插件开发",
+  "legal.service.sections.what.desc3": "基于大语言模型（GPT-4o、Claude 3.5 Sonnet、Gemini Pro 等）为您定制智能应用，包括但不限于：企业知识库 RAG 问答助手、自动化内容生成工具、智能客服系统、数据清洗与分析脚本，以及各类开源编辑器、浏览器、VS Code 的实用插件开发。",
+  "legal.service.sections.what.sub4": "Premiere / After Effects 视频后期",
+  "legal.service.sections.what.desc4": "专业视频剪辑与特效制作服务。包括：片头片尾设计、字幕与动效制作、调色与降噪处理、多机位合成、转场与包装特效、短视频竖版适配等。支持 PR、AE、DaVinci Resolve 三种主流剪辑软件，交付格式可根据您的发布平台（YouTube、B 站、抖音、快手）定制优化。",
+  "legal.service.sections.what.sub5": "指纹浏览器环境搭建与配置",
+  "legal.service.sections.what.desc5": "为跨境电商、多账号运营、广告投放等场景搭建安全的指纹浏览器环境。推荐基于 AdsPower、OKX Browser、Antidetect Browser 等主流方案，提供设备指纹定制、IP 代理池对接、浏览器分组管理、自动化脚本集成等一站式配置服务，确保账号安全隔离、降低关联风险。",
+  "legal.service.sections.what.sub6": "ComfyUI 私有化部署与工作流搭建",
+  "legal.service.sections.what.desc6": "在您的本地 Windows / Linux / NVIDIA Jetson 设备或远程 GPU 云服务器上完整部署 ComfyUI，安装 Stable Diffusion / Flux / SDXL 等主流模型、ControlNet 插件套件、自定义节点包，并根据您的业务场景搭建专用工作流（例如：电商产品图生成、短视频关键帧出图、风格化照片处理、室内设计渲染等）。",
+  "legal.service.sections.what.sub7": "导演工作台搭建",
+  "legal.service.sections.what.desc7": "为视频创作者打造一体化的「导演工作台」，整合素材管理、脚本编辑、分镜预览、AI 配音、字幕生成、工程备份等功能模块，让您的创作流程更加高效流畅。支持与 PR、AE、剪映、ComfyUI 等软件的数据互通。",
+  "legal.service.sections.what.sub8": "报错排查与问题解决",
+  "legal.service.sections.what.desc8": "远程协助您排查各类技术报错，包括但不限于：服务器连接失败、应用启动异常、数据库查询错误、API 接口 4xx/5xx、部署发布失败、SSL 证书配置错误、浏览器指纹检测异常、ComfyUI 节点报错等。提供截图诊断、远程 SSH 排查、修复方案实施与验证的完整闭环服务。",
+
+  "legal.service.sections.scope.title": "服务范围说明",
+  "legal.service.sections.scope.body": "每项服务的交付内容包括但不限于以下范围，具体以双方协商的报价单为准：",
+  "legal.service.sections.scope.item1": "环境搭建：操作系统安装、基础软件配置、网络环境调试",
+  "legal.service.sections.scope.item2": "代码部署：项目代码拉取、依赖安装、构建配置、进程守护",
+  "legal.service.sections.scope.item3": "问题排查：错误日志分析、根因定位、修复方案实施与验证",
+  "legal.service.sections.scope.item4": "功能定制：新增功能开发、现有功能优化、第三方接口集成",
+  "legal.service.sections.scope.item5": "文档交付：提供配置文档、操作手册、部署脚本，方便后续维护",
+
+  "legal.service.sections.process.title": "服务流程",
+  "legal.service.sections.process.body": "我们的标准服务流程为：需求沟通（1 个工作日）→ 方案报价（1 个工作日）→ 合同/报价单确认 → 款项支付 → 服务启动 → 进度同步 → 交付验收 → 售后服务。紧急需求可支持加急处理，具体响应时效请在需求沟通阶段确认。",
+
+  "legal.service.sections.deliver.title": "交付标准",
+  "legal.service.sections.deliver.body": "每项服务完成后，我们将向您交付：可正常运行的部署环境或功能代码、详细的配置与操作文档、一次性远程培训（如需）、以及约定的售后服务期限。付费完成 7 个自然日内如有问题，我们提供免费修复；超出 7 日的问题排查按半价计费。",
+
+  "legal.service.sections.fee.title": "收费说明",
+  "legal.service.sections.fee.body": "服务费用根据以下因素综合定价：",
+  "legal.service.sections.fee.item1": "服务类型与复杂度（从 100 元的快速报错排查到数千元的完整项目部署，价格区间差异较大）",
+  "legal.service.sections.fee.item2": "预估工时（按实际耗时计费或按项目总价一口价，两种模式均可选择）",
+  "legal.service.sections.fee.item3": "紧急程度（加急需求按正常报价的 1.5–3 倍收取，具体倍数视紧急程度而定）",
+  "legal.service.sections.fee.item4": "所需采购的第三方资源成本（如服务器、域名、付费 API 调用、商业软件授权等，实报实销或由您自行采购）",
+
+  "legal.service.sections.sla.title": "服务响应时效",
+  "legal.service.sections.sla.body": "工作日（周一至周六）9:00 – 22:00 期间，紧急需求 1 小时内响应，普通需求 4 小时内响应；非工作日及 22:00 之后提交的需求，将在下一个工作日 10:00 前响应。交付时限根据具体服务类型另行约定。",
+
+  "legal.service.sections.quote.title": "如何获取报价",
+  "legal.service.sections.quote.body": "请通过以下任一方式联系我们获取免费报价：发送邮件至 1940905115@qq.com；使用本网站右下角浮动联系头像发送私信；添加微信（请先通过邮件索取微信号）。为了给您提供更精准的报价，请在咨询时尽可能详细地描述您的需求场景、当前遇到的问题、预期达到的效果、可用的预算范围和期望的交付时间。",
+
+  "legal.service.sections.refund.title": "退款政策",
+  "legal.service.sections.refund.body": "付费服务启动后，如因您个人原因中途取消：在服务启动 24 小时内取消的，退还全款的 80%；超过 24 小时但服务进度不足 50% 的，退还已付款的 50%；服务进度超过 50% 的，不予退款。如因本网站原因未能按约定完成服务，我们将根据未完成比例全额退还对应费用。退款将在确认后 7 个工作日内原路返还。",
+
+  "legal.service.sections.warranty.title": "质量保证",
+  "legal.service.sections.warranty.body": "所有付费服务自交付验收合格之日起，提供 14 天免费质保期。质保期内因我们交付内容本身的缺陷或配置错误导致的问题，我们免费修复；因您自行修改配置、使用不当或第三方原因导致的问题，不在质保范围内，但我们仍可为您提供有偿修复服务。",
+
+  "legal.service.sections.contact.title": "联系方式",
+  "legal.service.sections.contact.body": "如需咨询服务内容、获取报价或进行其他商务对接，欢迎通过以下方式联系我们：\n邮箱：1940905115@qq.com\n网站留言：点击首页右下角头像即可发送私信\n工作时间：周一至周六 9:00 – 22:00\n节假日及非工作时间的消息将在下一个工作日处理。",
+
+  // === 隐私政策 ===
+  "legal.privacy.link": "隐私政策",
+  "legal.privacy.title": "隐私政策",
+  "legal.privacy.sections.intro.title": "引言",
+  "legal.privacy.sections.intro.body": "精神小伙部落（以下简称「本网站」）深知个人信息对您的重要性，我们将按照相关法律法规要求，采取相应的安全保护措施，保护您的个人信息安全。本隐私政策旨在向您说明：本网站如何收集、使用、存储和共享您的个人信息；您如何管理您的个人信息；我们采取了哪些安全措施保护您的个人信息；以及您的相关权利和行使方式。在使用本网站之前，请您仔细阅读并充分理解本隐私政策的全部内容。",
+
+  "legal.privacy.sections.collect.title": "我们收集哪些信息",
+  "legal.privacy.sections.collect.body": "我们仅会在以下两种场景中收集您的个人信息，不会收集与服务无关的敏感信息：",
+  "legal.privacy.sections.collect.sub1": "您主动提供的信息",
+  "legal.privacy.sections.collect.item1": "第三方授权登录信息：您通过 Gitee 或 GitHub 登录时，我们会获取您的登录账号、昵称、头像等公开资料，用于在本网站识别您的身份并展示您的个人信息；",
+  "legal.privacy.sections.collect.item2": "留言与私信内容：您在本网站提交留言、发送私信时，我们会收集您填写的昵称、联系方式（选填）和留言正文内容。",
+  "legal.privacy.sections.collect.sub2": "自动收集的访问日志",
+  "legal.privacy.sections.collect.item3": "IP 地址：您访问本网站时的公网 IP 地址，用于安全防护和地域分布统计；",
+  "legal.privacy.sections.collect.item4": "浏览器与设备信息：浏览器类型和版本、操作系统、屏幕分辨率、网络类型等，用于优化页面兼容性；",
+  "legal.privacy.sections.collect.item5": "访问行为数据：页面访问路径、停留时长、点击记录、来源链接等，用于分析用户偏好和改进网站体验。",
+  "legal.privacy.sections.collect.sub3": "Cookie 与本地存储",
+  "legal.privacy.sections.collect.item6": "我们使用必要的 Cookie 来保存您的语言偏好、登录状态和暗色模式设置，这些 Cookie 不会追踪您的个人身份；",
+  "legal.privacy.sections.collect.item7": "您可以通过浏览器设置拒绝或限制 Cookie，但这可能会导致部分功能无法正常使用。",
+
+  "legal.privacy.sections.use.title": "我们如何使用这些信息",
+  "legal.privacy.sections.use.body": "收集的信息仅用于以下目的，不会超出告知范围使用：",
+  "legal.privacy.sections.use.item1": "为您提供服务：验证身份、保存偏好设置、展示您发表的内容；",
+  "legal.privacy.sections.use.item2": "安全防护：识别异常登录、防御恶意攻击、排查违规行为；",
+  "legal.privacy.sections.use.item3": "统计分析：匿名化的访问数据用于了解网站流量和用户偏好，帮助我们优化内容和服务；",
+  "legal.privacy.sections.use.item4": "运营维护：当系统出现故障时，使用日志信息快速定位和修复问题；",
+  "legal.privacy.sections.use.item5": "与您沟通：当您提交留言后，我们会通过您提供的联系方式进行回复。",
+
+  "legal.privacy.sections.share.title": "信息共享与第三方",
+  "legal.privacy.sections.share.body": "我们不会将您的个人信息出售给任何第三方。仅在以下极少数场景下，才可能共享您的信息：安全防护需要时与云服务商（Cloudflare）共享匿名日志以抵御 DDoS 攻击；法律法规要求或司法机关、行政机关依法提出请求时；经您事先明确同意的情况下。我们的技术基础设施托管在 Cloudflare Workers + D1 上，数据存储位于中国大陆境外，但通过 Cloudflare 的全球网络提供访问。我们已与 Cloudflare 签署数据处理协议，确保数据处理符合隐私保护要求。",
+
+  "legal.privacy.sections.cookie.title": "Cookie 的使用说明",
+  "legal.privacy.sections.cookie.body": "本网站使用两类 Cookie：必要 Cookie（必需），用于维护您的登录状态和偏好设置，无法通过浏览器设置禁用；分析 Cookie（可选），用于匿名化的网站访问统计，您可以在浏览器设置中随时禁用。无论禁用与否，您仍然可以正常浏览本网站的公开内容。",
+
+  "legal.privacy.sections.protect.title": "我们如何保护您的数据",
+  "legal.privacy.sections.protect.body": "我们采用行业标准的安全措施保护您的个人信息：",
+  "legal.privacy.sections.protect.item1": "加密传输：全站启用 HTTPS 加密，所有数据传输均经过 TLS 1.3 加密保护；",
+  "legal.privacy.sections.protect.item2": "访问控制：仅运营者本人拥有后台访问权限，数据库连接凭据存储于环境变量中，不会硬编码在代码仓库中；",
+  "legal.privacy.sections.protect.item3": "定期备份：数据库每日自动备份，备份文件加密存储，用于数据灾难恢复；",
+  "legal.privacy.sections.protect.item4": "安全审计：运营者定期审查系统日志和安全记录，及时发现和处置可疑行为。",
+
+  "legal.privacy.sections.retention.title": "数据保留期限",
+  "legal.privacy.sections.retention.body": "我们仅在实现收集目的所必需的最短期限内保留您的个人信息。访问日志保留 90 天，到期后自动清除；您发表的留言、私信、评论在账号存续期间一直保留；账号注销后，所有关联数据将在 30 天内永久删除。法律法规另有规定的除外。",
+
+  "legal.privacy.sections.rights.title": "您的权利",
+  "legal.privacy.sections.rights.body": "根据相关法律法规，您对自己的个人信息享有以下权利：",
+  "legal.privacy.sections.rights.item1": "查阅权：您可以随时查看您的个人资料和在本网站发表的所有内容；",
+  "legal.privacy.sections.rights.item2": "更正权：如发现我们存储的您的个人信息有误，可通过邮件申请更正；",
+  "legal.privacy.sections.rights.item3": "删除权：您可以随时在个人中心注销账号，注销后我们将在规定期限内删除您的个人信息；",
+  "legal.privacy.sections.rights.item4": "撤回同意权：您可以随时通过浏览器设置撤回对 Cookie 的同意，或发邮件要求我们停止处理您的个人信息。",
+
+  "legal.privacy.sections.child.title": "未成年人保护",
+  "legal.privacy.sections.child.body": "本网站不面向未满 14 周岁的未成年人提供服务，我们也不会有意收集未成年人的个人信息。如我们发现违反上述情况，将尽快删除相关信息。",
+
+  "legal.privacy.sections.change.title": "隐私政策的变更",
+  "legal.privacy.sections.change.body": "我们可能根据业务发展、法律法规变化或技术升级等原因修订本隐私政策。修订后的政策将在本网站上公布，重大变更将通过站内公告或邮件方式通知您。您在政策修订后继续使用本网站服务的，视为同意接受修订后政策的全部约束。",
+
+  "legal.privacy.sections.contact.title": "关于本隐私政策的联系",
+  "legal.privacy.sections.contact.body": "如果您对本隐私政策有任何疑问、意见或建议，或需要行使您的个人信息权利，请通过以下方式联系我们：\n电子邮箱：1940905115@qq.com\n我们将在收到您的请求后 15 个自然日内给予回复，并按您的要求处理相关事宜。\n\n本政策自 2026 年 11 月 26 日起生效。",
 };
 
 export default zh;

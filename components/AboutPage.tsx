@@ -2,11 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { getT, getLocale } from "@/lib/i18n-server";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { getVideosAsync, getArticles } from "@/lib/data";
-import {
-  getAllWorkStatsAsync,
-  type WorkStats,
-} from "@/lib/engagement";
 
 /** 技术栈：按语言分组 */
 const TECH_STACK: Record<string, string[]> = {
@@ -64,30 +59,10 @@ const CTA_LABEL: Record<string, string> = {
   en: "Send a message →",
 };
 
-function formatCount(n: number): string {
-  if (n >= 10000) return (n / 10000).toFixed(1) + "w";
-  if (n >= 1000) return (n / 1000).toFixed(1) + "k";
-  return String(n);
-}
-
 export default async function AboutPage() {
   const t = await getT();
   const locale = await getLocale();
   const stack = TECH_STACK[locale] ?? TECH_STACK.zh;
-
-  // 拉站点统计
-  const [videos, articles, stats] = await Promise.all([
-    getVideosAsync(),
-    Promise.resolve(getArticles()),
-    getAllWorkStatsAsync(),
-  ]);
-  const totalViews = (Object.values(stats) as WorkStats[]).reduce(
-    (sum, s) => sum + s.views,
-    0
-  );
-  const videoCount = videos.length;
-  const articleCount = articles.length;
-  const workCount = videoCount + articleCount;
 
   const services = [
     t("about.services.s1"),
@@ -135,40 +110,6 @@ export default async function AboutPage() {
               {t("about.me.desc")}
             </p>
           </div>
-        </div>
-      </section>
-
-      {/* 站点数据 */}
-      <section
-        id="about-stats"
-        aria-labelledby="about-stats-title"
-        className="rounded-lg border border-gray-200 bg-white shadow-sm p-6 sm:p-8 dark:border-gray-700 dark:bg-gray-800"
-      >
-        <h2
-          id="about-stats-title"
-          className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-gray-100"
-        >
-          {t("about.stats.title")}
-        </h2>
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            { label: t("about.stats.works"), value: workCount },
-            { label: t("about.stats.videos"), value: videoCount },
-            { label: t("about.stats.articles"), value: articleCount },
-            { label: t("about.stats.views"), value: totalViews },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="rounded-md bg-gray-50 p-4 text-center dark:bg-gray-700/50"
-            >
-              <div className="text-2xl font-bold text-primary">
-                {formatCount(s.value)}
-              </div>
-              <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                {s.label}
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 

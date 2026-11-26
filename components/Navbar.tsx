@@ -6,6 +6,9 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 import { SITE_NAME } from "@/lib/site";
+import { BrandIcon } from "@/components/BrandIcon";
+
+const GITEE_REPO_URL = "https://gitee.com/dataspac/touliu-canmou";
 
 const links = [
   // 留言联系入口暂时隐藏，需要时恢复此行
@@ -177,51 +180,56 @@ export default function Navbar() {
     <header
       className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 shadow-sm"
     >
-      <nav className="page-container h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center">
-        {/* Logo */}
-        <Link
-          href="/about"
-          onClick={(e) => handleNavClick(e, "/about")}
-          className="col-start-1 row-start-1 justify-self-start text-lg sm:text-xl font-bold text-primary tracking-tight shrink-0"
-        >
-          <Image
-            src="/logo-32.png"
-            alt={SITE_NAME}
-            width={28}
-            height={28}
-            priority
-            className="mr-2 inline-block h-7 w-7 rounded-lg align-middle"
-          />
-          {SITE_NAME}
-        </Link>
-
-        {/* 桌面端导航（居中列） */}
-        <div className="col-start-2 row-start-1 hidden md:flex gap-6 lg:gap-10 text-gray-700 items-center">
-          {/* 产品入口暂时隐藏，需要时恢复此段
-          <Link href="/#product" onClick={(e) => handleNavClick(e, "/#product")} className="hover:text-primary transition-colors">
-            {t("nav.product")}
-          </Link>
-          */}
-
-          <Link href="/works" onClick={(e) => handleNavClick(e, "/works")} className="hover:text-primary transition-colors">
-            {t("nav.works")}
+      <nav className="page-container h-14 sm:h-16 grid grid-cols-[auto_1fr] md:grid-cols-[auto_1fr_auto] items-center gap-2 md:gap-6">
+        {/* Logo + 菜单（同一左列，紧贴一起） */}
+        <div className="col-start-1 row-start-1 flex items-center gap-6 lg:gap-10 shrink-0">
+          <Link
+            href="/about"
+            onClick={(e) => handleNavClick(e, "/about")}
+            className="text-lg sm:text-xl font-bold text-primary tracking-tight shrink-0"
+          >
+            <Image
+              src="/logo-32.png"
+              alt={SITE_NAME}
+              width={28}
+              height={28}
+              priority
+              className="mr-2 inline-block h-7 w-7 rounded-lg align-middle"
+            />
+            {SITE_NAME}
           </Link>
 
-          <Link href="/resources" onClick={(e) => handleNavClick(e, "/resources")} className="hover:text-primary transition-colors">
-            {t("nav.resources")}
-          </Link>
-
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={(e) => handleNavClick(e, l.href)}
-              className="hover:text-primary transition-colors"
-            >
-              {t(l.key)}
+          {/* 桌面端菜单 */}
+          <div className="hidden md:flex gap-6 lg:gap-10 text-gray-700 items-center">
+            {/* 产品入口暂时隐藏，需要时恢复此段
+            <Link href="/#product" onClick={(e) => handleNavClick(e, "/#product")} className="hover:text-primary transition-colors">
+              {t("nav.product")}
             </Link>
-          ))}
+            */}
 
+            <Link href="/works" onClick={(e) => handleNavClick(e, "/works")} className="hover:text-primary transition-colors">
+              {t("nav.works")}
+            </Link>
+
+            <Link href="/resources" onClick={(e) => handleNavClick(e, "/resources")} className="hover:text-primary transition-colors">
+              {t("nav.resources")}
+            </Link>
+
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={(e) => handleNavClick(e, l.href)}
+                className="hover:text-primary transition-colors"
+              >
+                {t(l.key)}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* 桌面端右侧操作区（独立第三列） */}
+        <div className="col-start-3 row-start-1 hidden md:flex justify-self-end items-center gap-2 text-gray-700">
           {/* 登录状态按钮 */}
           {creator ? (
             <>
@@ -332,24 +340,33 @@ export default function Navbar() {
             </Link>
           )}
 
-          {/* 私信入口（登录后显示，带未读红点） */}
-          {visitor && (
-            <Link
-              href="/messages"
-              onClick={(e) => handleNavClick(e, "/messages")}
-              className="relative p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              aria-label={t("nav.messages")}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              {unread > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] leading-4 text-center font-medium">
-                  {unread > 99 ? "99+" : unread}
-                </span>
-              )}
-            </Link>
-          )}
+          {/* 私信入口（始终显示，未登录点击会跳登录） */}
+          <Link
+            href="/messages"
+            onClick={(e) => handleNavClick(e, "/messages")}
+            className="relative p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-label={t("nav.messages")}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            {visitor && unread > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] leading-4 text-center font-medium">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </Link>
+
+          {/* Gitee 开源仓库 */}
+          <a
+            href={GITEE_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-label="Gitee"
+          >
+            <BrandIcon name="SiGitee" size={18} />
+          </a>
 
           {/* 暗色模式切换 */}
           <button
@@ -487,6 +504,17 @@ export default function Navbar() {
                 label={t("nav.about")}
                 onClick={() => go("/about")}
               />
+
+              {/* Gitee 开源仓库（移动端） */}
+              <a
+                href={GITEE_REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="border-t mt-2 pt-3 px-4 flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-primary transition-colors"
+              >
+                <BrandIcon name="SiGitee" size={20} />
+                <span className="text-sm font-medium">Gitee</span>
+              </a>
 
               {/* 暗色模式切换 */}
               <div className="border-t mt-2 pt-3 px-4 flex items-center justify-between">
