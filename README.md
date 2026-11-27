@@ -56,8 +56,8 @@
 | `/about` | 关于我 | 否 | 与首页共用 `components/SiteIntro.tsx`；`canonical` 指向 `/`，故不列入 sitemap（保留为旧链接入口） |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
-| `/videos/[slug]` | 视频详情 | 否 | 播放器 + 描述 + 相关视频 3 条 |
-| `/works/articles/[slug]` | 文章详情 | 否 | MDX 正文 + 标签 + 代码高亮 |
+| `/videos/[slug]` | 视频详情 | 否 | 播放器 + 描述 + 左侧操作按钮（喜欢/不喜欢/分享）+ 右侧推荐栏（含搜索） |
+| `/works/articles/[slug]` | 文章详情 | 否 | MDX 正文 + 标签 + 代码高亮 + 左侧操作按钮 + 右侧推荐栏（含搜索） |
 | `/resources` | 资源工具导航 | 否 | 86 个品牌图标 · 2 大类（海外 / 国内）· 9 子类，图标全部取自各站点官方 favicon |
 | `/contact` | 访客留言 | 否 | 表单 → 邮件通知 + D1 存库 |
 | `/login` | OAuth 登录 | 否 | GitHub / Gitee 双按钮 |
@@ -628,12 +628,15 @@ my-blog/
 ├── components/                       # React 组件
 │   ├── creator/
 │   │   └── CreatorTabs.tsx           #   创作者后台 Tabs 导航（关于页/后台复用）
+│   ├── AboutPage.tsx                 #   关于页（技术栈 / 联系方式）
+│   ├── ActionBar.tsx                 #   详情页左侧操作按钮（喜欢 / 不喜欢 / 分享）
 │   ├── ArticleCard.tsx               #   文章卡片
 │   ├── BrandIcon.tsx                 #   官方品牌图标（simple-icons）
 │   ├── ContactClient.tsx             #   留言表单（客户端提交）
 │   ├── EngagementBar.tsx             #   点赞/评论/浏览操作条
 │   ├── FollowButton.tsx              #   关注 / 取关按钮
 │   ├── FollowSection.tsx             #   关注创作者板块（关于页）
+│   ├── FollowerCharts.tsx            #   粉丝分析图表
 │   ├── FollowerWall.tsx              #   粉丝头像墙（关于页）
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
 │   ├── HomeSections.tsx              #   关注/产品/留言区块动态加载壳（next/dynamic 拆 chunk 不抢 LCP 带宽）
@@ -644,15 +647,19 @@ my-blog/
 │   ├── MarkdownPreview.tsx           #   发布页 Markdown 实时预览
 │   ├── MdxContent.tsx                #   文章正文 MDX 渲染
 │   ├── Navbar.tsx                    #   ⭐ 导航栏（汉堡菜单）
+│   ├── PlatformVideoPlayer.tsx       #   B站 / YouTube 双平台播放器（Tab 切换）
 │   ├── ProgressBar.tsx               #   阅读进度条
+│   ├── ProductSection.tsx            #   产品展示板块
 │   ├── PublishForm.tsx               #   发布表单（视频/文章切换）
+│   ├── RechargeService.tsx           #   充值服务卡片
+│   ├── RecommendedArticles.tsx       #   右侧推荐栏（文章/视频通用，含搜索框）
 │   ├── ResourceCard.tsx              #   资源卡片（品牌色）
 │   ├── Reveal.tsx                    #   渐显动画容器
-│   ├── ProductSection.tsx            #   产品展示板块
-│   ├── RechargeService.tsx           #   充值服务卡片
+│   ├── ShareMenu.tsx                 #   分享菜单（复制链接 + 平台分享，卡片共用）
 │   ├── SiteIntro.tsx                 #   站点介绍内容（首页 / 与 /about 共用，含 WebSite JSON-LD）
+│   ├── SmartVideoPlayer.tsx          #   ⭐ 视频播放器入口（自动识别 mp4 / B站 / YouTube）
 │   ├── VideoCard.tsx                 #   视频卡片
-│   ├── VideoPlayer.tsx               #   ⭐ 视频播放器（懒加载+Range）
+│   ├── VideoPlayer.tsx               #   ⭐ 视频播放器（mp4 内核，懒加载+Range）
 │   ├── WorkStats.tsx                 #   作品浏览/点赞/评论统计展示
 │   ├── WorksPageClient.tsx           #   作品列表 Tabs 横滑筛选
 │   └── WorksVideoCard.tsx            #   作品页视频卡片
@@ -920,6 +927,7 @@ git push
 
 | 日期 | 变更 |
 |---|---|
+| 2026-11-27 | 视频/文章详情页重构为三栏布局：左侧操作按钮（喜欢 / 不喜欢 / 分享，`ActionBar`）+ 右侧推荐栏（含搜索框，`RecommendedArticles`），搜索回车跳转 `/works?type=&q=`；暗色主题 CSS 变量按实测色值重调；新增 `SmartVideoPlayer`（自动识别 mp4 / B站 / YouTube）、`PlatformVideoPlayer`、`ShareMenu`、`AboutPage`、`FollowerCharts` 等组件 |
 | 2026-10-01 | 首页 `/` 由 307 跳转改为真页面（SEO 修复）：新增 `components/SiteIntro.tsx`，首页与 `/about` 共用同一份内容；首页 `title` 用 `absolute` 直取「精神小伙部落 - VPS · AI · 剪片 · 全栈自学」、`description` 取 `site.desc`、`canonical = /`；`/about` 的 `canonical` 改为 `/` 并移出 sitemap，sitemap 首条补上 `/`（priority 1.0）。修复搜索引擎把首页标题显示成「关于 \| 精神小伙部落」的问题；统计数字复核无变化（86 个资源 · 2 大类 9 子类 · 34 个 API 端点 · 20 个页面路由） |
 | 2026-09-30 | 资源工具新增 **Dify 创作者中心**（`creators.dify.ai/dashboard/templates`）与 **SkillHub**（`skillhub.cn`），图标均取自各自站点官方 favicon 并本地化；README 数据校准（86 个资源 · 2 大类 9 子类 · 34 个 API 端点 · 20 个页面路由），新增 [6.4 资源工具维护规范](#64-资源工具维护规范新增资源--官方图标) |
 
