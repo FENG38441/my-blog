@@ -108,15 +108,15 @@ export default async function ArticlePage({ params }: Props) {
         }}
       />
 
-      {/* 左侧悬浮操作栏 */}
-      <ActionBar
-        workId={article.id}
-        sharePath={`/works/articles/${slug}`}
-        title={article.title}
-        kind="article"
-      />
-
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
+        {/* 左侧悬浮操作栏 */}
+        <ActionBar
+          workId={article.id}
+          sharePath={`/works/articles/${slug}`}
+          title={article.title}
+          kind="article"
+        />
+
         {/* 主内容列 */}
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 mb-3 sm:mb-4">

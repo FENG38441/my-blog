@@ -62,15 +62,15 @@ export default async function VideoDetailPage({
         {t("video.back")}
       </Link>
 
-      {/* 左侧悬浮操作栏 */}
-      <ActionBar
-        workId={video.id}
-        sharePath={`/videos/${video.id}`}
-        title={video.title}
-        kind="video"
-      />
-
       <div className="mt-4 sm:mt-6 max-w-6xl mx-auto px-4 sm:px-6 relative xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
+        {/* 左侧悬浮操作栏 */}
+        <ActionBar
+          workId={video.id}
+          sharePath={`/videos/${video.id}`}
+          title={video.title}
+          kind="video"
+        />
+
         {/* 主内容列 */}
         <div className="min-w-0">
           <SmartVideoPlayer video={video} />
