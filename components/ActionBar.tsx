@@ -10,9 +10,11 @@ interface Props {
   title: string;
   /** 内容类型，决定 i18n 文案前缀（articles / video） */
   kind: "article" | "video";
+  /** 按钮排列方向：vertical（默认，左侧悬浮竖排）/ horizontal（贴推荐卡片横排） */
+  layout?: "vertical" | "horizontal";
 }
 
-export default function ActionBar({ workId, sharePath, title, kind }: Props) {
+export default function ActionBar({ workId, sharePath, title, kind, layout = "vertical" }: Props) {
   const { t } = useI18n();
   const prefix = kind === "video" ? "video" : "articles";
 
@@ -120,8 +122,13 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
   // globals.css 覆盖了 .dark .text-gray-* 用 !important，这里用 inline style 保证颜色可控
   const btnTextColor = { color: "var(--tw-text-primary)" } as const;
 
+  const btnContainerClass =
+    layout === "horizontal"
+      ? "hidden xl:flex absolute right-full top-1/2 -translate-y-1/2 mr-2 z-30 flex-row gap-2"
+      : "flex absolute left-4 md:left-5 xl:-left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3";
+
   return (
-    <div className="flex absolute left-4 md:left-5 xl:-left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
+    <div className={btnContainerClass}>
       {toast && (
         <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-black/80 text-white text-xs px-2.5 py-1.5">
           {toast}

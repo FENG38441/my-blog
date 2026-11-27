@@ -62,15 +62,7 @@ export default async function VideoDetailPage({
         {t("video.back")}
       </Link>
 
-      <div className="mt-4 sm:mt-6 max-w-6xl mx-auto px-4 sm:px-6 relative xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
-        {/* 左侧悬浮操作栏 */}
-        <ActionBar
-          workId={video.id}
-          sharePath={`/videos/${video.id}`}
-          title={video.title}
-          kind="video"
-        />
-
+      <div className="mt-4 sm:mt-6 max-w-6xl mx-auto px-4 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
         {/* 主内容列 */}
         <div className="min-w-0">
           <SmartVideoPlayer video={video} />
@@ -90,9 +82,16 @@ export default async function VideoDetailPage({
           <EngagementBar workId={video.id} />
         </div>
 
-        {/* 右侧推荐影片栏 */}
+        {/* 右侧推荐影片栏 + 贴在左侧的横排操作按钮 */}
         <aside className="hidden xl:block">
-          <div className="sticky top-24">
+          <div className="sticky top-24 relative">
+            <ActionBar
+              workId={video.id}
+              sharePath={`/videos/${video.id}`}
+              title={video.title}
+              kind="video"
+              layout="horizontal"
+            />
             <RecommendedArticles items={recommended} heading={t("video.recommend")} searchHref="/works?type=video" />
           </div>
         </aside>
