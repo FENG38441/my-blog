@@ -2,9 +2,9 @@
 
 import { Suspense, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
+import LegalContent from "@/components/LegalContent";
 export const runtime = "edge";
 
 function LoginForm() {
@@ -14,6 +14,7 @@ function LoginForm() {
   const reason = searchParams.get("reason");
   const errorKey = error ? `oauth.${error}` : "";
   const [agreed, setAgreed] = useState(false);
+  const [legalKind, setLegalKind] = useState<"terms" | "privacy" | null>(null);
 
   const handleOAuthLogin = (provider: "github" | "gitee") => {
     if (!agreed) {
@@ -76,13 +77,21 @@ function LoginForm() {
           />
           <span className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
             {t("login.agreementPrefix")}
-            <Link href="/terms" className="text-primary hover:underline">
+            <button
+              type="button"
+              onClick={() => setLegalKind("terms")}
+              className="text-primary hover:underline"
+            >
               《{t("login.agreementTerms")}》
-            </Link>
+            </button>
             {t("login.agreementAnd")}
-            <Link href="/privacy" className="text-primary hover:underline">
+            <button
+              type="button"
+              onClick={() => setLegalKind("privacy")}
+              className="text-primary hover:underline"
+            >
               《{t("login.agreementPrivacy")}》
-            </Link>
+            </button>
           </span>
         </label>
 
@@ -95,6 +104,39 @@ function LoginForm() {
           <p className="mt-4 text-sm text-amber-600 text-center">{t("login.idleLogout")}</p>
         )}
       </div>
+
+      {/* 用户协议 / 隐私政策 展开弹窗 */}
+      {legalKind && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          onClick={() => setLegalKind(null)}
+        >
+          <div className="absolute inset-0 bg-black/50" onClick={() => setLegalKind(null)} />
+          <div
+            className="relative w-full max-w-2xl max-h-[80vh] flex flex-col bg-white dark:bg-[#1F1F1F] rounded-xl shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-200 dark:border-[#3B3B3B]">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                {legalKind === "terms" ? t("legal.terms.title") : t("legal.privacy.title")}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setLegalKind(null)}
+                aria-label="Close"
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-[#383838] transition-colors"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="px-5 sm:px-6 py-4 overflow-y-auto">
+              <LegalContent kind={legalKind} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
