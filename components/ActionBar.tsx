@@ -10,11 +10,9 @@ interface Props {
   title: string;
   /** 内容类型，决定 i18n 文案前缀（articles / video） */
   kind: "article" | "video";
-  /** 按钮排列方向：vertical（左侧悬浮竖排）/ horizontal（贴推荐卡片横排） */
-  layout?: "vertical" | "horizontal";
 }
 
-export default function ActionBar({ workId, sharePath, title, kind, layout = "vertical" }: Props) {
+export default function ActionBar({ workId, sharePath, title, kind }: Props) {
   const { t } = useI18n();
   const prefix = kind === "video" ? "video" : "articles";
 
@@ -117,13 +115,9 @@ export default function ActionBar({ workId, sharePath, title, kind, layout = "ve
   // globals.css 覆盖了 .dark .text-gray-* 用 !important，这里用 inline style 保证颜色可控
   const btnTextColor = { color: "var(--tw-text-primary)" } as const;
 
-  // 根据 layout 选容器定位：
-  // vertical: 左侧悬浮，仅在 < md 屏宽显示（md+ 用横排贴推荐栏）
-  // horizontal: 贴在 aside 推荐栏左侧，md+ 断点显示
+  // 按钮组：移动端横排（放在内容上方），桌面竖排（放在内容左侧）
   const containerCls =
-    layout === "horizontal"
-      ? "hidden md:flex absolute right-full top-1/2 -translate-y-1/2 mr-2 z-30 flex-row gap-2"
-      : "md:hidden flex absolute left-4 top-1/2 -translate-y-1/2 z-30 flex-col gap-3";
+    "relative flex flex-row gap-2 md:flex-col md:gap-3";
 
   const btnBase =
     "relative w-12 h-12 rounded-xl flex items-center justify-center border transition-colors " +

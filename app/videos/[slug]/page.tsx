@@ -62,48 +62,44 @@ export default async function VideoDetailPage({
         {t("video.back")}
       </Link>
 
-      {/* 左侧悬浮竖排按钮（< md 屏宽显示） */}
-      <ActionBar
-        workId={video.id}
-        sharePath={`/videos/${video.id}`}
-        title={video.title}
-        kind="video"
-        layout="vertical"
-      />
-
-      <div className="mt-4 sm:mt-6 max-w-6xl mx-auto px-4 sm:px-6 md:grid md:grid-cols-[minmax(0,1fr)_240px] md:gap-6 lg:gap-10">
-        {/* 主内容列 */}
-        <div className="min-w-0">
-          <SmartVideoPlayer video={video} />
-
-          <div className="mt-4 sm:mt-6 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">
-            <h1 className="text-lg sm:text-2xl font-bold text-gray-900 leading-snug">
-              {video.title}
-            </h1>
-            <p className="text-gray-600 mt-2 sm:mt-3 leading-relaxed text-sm sm:text-base">
-              {video.description}
-            </p>
-            <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4">
-              {t("video.publishDate", { date: video.date })}
-            </p>
-          </div>
-
-          <EngagementBar workId={video.id} />
-        </div>
-
-        {/* 右侧推荐影片栏 + 贴在左侧的横排操作按钮（md+） */}
-        <aside className="hidden md:block">
-          <div className="sticky top-24 relative">
+      <div className="mt-4 sm:mt-6 max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
+          {/* 左侧操作按钮（移动端横排在上，桌面竖排在左） */}
+          <div className="shrink-0 md:sticky md:top-24">
             <ActionBar
               workId={video.id}
               sharePath={`/videos/${video.id}`}
               title={video.title}
               kind="video"
-              layout="horizontal"
             />
-            <RecommendedArticles items={recommended} heading={t("video.recommend")} searchHref="/works?type=video" />
           </div>
-        </aside>
+
+          {/* 主内容列 */}
+          <div className="flex-1 min-w-0">
+            <SmartVideoPlayer video={video} />
+
+            <div className="mt-4 sm:mt-6 bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">
+              <h1 className="text-lg sm:text-2xl font-bold text-gray-900 leading-snug">
+                {video.title}
+              </h1>
+              <p className="text-gray-600 mt-2 sm:mt-3 leading-relaxed text-sm sm:text-base">
+                {video.description}
+              </p>
+              <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4">
+                {t("video.publishDate", { date: video.date })}
+              </p>
+            </div>
+
+            <EngagementBar workId={video.id} />
+          </div>
+
+          {/* 右侧推荐影片栏 */}
+          <aside className="hidden lg:block w-[240px] shrink-0">
+            <div className="sticky top-24">
+              <RecommendedArticles items={recommended} heading={t("video.recommend")} searchHref="/works?type=video" />
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );

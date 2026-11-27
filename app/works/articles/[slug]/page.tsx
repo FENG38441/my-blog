@@ -108,18 +108,20 @@ export default async function ArticlePage({ params }: Props) {
         }}
       />
 
-      {/* 左侧悬浮竖排按钮（< md 屏宽显示） */}
-      <ActionBar
-        workId={article.id}
-        sharePath={`/works/articles/${slug}`}
-        title={article.title}
-        kind="article"
-        layout="vertical"
-      />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
+          {/* 左侧操作按钮（移动端横排在上，桌面竖排在左） */}
+          <div className="shrink-0 md:sticky md:top-24">
+            <ActionBar
+              workId={article.id}
+              sharePath={`/works/articles/${slug}`}
+              title={article.title}
+              kind="article"
+            />
+          </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:grid md:grid-cols-[minmax(0,1fr)_240px] md:gap-6 lg:gap-10">
-        {/* 主内容列 */}
-        <div className="min-w-0">
+          {/* 主内容列 */}
+          <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
             {author.avatar && (
               <Image
@@ -178,19 +180,13 @@ export default async function ArticlePage({ params }: Props) {
           <EngagementBar workId={article.id} />
         </div>
 
-        {/* 右侧推荐栏 + 贴在左侧的横排操作按钮（md+） */}
-        <aside className="hidden md:block">
-          <div className="sticky top-24 relative">
-            <ActionBar
-              workId={article.id}
-              sharePath={`/works/articles/${slug}`}
-              title={article.title}
-              kind="article"
-              layout="horizontal"
-            />
-            <RecommendedArticles items={recommended} heading={t("articles.recommend")} searchHref="/works?type=article" />
-          </div>
-        </aside>
+          {/* 右侧推荐栏 */}
+          <aside className="hidden lg:block w-[240px] shrink-0">
+            <div className="sticky top-24">
+              <RecommendedArticles items={recommended} heading={t("articles.recommend")} searchHref="/works?type=article" />
+            </div>
+          </aside>
+        </div>
       </div>
     </article>
   );
