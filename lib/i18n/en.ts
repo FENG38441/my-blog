@@ -266,6 +266,8 @@ const en: Record<string, string> = {
   "login.creator": "Creator",
   "login.loading": "Redirecting...",
   "login.fail": "Login failed",
+  "login.agreement": "I have read and agree to the Terms of Service and Privacy Policy",
+  "login.agreementRequired": "Please read and agree to the Terms of Service and Privacy Policy first",
 
   "account.TOO_MANY_REQUESTS": "Too many requests, please try again later",
   "account.BAD_JSON": "Malformed request",

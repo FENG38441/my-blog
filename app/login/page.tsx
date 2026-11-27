@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
@@ -12,8 +12,13 @@ function LoginForm() {
   const error = searchParams.get("error");
   const reason = searchParams.get("reason");
   const errorKey = error ? `oauth.${error}` : "";
+  const [agreed, setAgreed] = useState(false);
 
   const handleOAuthLogin = (provider: "github" | "gitee") => {
+    if (!agreed) {
+      alert(t("login.agreementRequired"));
+      return;
+    }
     window.location.assign(`/api/auth/${provider}`);
   };
 
@@ -59,6 +64,19 @@ function LoginForm() {
             {t("login.gitee")}
           </button>
         </div>
+
+        {/* 用户协议勾选 */}
+        <label className="mt-4 flex items-start gap-2 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-0.5 w-4 h-4 shrink-0 accent-[#24292e] cursor-pointer"
+          />
+          <span className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+            {t("login.agreement")}
+          </span>
+        </label>
 
         {/* OAuth 错误提示 */}
         {errorKey && (
