@@ -12,6 +12,49 @@ interface Props {
   kind: "article" | "video";
 }
 
+interface SharePlatform {
+  key: string;
+  name: string;
+  color: string;
+  buildUrl?: (url: string, title: string) => string;
+}
+
+const SHARE_PLATFORMS: SharePlatform[] = [
+  {
+    key: "whatsapp",
+    name: "WhatsApp",
+    color: "#25D366",
+    buildUrl: (url, title) =>
+      `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`,
+  },
+  {
+    key: "facebook",
+    name: "Facebook",
+    color: "#1877F2",
+    buildUrl: (url) =>
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+  },
+  {
+    key: "x",
+    name: "X",
+    color: "#000000",
+    buildUrl: (url, title) =>
+      `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+  },
+  {
+    key: "linkedin",
+    name: "LinkedIn",
+    color: "#0A66C2",
+    buildUrl: (url) =>
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+  },
+  {
+    key: "wechat",
+    name: "微信",
+    color: "#07C160",
+  },
+];
+
 export default function ActionBar({ workId, sharePath, title, kind }: Props) {
   const { t } = useI18n();
   const prefix = kind === "video" ? "video" : "articles";
@@ -21,6 +64,7 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
   const [disliked, setDisliked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     fetch(`/api/works/${workId}/like`)
@@ -94,22 +138,26 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
     }
   };
 
-  const share = async () => {
+  const toggleShare = () => {
+    setShareOpen((v) => !v);
+  };
+
+  const openShare = (p: SharePlatform) => {
     const url = `${window.location.origin}${sharePath}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, url });
-        return;
+    setShareOpen(false);
+    if (!p.buildUrl) {
+      // 微信：复制链接
+      try {
+        navigator.clipboard
+          .writeText(url)
+          .then(() => showToast(t(`${prefix}.linkCopied`)))
+          .catch(() => window.prompt(t(`${prefix}.share`), url));
+      } catch {
+        window.prompt(t(`${prefix}.share`), url);
       }
-    } catch {
       return;
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast(t(`${prefix}.linkCopied`));
-    } catch {
-      window.prompt(t(`${prefix}.share`), url);
-    }
+    window.open(p.buildUrl(url, title), "_blank", "noopener,noreferrer,width=600,height=520");
   };
 
   // globals.css 覆盖了 .dark .text-gray-* 用 !important，这里用 inline style 保证颜色可控
@@ -168,20 +216,41 @@ export default function ActionBar({ workId, sharePath, title, kind }: Props) {
       </button>
 
       {/* 分享 */}
-      <button
-        type="button"
-        onClick={share}
-        aria-label={t(`${prefix}.share`)}
-        title={t(`${prefix}.share`)}
-        style={btnTextColor}
-        className={btnBase}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
-          <path d="M12 3v12" />
-          <path d="M8 7l4-4 4 4" />
-        </svg>
-      </button>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={toggleShare}
+          aria-label={t(`${prefix}.share`)}
+          title={t(`${prefix}.share`)}
+          style={btnTextColor}
+          className={btnBase}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+            <path d="M12 3v12" />
+            <path d="M8 7l4-4 4 4" />
+          </svg>
+        </button>
+
+        {shareOpen && (
+          <div className="absolute z-40 top-full mt-2 right-0 md:right-auto md:left-full md:top-0 md:mt-0 md:ml-2 w-44 rounded-xl border border-gray-200 dark:border-[#3B3B3B] bg-white dark:bg-[#1F1F1F] shadow-lg p-1.5">
+            {SHARE_PLATFORMS.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                onClick={() => openShare(p)}
+                className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-[#383838] transition-colors text-left"
+              >
+                <span
+                  className="w-3 h-3 rounded-full shrink-0"
+                  style={{ backgroundColor: p.color }}
+                />
+                <span className="text-sm" style={btnTextColor}>{p.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
