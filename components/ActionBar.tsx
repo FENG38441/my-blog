@@ -10,7 +10,7 @@ interface Props {
   title: string;
   /** 内容类型，决定 i18n 文案前缀（articles / video） */
   kind: "article" | "video";
-  /** 按钮排列方向：vertical（默认，左侧悬浮竖排）/ horizontal（贴推荐卡片横排） */
+  /** 按钮排列方向：vertical（左侧悬浮竖排）/ horizontal（贴推荐卡片横排） */
   layout?: "vertical" | "horizontal";
 }
 
@@ -89,7 +89,7 @@ export default function ActionBar({ workId, sharePath, title, kind, layout = "ve
           setLikeCount(d.count || 0);
         }
       } catch {
-        /* 请求失败时忽略，仅回滚点赞状态 */
+        /* 请求失败时忽略 */
       } finally {
         setBusy(false);
       }
@@ -114,21 +114,24 @@ export default function ActionBar({ workId, sharePath, title, kind, layout = "ve
     }
   };
 
+  // globals.css 覆盖了 .dark .text-gray-* 用 !important，这里用 inline style 保证颜色可控
+  const btnTextColor = { color: "var(--tw-text-primary)" } as const;
+
+  // 根据 layout 选容器定位：
+  // vertical: 左侧悬浮，仅在 < md 屏宽显示（md+ 用横排贴推荐栏）
+  // horizontal: 贴在 aside 推荐栏左侧，md+ 断点显示
+  const containerCls =
+    layout === "horizontal"
+      ? "hidden md:flex absolute right-full top-1/2 -translate-y-1/2 mr-2 z-30 flex-row gap-2"
+      : "md:hidden flex absolute left-4 top-1/2 -translate-y-1/2 z-30 flex-col gap-3";
+
   const btnBase =
     "relative w-12 h-12 rounded-xl flex items-center justify-center border transition-colors " +
     "bg-white dark:bg-[#2C2C2C] border-gray-200 dark:border-[#3B3B3B] " +
     "hover:bg-gray-50 dark:hover:bg-[#383838]";
 
-  // globals.css 覆盖了 .dark .text-gray-* 用 !important，这里用 inline style 保证颜色可控
-  const btnTextColor = { color: "var(--tw-text-primary)" } as const;
-
-  const btnContainerClass =
-    layout === "horizontal"
-      ? "hidden md:flex absolute right-full top-1/2 -translate-y-1/2 mr-2 z-30 flex-row gap-2"
-      : "flex absolute left-4 md:left-5 xl:-left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3";
-
   return (
-    <div className={btnContainerClass}>
+    <div className={containerCls}>
       {toast && (
         <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-black/80 text-white text-xs px-2.5 py-1.5">
           {toast}

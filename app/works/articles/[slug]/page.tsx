@@ -108,6 +108,15 @@ export default async function ArticlePage({ params }: Props) {
         }}
       />
 
+      {/* 左侧悬浮竖排按钮（< md 屏宽显示） */}
+      <ActionBar
+        workId={article.id}
+        sharePath={`/works/articles/${slug}`}
+        title={article.title}
+        kind="article"
+        layout="vertical"
+      />
+
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:grid md:grid-cols-[minmax(0,1fr)_240px] md:gap-6 lg:gap-10">
         {/* 主内容列 */}
         <div className="min-w-0">
@@ -169,7 +178,7 @@ export default async function ArticlePage({ params }: Props) {
           <EngagementBar workId={article.id} />
         </div>
 
-        {/* 右侧推荐栏 */}
+        {/* 右侧推荐栏 + 贴在左侧的横排操作按钮（md+） */}
         <aside className="hidden md:block">
           <div className="sticky top-24 relative">
             <ActionBar

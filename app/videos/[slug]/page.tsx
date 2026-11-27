@@ -62,6 +62,15 @@ export default async function VideoDetailPage({
         {t("video.back")}
       </Link>
 
+      {/* 左侧悬浮竖排按钮（< md 屏宽显示） */}
+      <ActionBar
+        workId={video.id}
+        sharePath={`/videos/${video.id}`}
+        title={video.title}
+        kind="video"
+        layout="vertical"
+      />
+
       <div className="mt-4 sm:mt-6 max-w-6xl mx-auto px-4 sm:px-6 md:grid md:grid-cols-[minmax(0,1fr)_240px] md:gap-6 lg:gap-10">
         {/* 主内容列 */}
         <div className="min-w-0">
@@ -82,7 +91,7 @@ export default async function VideoDetailPage({
           <EngagementBar workId={video.id} />
         </div>
 
-        {/* 右侧推荐影片栏 + 贴在左侧的横排操作按钮 */}
+        {/* 右侧推荐影片栏 + 贴在左侧的横排操作按钮（md+） */}
         <aside className="hidden md:block">
           <div className="sticky top-24 relative">
             <ActionBar
