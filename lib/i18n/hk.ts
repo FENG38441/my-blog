@@ -278,7 +278,10 @@ const hk: Record<string, string> = {
   "login.creator": "創作者",
   "login.loading": "跳轉緊...",
   "login.fail": "登入失敗",
-  "login.agreement": "我已閱讀並同意《用戶協議》和《隱私政策》",
+  "login.agreementPrefix": "我已閱讀並同意",
+  "login.agreementTerms": "用戶協議",
+  "login.agreementAnd": "和",
+  "login.agreementPrivacy": "隱私政策",
   "login.agreementRequired": "請先閱讀並同意用戶協議和隱私政策",
 
   "account.TOO_MANY_REQUESTS": "操作太頻密，請稍後再試",

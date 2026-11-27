@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
@@ -74,7 +75,14 @@ function LoginForm() {
             className="mt-0.5 w-4 h-4 shrink-0 accent-[#24292e] cursor-pointer"
           />
           <span className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-            {t("login.agreement")}
+            {t("login.agreementPrefix")}
+            <Link href="/terms" className="text-primary hover:underline">
+              《{t("login.agreementTerms")}》
+            </Link>
+            {t("login.agreementAnd")}
+            <Link href="/privacy" className="text-primary hover:underline">
+              《{t("login.agreementPrivacy")}》
+            </Link>
           </span>
         </label>
 

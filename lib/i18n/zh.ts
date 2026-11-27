@@ -278,7 +278,10 @@ const zh: Record<string, string> = {
   "login.creator": "创作者",
   "login.loading": "跳转中...",
   "login.fail": "登录失败",
-  "login.agreement": "我已阅读并同意《用户协议》和《隐私政策》",
+  "login.agreementPrefix": "我已阅读并同意",
+  "login.agreementTerms": "用户协议",
+  "login.agreementAnd": "和",
+  "login.agreementPrivacy": "隐私政策",
   "login.agreementRequired": "请先阅读并同意用户协议和隐私政策",
 
   "account.TOO_MANY_REQUESTS": "操作过于频繁，请稍后再试",
