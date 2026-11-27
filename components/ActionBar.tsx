@@ -124,7 +124,7 @@ export default function ActionBar({ workId, sharePath, title, kind, layout = "ve
 
   const btnContainerClass =
     layout === "horizontal"
-      ? "hidden xl:flex absolute right-full top-1/2 -translate-y-1/2 mr-2 z-30 flex-row gap-2"
+      ? "hidden md:flex absolute right-full top-1/2 -translate-y-1/2 mr-2 z-30 flex-row gap-2"
       : "flex absolute left-4 md:left-5 xl:-left-12 top-1/2 -translate-y-1/2 z-30 flex-col gap-3";
 
   return (
