@@ -331,7 +331,7 @@ export default function PublishForm() {
               <img
                 src={form.coverImage}
                 alt={t("publish.previewAlt")}
-                className="mt-2 w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200"
+                className="mt-2 w-full sm:w-40 aspect-[3/4] object-cover rounded-md border border-gray-200"
               />
             )}
           </div>
