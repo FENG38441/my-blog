@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyVisitor, VISITOR_COOKIE, getOwnerUsernames } from "./lib/auth";
+import { verifyVisitor, VISITOR_COOKIE, isOwnerVisitor } from "./lib/auth";
 
 /**
  * 写接口同源校验（CSRF 纵深防御，主防线仍是会话 Cookie 的 SameSite=Lax）：
@@ -150,8 +150,8 @@ export async function middleware(req: NextRequest) {
   const visitorCookie = req.cookies.get(VISITOR_COOKIE)?.value;
   const visitor = await verifyVisitor(visitorCookie);
 
-  // 仅白名单访客（GitHub/Gitee OAuth）可进入
-  const isOwner = !!visitor && getOwnerUsernames().has(visitor.login);
+  // 仅 OAuth 白名单访客可进入（邮箱注册账号即使用户名撞白名单也被拒绝）
+  const isOwner = isOwnerVisitor(visitor);
 
   if (!isOwner) {
     if (pathname.startsWith("/api/admin")) {

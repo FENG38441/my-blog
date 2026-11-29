@@ -52,13 +52,6 @@ const TECH_STACK: Record<string, string[]> = {
   ],
 };
 
-/** 「去留言」按钮文字（三语） */
-const CTA_LABEL: Record<string, string> = {
-  zh: "去留言 →",
-  hk: "去留言 →",
-  en: "Send a message →",
-};
-
 export default async function AboutPage() {
   const t = await getT();
   const locale = await getLocale();
@@ -182,6 +175,16 @@ export default async function AboutPage() {
 
         {/* 邮箱 */}
         <div className="mt-5 flex items-center gap-3">
+          <svg
+            className="h-5 w-5 shrink-0 text-primary"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.8}
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+          </svg>
           <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
             {t("about.contactMail")}：
           </span>
@@ -193,15 +196,32 @@ export default async function AboutPage() {
           </a>
         </div>
 
-        {/* 去留言联系页 */}
-        <div className="mt-6">
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:opacity-90"
+        {/* 私信聊天 */}
+        <div className="mt-3 flex items-center gap-3">
+          <svg
+            className="h-5 w-5 shrink-0 text-primary"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.8}
           >
-            {CTA_LABEL[locale] ?? CTA_LABEL.zh}
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+            />
+          </svg>
+          <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+            {t("about.contactDm")}：
+          </span>
+          <Link
+            href="/messages"
+            className="text-sm text-primary hover:underline sm:text-base"
+          >
+            {t("about.contactDm")}
           </Link>
         </div>
+
       </section>
     </div>
   );

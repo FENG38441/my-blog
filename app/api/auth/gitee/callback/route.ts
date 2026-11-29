@@ -2,14 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   createVisitorCookie,
   VISITOR_COOKIE,
-  getOwnerUsernames,
   visitorMaxAgeSeconds,
   timingSafeEqual,
 } from "@/lib/auth";
 import { upsertOAuthUser } from "@/lib/account";
 import { logAudit, detectLoginAnomaly, getReqMeta } from "@/lib/security";
-import { sendLoginAlertMail } from "@/lib/mail";
-import { getClientIp } from "@/lib/rate-limit";
 export const runtime = "edge";
 
 export async function GET(req: NextRequest) {
@@ -116,22 +113,10 @@ export async function GET(req: NextRequest) {
     const anomaly = await detectLoginAnomaly(userData.login, getReqMeta(req));
     await logAudit(req, "oauth_login", { actor: userData.login, detail: "gitee", anomaly });
 
-    // 正常登录不发邮件（避免骚扰）；仅异常登录（新设备/新地区/新IP）即时红色告警
-    if (getOwnerUsernames().has(userData.login) && anomaly) {
-      await sendLoginAlertMail({
-        login: userData.login,
-        provider: "gitee",
-        ip: getClientIp(req),
-        country: req.headers.get("cf-ipcountry") || undefined,
-        userAgent: req.headers.get("user-agent") || undefined,
-        anomaly,
-      }).catch((e) => console.warn("[mail] 登录告警发送失败:", e));
-    }
-
     const res = NextResponse.redirect(new URL("/", req.url));
     res.cookies.set(VISITOR_COOKIE, cookieValue, {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
       // 创作者 24h / 访客 7 天，与 Cookie 载荷内的 exp 保持一致

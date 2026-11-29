@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
       date: data.date,
       category: data.category,
       subCategory: data.subCategory,
+      owner: guard.login,
     });
   } else {
     const slug = slugify(data.title);
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest) {
       subCategory: "",
       date: data.date,
       content: data.content,
+      owner: guard.login,
     });
   }
 

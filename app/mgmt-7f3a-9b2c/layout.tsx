@@ -40,10 +40,10 @@ export default async function CreatorCenterLayout({
           <div className="text-xs sm:text-sm text-gray-500">
             @{session.visitor?.login || "unknown"}
             <span className="mx-1.5">·</span>
-            {session.visitor?.provider === "github"
-              ? "GitHub"
-              : session.visitor?.provider === "gitee"
-                ? "Gitee"
+            {session.visitor?.provider === "gitee"
+              ? "Gitee"
+              : session.visitor?.provider === "email"
+                ? "Email"
                 : "-"}
           </div>
         </div>

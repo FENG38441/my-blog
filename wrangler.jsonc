@@ -37,6 +37,16 @@
     }
   ],
 
+  "kv_namespaces": [
+    {
+      "binding": "EMAIL_VERIFY_CODES",
+      // 运行 `wrangler kv:namespace create EMAIL_VERIFY_CODES` 创建后把 id 粘贴过来
+      "id": "REPLACE_ME_WITH_PROD_ID",
+      // 运行 `wrangler kv:namespace create EMAIL_VERIFY_CODES --preview` 创建 preview id 后粘贴
+      "preview_id": "REPLACE_ME_WITH_PREVIEW_ID"
+    }
+  ],
+
   // 非敏感配置项。敏感密钥（AUTH_SECRET / GITHUB_CLIENT_SECRET /
   // GITEE_CLIENT_SECRET）一律通过 `wrangler secret put <NAME>` 注入，不要写回本文件。
   // 本地开发密钥放 .dev.vars（已被 .gitignore 忽略）。
@@ -52,8 +62,11 @@
     "GITHUB_CLIENT_ID": "Ov23li70SguiKWimekBU",
     "GITEE_CLIENT_ID": "565066cd1a4eec90253bf94103fc53e710e1875a9d893bf7694d65a63a376490",
     "NEXT_PUBLIC_USE_CF_STORAGE": "true",
-    "MAIL_API_URL": "https://api.resend.com/emails",
     "MAIL_TO": "1940905115@qq.com",
+    // 邮件发送：Resend（唯一方案）。MAIL_API_KEY 是敏感密钥，用 `wrangler pages secret put MAIL_API_KEY` 注入，不要写进本文件。
+    // 发件域名需在 Resend 后台验证后，把 MAIL_FROM 改成该域名地址（如 no-reply@bfbrion.top）。
+    // 未验证域名时，默认发件人 onboarding@resend.dev 只能发到「注册 Resend 时用的那个邮箱」。
+    "MAIL_API_URL": "https://api.resend.com/emails",
     "MAIL_FROM": "onboarding@resend.dev",
     "NODE_ENV": "production"
   }

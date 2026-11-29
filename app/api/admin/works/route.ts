@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
 
   // 默认值
   if (!work.status) work.status = "published";
-  work.owner = "creator";
+  work.owner = guard.login;
 
   const id = await saveUserWorkAsync(work);
   if (!id) {

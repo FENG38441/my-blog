@@ -28,6 +28,8 @@ export async function GET(req: Request) {
     login: v.login,
     displayName: row?.display_name || v.name || v.login,
     bio: row?.bio || "",
+    gender: row?.gender || "",
+    region: row?.region || "",
     createdAt: row?.created_at || "",
     avatar: row?.avatar || v.avatar || "",
     email: v.email || "",

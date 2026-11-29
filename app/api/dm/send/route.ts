@@ -17,6 +17,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
 
+  // 邮箱注册账号未验证邮箱前不得发私信（OAuth / 存量账号默认已验证）
+  if (
+    session.visitor?.provider === "email" &&
+    session.visitor.verified === false
+  ) {
+    return NextResponse.json(
+      {
+        error: "EMAIL_NOT_VERIFIED",
+        message: "请先点击验证邮件中的链接完成邮箱验证",
+      },
+      { status: 403 }
+    );
+  }
+
   const ip = getClientIp(req);
   const rl = checkRateLimit("dm_send", `${me}:${ip}`, 20, 60);
   if (!rl.allowed) {
@@ -48,7 +62,8 @@ export async function POST(req: NextRequest) {
   // 规则 6：单向私信——普通用户只能给站长发私信；任何私信都须有一方是站长，
   // 以此禁止普通用户之间互相私信（即使绕过前端直接调 API 也会被拒）。
   const ownerSet = getOwnerUsernames();
-  const meIsOwner = session.creator || ownerSet.has(me);
+  // 用 session.creator（已校验 OAuth provider），不看用户名白名单，防邮箱账号冒充站长
+  const meIsOwner = session.creator;
   const toIsOwner = ownerSet.has(to);
   if (!meIsOwner && !toIsOwner) {
     return NextResponse.json({ error: "RECIPIENT_FORBIDDEN" }, { status: 403 });

@@ -1273,20 +1273,6 @@
       },
       {
         "name": {
-          "zh": "Resend",
-          "hk": "Resend",
-          "en": "Resend"
-        },
-        "description": {
-          "zh": "开发者邮件 API 服务，应用内事务邮件发送平台",
-          "hk": "開發者郵件 API 服務，應用內事務郵件發送平台",
-          "en": "Email API for developers, transactional email sending platform"
-        },
-        "url": "https://resend.com/onboarding",
-        "icon": "favicon"
-      },
-      {
-        "name": {
           "zh": "EdgeOne Pages（腾讯云）",
           "hk": "EdgeOne Pages（騰訊雲）",
           "en": "EdgeOne Pages (Tencent Cloud)"

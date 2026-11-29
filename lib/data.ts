@@ -554,6 +554,41 @@ export async function getCreatorWorksAsync(): Promise<WorkItem[]> {
 .sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
+/** 按归属者查询已发布作品（个人主页内容回流），D1 优先、本地 JSON 兜底 */
+export async function getWorksByOwnerAsync(owner: string): Promise<WorkItem[]> {
+  const db = storage.db;
+  if (db) {
+    try {
+      const rows = (
+        await db
+          .prepare(
+            "SELECT * FROM works WHERE owner_id = ?1 AND status = 'published' ORDER BY created_at DESC"
+          )
+          .bind(owner)
+          .all<WorkRow>()
+      ).results;
+      const items: WorkItem[] = [];
+      for (const r of rows) {
+        if (r.type === "video") items.push({ ...rowToVideo(r), type: "video" });
+        else items.push({ ...rowToArticle(r), type: "article" });
+      }
+      return items;
+    } catch (e) {
+      console.warn("[D1] getWorksByOwnerAsync 失败：", e);
+    }
+  }
+  const store = storage.readLocal().works;
+  const videos = store.videos
+    .filter((v) => (v.owner ?? "creator") === owner && isPublished(v))
+    .map((v) => ({ ...v, type: "video" as const }));
+  const articles = store.articles
+    .filter((a) => (a.owner ?? "creator") === owner && isPublished(a))
+    .map((a) => ({ ...a, type: "article" as const }));
+  return [...videos, ...articles]
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .sort((a: any, b: any) => (b.date ?? "").localeCompare(a.date ?? ""));
+}
+
 export async function getVideosAsync(): Promise<Video[]> {
   const works = await getUserWorksAsync();
   return works.videos

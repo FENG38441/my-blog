@@ -51,3 +51,15 @@ export const workPatchSchema = z
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "日期格式错误"),
   })
   .strict();
+
+/** 用户资料更新校验（个人资料设置） */
+export const profileSchema = z
+  .object({
+    displayName: z.string().min(1, "昵称不能为空").max(30, "昵称最长 30 字符"),
+    bio: z.string().max(200, "简介最长 200 字符"),
+    gender: z.enum(["male", "female", "other", ""]),
+    region: z.string().max(50, "地区最长 50 字符"),
+    avatar: z.string().max(500, "头像 URL 过长"),
+  })
+  .partial()
+  .strict();

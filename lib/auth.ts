@@ -63,9 +63,9 @@ function getSecrets(): { current: string; previous?: string } {
 /** 所有者唯一标识（硬编码） */
 export const OWNER_UID = "creator";
 
-/** 允许访问后台的 GitHub/Gitee 用户名白名单
+/** 允许访问后台的 Gitee 用户名白名单
  *  从环境变量 ALLOWED_USERNAMES 读取，支持逗号分隔，例如：
- *  ALLOWED_USERNAMES=Vvv1940905115,dataspac
+ *  ALLOWED_USERNAMES=dataspac
  *  若未设置，则回退到默认值（开发环境兼容）
  */
 export function getOwnerUsernames(): Set<string> {
@@ -86,7 +86,7 @@ export function getOwnerUsernames(): Set<string> {
     return new Set();
   }
   // 回退默认值（仅本地开发使用）
-  return new Set(["Vvv1940905115", "dataspac"]);
+  return new Set(["dataspac"]);
 }
 
 /** 访客会话 Cookie */
@@ -106,6 +106,18 @@ export interface VisitorProfile {
   avatar?: string;
   email?: string;
   provider?: string;
+  /** 邮箱是否已验证；undefined = 存量会话 / OAuth，视为已验证 */
+  verified?: boolean;
+}
+
+/**
+ * 统一创作者判定：只有 OAuth（gitee / github）白名单身份才算站长。
+ * 邮箱注册账号即使用户名撞上白名单（provider=email）也不能进入后台。
+ */
+export function isOwnerVisitor(visitor: VisitorProfile | null): boolean {
+  if (!visitor) return false;
+  if (visitor.provider !== "gitee" && visitor.provider !== "github") return false;
+  return getOwnerUsernames().has(visitor.login);
 }
 
 export interface Session {
@@ -129,6 +141,18 @@ async function hmacSha256(key: string, data: string): Promise<string> {
   );
   const sig = await crypto.subtle.sign("HMAC", cryptoKey, dataBytes);
   return bytesToHex(new Uint8Array(sig));
+}
+
+/** 用 AUTH_SECRET 签名任意数据（邮箱验证 / 重置链接 token 复用） */
+export async function signWithAuthSecret(data: string): Promise<string> {
+  return hmacSha256(getSecret(), data);
+}
+
+/** 校验 AUTH_SECRET 签名，平滑兼容上一代密钥 */
+export async function verifyAuthSignature(data: string, sig: string): Promise<boolean> {
+  const { current, previous } = getSecrets();
+  if (timingSafeEqual(sig, await hmacSha256(current, data))) return true;
+  return previous !== undefined && timingSafeEqual(sig, await hmacSha256(previous, data));
 }
 
 /** 常量时间字符串比较，防时序攻击 */
@@ -194,6 +218,7 @@ export async function verifyVisitor(cookie?: string): Promise<VisitorProfile | n
       avatar: payload.avatar || "",
       email: payload.email || "",
       provider: payload.provider,
+      verified: payload.verified ?? true,
     };
   } catch {
     return null;
@@ -213,6 +238,8 @@ export async function createVisitorCookie(profile: VisitorProfile): Promise<stri
     // 与 Cookie maxAge 一致：创作者 24h，访客 7 天
     exp: Date.now() + visitorMaxAgeSeconds(profile.login) * 1000,
     ep: getSessionEpoch(), // 会话纪元：调大 SESSION_EPOCH 即吊销全部旧会话
+    // 邮箱未验证的账号不得发私信；OAuth / 存量会话默认视为已验证
+    verified: profile.verified ?? true,
   };
   const data = JSON.stringify(body);
   const sig = await hmacSha256(getSecret(), data);
@@ -230,8 +257,8 @@ export async function getSession(req: Request): Promise<Session> {
   const visitorCookie = get(VISITOR_COOKIE);
   const visitor = await verifyVisitor(visitorCookie);
 
-  // 仅当访客用户名在白名单内，才视为拥有者（唯一创作者登录方式）
-  const isWhitelisted = !!visitor && getOwnerUsernames().has(visitor.login);
+  // 仅 OAuth 白名单身份才算创作者；邮箱注册账号一律不是（防用户名撞白名单越权）
+  const isWhitelisted = isOwnerVisitor(visitor);
 
   return {
     creator: isWhitelisted,

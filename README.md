@@ -1,6 +1,6 @@
 ﻿# 创作者个人博客系统（Next.js 15 + Cloudflare Pages 全栈部署）
 
-> 一个全功能的创作者个人博客：**视频 + 文章作品发布、GitHub / Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、站内私信（用户公开主页一键发私信）、作品分析 & 粉丝分析看板、资源工具导航、RSS 订阅、三语切换（简体 / 繁體 / English）**，100% 跑在 Cloudflare Pages + D1 + R2（`@cloudflare/next-on-pages` 构建，Edge Runtime）。
+> 一个全功能的创作者个人博客：**视频 + 文章作品发布（B 站 / YouTube 双平台自动解析）、Gitee 第三方登录、访客留言、作品点赞 & 评论、一键分享、关注创作者、站内私信（用户公开主页一键发私信）、作品分析 & 粉丝分析看板、资源工具导航、RSS 订阅、三语切换（简体 / 繁體 / English）、暗色模式**，100% 跑在 Cloudflare Pages + D1 + R2（`@cloudflare/next-on-pages` 构建，Edge Runtime）。
 >
 > 移动端适配：**纯 CSS 响应式**（无 UA 检测 / 无自动跳转 / 无手机分站），手机与电脑访问**同一个 URL**，靠 Tailwind 断点自适应排版。
 >
@@ -36,10 +36,11 @@
 | 部署 | **Cloudflare Pages** + `@cloudflare/next-on-pages` | Git push 自动构建部署 + 全球 CDN |
 | 数据库 | **Cloudflare D1 (SQLite)** | 作品 / 留言 / 点赞 / 评论 |
 | 对象存储 | **Cloudflare R2** | 视频 / 图片上传（10GB 免费） |
-| 登录鉴权 | **Web Crypto HMAC + Cookie** + OAuth | 自研无第三方 SDK；支持 GitHub & Gitee |
-| 视频播放 | `react-player` + **Range 206 Partial Content** | 流式分段播放，支持进度条拖动 |
+| 登录鉴权 | **Web Crypto HMAC + Cookie** + OAuth | 自研无第三方 SDK；仅 Gitee（GitHub 已移除） |
+| 视频播放 | B 站 / YouTube 嵌入 + **R2 Range 206** | 双平台 Tab 切换播放器；R2 存储的 mp4 支持进度条拖动 |
+| 视频解析 | 自研 `lib/video-parser.ts` | 输入 B 站/YouTube 链接自动拉取标题、封面、时长 |
 | Markdown | `next-mdx-remote` + `remark-gfm` + `highlight.js` | 文章正文 + 代码高亮 |
-| 邮件通知 | **Resend API** / MailChannels / SMTP 三选 | 访客留言同步发邮件 + 异常登录即时告警 |
+| 邮件通知 | Resend / SMTP 二选 | 访客留言同步发邮件 + 异常登录即时告警 |
 | 限流 | 内存 RateLimiter | 每个 IP 按端点粒度限流 |
 | 图标 | `simple-icons 16` + **官方 favicon 本地化** | 86 个资源图标，其中 35 个站点官方 favicon 已落地到 `public/logos/official/` |
 | 数据校验 | `zod 4` | API 入参校验 |
@@ -48,19 +49,19 @@
 
 ## 功能模块清单
 
-### 🎨 前端页面（20 个路由）
+### 🎨 前端页面（23 个路由）
 
 | 路径 | 页面 | 登录要求 | 说明 |
 |---|---|---|---|
-| `/` | 首页（站点主页面） | 否 | 关注创作者 + 产品展示 + 留言 / 充值服务 + 一键分享 + 粉丝头像墙；`canonical` = `/`，sitemap 首条（priority 1.0） |
-| `/about` | 关于我 | 否 | 与首页共用 `components/SiteIntro.tsx`；`canonical` 指向 `/`，故不列入 sitemap（保留为旧链接入口） |
+| `/` | 首页（站点主页面） | 否 | 与 `/about` 共用 `AboutPage` 组件；含技术栈标签、合作方向、总浏览量指标（页脚）；`canonical` = `/`，sitemap 首条（priority 1.0） |
+| `/about` | 关于我 | 否 | 与首页共用 `AboutPage` 组件；`canonical` 指向 `/`，故不列入 sitemap（保留为旧链接入口） |
 | `/works` | 作品总览 | 否 | Tabs 切换 全部/视频/文章 + 横滑筛选 |
 | `/works/articles` | 文章作品 | 否 | 响应式网格 1/2/3 列 |
 | `/videos/[slug]` | 视频详情 | 否 | 播放器 + 描述 + 左侧操作按钮（喜欢/不喜欢/分享）+ 右侧推荐栏（含搜索） |
 | `/works/articles/[slug]` | 文章详情 | 否 | MDX 正文 + 标签 + 代码高亮 + 左侧操作按钮 + 右侧推荐栏（含搜索） |
 | `/resources` | 资源工具导航 | 否 | 86 个品牌图标 · 2 大类（海外 / 国内）· 9 子类，图标全部取自各站点官方 favicon |
 | `/contact` | 访客留言 | 否 | 表单 → 邮件通知 + D1 存库 |
-| `/login` | OAuth 登录 | 否 | GitHub / Gitee 双按钮 |
+| `/login` | 登录 | 否 | **仅 Gitee 授权登录**（GitHub 登录 + 邮箱登录注册均已移除） |
 | `/profile` | 个人资料 | 需登录 | 从 OAuth 拉取用户信息、仓库、组织 |
 | `/messages` | 站内私信 | 需登录 | 会话列表 + 对话窗口 + 未读红点，与站长互发私信 |
 | `/u/[username]` | 用户公开主页 | 否 | 用户昵称 / 头像 / 简介；站长主页展示「发私信」按钮 |
@@ -72,8 +73,13 @@
 | `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
 | `/mgmt-7f3a-9b2c/security` | 安全中心 | 白名单 | 登录设备 / 异地登录提醒 / 审计日志 + 异常登录 ⚠ 徽标 |
+| `/terms` | 用户协议 | 否 | 登录页协议弹窗同源内容 |
+| `/privacy` | 隐私政策 | 否 | 登录页协议弹窗同源内容 |
+| `/service` | 服务说明 | 否 | 代充值 / 关注服务说明 |
 
-### 🔧 后端 API（34 个端点，Edge Runtime）
+### 🔧 后端 API（36 个端点，Edge Runtime）
+
+> 2026-11-29 起 **GitHub 登录**已完全移除（原 `/api/auth/github/*` 物理删除），同时彻底移除 MailChannels 邮件通道，邮件仅剩 Resend。登录仅保留 Gitee OAuth。
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -86,7 +92,7 @@
 | GET/POST | `/api/follow` | 关注信息查询 / 关注切换 | 公开 / 登录（限流 10 次/分） |
 | GET | `/api/followers` | 关注者列表 + 总数 | 公开 |
 | GET | `/api/me` | 当前登录用户（未登录返回 null） | 公开 |
-| GET | `/api/me/full` | 当前用户完整资料（GitHub 仓库 / 组织） | 登录 |
+│ GET | `/api/me/full` | 当前用户完整资料（Gitee 用户信息 / 联系方式） | 登录 |
 | GET | `/api/users/[username]` | 公开用户资料（昵称 / 头像 / 简介） | 公开 |
 | GET | `/api/dm/contacts` | 可发起私信的联系人列表 | 登录 |
 | GET | `/api/dm/conversations` | 私信会话列表（含未读数） | 登录 |
@@ -105,11 +111,13 @@
 | GET/DELETE | `/api/admin/comments` | 评论管理 / 删除 | 白名单 |
 | DELETE | `/api/admin/comments/[id]` | 删除单条评论 | 白名单 |
 | GET | `/api/admin/audit` | 审计日志查询 | 白名单 |
-| GET | `/api/auth/github` | 发起 GitHub 授权 | 公开 |
-| GET | `/api/auth/github/callback` | GitHub 回调 | 公开 |
 | GET | `/api/auth/gitee` | 发起 Gitee 授权 | 公开 |
-| GET | `/api/auth/gitee/callback` | Gitee 回调 | 公开 |
+| GET | `/api/auth/gitee/callback` | Gitee 回调（仅 OAuth 白名单可进后台） | 公开 |
 | POST | `/api/logout` | 登出 | 公开 |
+| GET | `/api/works/preview` | 作品预览 | 公开 |
+| PATCH | `/api/me/profile` | 更新个人资料 | 登录 |
+| POST | `/api/me/avatar` | 更新头像 | 登录 |
+| GET | `/api/users/[username]/works` | 指定用户作品列表 | 公开 |
 | GET | `/r2/[key]` | R2 文件代理（支持 Range） | 公开 |
 
 ---
@@ -158,7 +166,7 @@ cp .env.example .env.local
 # 32 位以上随机字符串，生产一定要换！
 AUTH_SECRET=CHANGE-ME-A-RANDOM-32-BYTE-HEX-STRING
 
-# 改成你自己的 GitHub login 名（这样才能访问发布后台）
+# 改成你自己的 Gitee login 名（这样才能登录访问发布后台）
 ALLOWED_USERNAMES=Vvv1940905115
 
 # ========= 本地开发保留 false，否则会尝试连 D1/R2 失败 =========
@@ -186,7 +194,7 @@ npm run dev
 >
 > 生产环境设为 `true` → 自动切换到 Cloudflare D1 + R2。
 
-> 🔐 **本地密钥单独存放**：本地调试用的敏感变量（`AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `MAIL_API_KEY` 等）建议写到仓库根目录 `.dev.vars`（Wrangler 本地密钥文件），该文件已被 `.gitignore` 排除，不会误提交。
+> 🔐 **本地密钥单独存放**：本地调试用的敏感变量（`AUTH_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` 等）建议写到仓库根目录 `.dev.vars`（Wrangler 本地密钥文件），该文件已被 `.gitignore` 排除，不会误提交。
 
 ---
 
@@ -197,21 +205,20 @@ npm run dev
 | 变量 | 类型 | 必填 | 本地默认值 | 说明 |
 |---|---|---|---|---|
 | **`AUTH_SECRET`** | Secret | ✅ | - | ≥32 位随机 hex，Cookie 签名密钥 |
-| **`ALLOWED_USERNAMES`** | Normal | ✅ | - | 白名单用户名，逗号分隔（GitHub + Gitee 都认） |
+| **`ALLOWED_USERNAMES`** | Normal | ✅ | - | 白名单用户名（仅 Gitee），逗号分隔 |
 | `APP_ORIGIN` | Normal | ⭕ | - | 站点规范源（如 `https://my-blog.pages.dev`）：OAuth redirect_uri 锚定 + 写接口同源校验白名单，防 Host 头注入 |
 | ~~`ADMIN_PASSWORD`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用** |
 | ~~`TOTP_SECRET`~~ | Secret | ❌ | - | 后台二次验证（MFA）已移除，**不再使用**，可从 Cloudflare Secrets 删除 |
-| `NEXT_PUBLIC_USE_CF_STORAGE` | Normal | 推荐 | `false` | `false`=本地 / `true`=Cloudflare D1+R2 |
-| `GITHUB_CLIENT_ID` | Normal | ⭕ | - | 留空则登录页不显示 GitHub 按钮 |
-| `GITHUB_CLIENT_SECRET` | Secret | ⭕ | - | 与上面成对 |
-| `GITEE_CLIENT_ID` | Normal | ⭕ | - | 留空则不显示 Gitee 按钮 |
+| ~~`GITHUB_CLIENT_ID`~~ | Normal | ❌ | - | GitHub 登录已完全移除，**不再使用** |
+| ~~`GITHUB_CLIENT_SECRET`~~ | Secret | ❌ | - | GitHub 登录已完全移除，**不再使用** |
+| `GITEE_CLIENT_ID` | Normal | ⭕ | - | 留空则不显示 Gitee 登录按钮 |
 | `GITEE_CLIENT_SECRET` | Secret | ⭕ | - | 与上面成对 |
-| `MAIL_API_URL` | Normal | ⭕ | `https://api.resend.com/emails` | 留言邮件 API 端点 |
-| `MAIL_API_KEY` | Secret | ⭕ | - | Resend API Key |
 | `MAIL_TO` | Normal | ⭕ | - | 留言收件邮箱（你的） |
-| `MAIL_FROM` | Normal | ⭕ | `onboarding@resend.dev` | 发件邮箱（Resend 域名验证后改自己域名） |
-| `MAILCHANNELS_ENABLED` | Normal | ⭕ | - | 填 `true` 启用 MailChannels（Cloudflare 免费方案） |
+| `MAIL_FROM` | Normal | ⭕ | `onboarding@resend.dev` | 发件邮箱（Resend 验证域名后改自己域名） |
+| `MAIL_API_URL` | Normal | ⭕ | `https://api.resend.com/emails` | Resend 邮件 API 端点 |
+| `MAIL_API_KEY` | Secret | ⭕ | - | Resend API Key |
 | `NODE_ENV` | Normal | 推荐 | - | 生产填 `production` |
+| `NEXT_PUBLIC_USE_CF_STORAGE` | Normal | 推荐 | `false` | `false`=本地 JSON / `true`=Cloudflare D1+R2 |
 
 ### 2.2 环境变量模板（完整）
 
@@ -222,14 +229,14 @@ npm run dev
 #  1. 核心安全（2 个必填，缺一不可）
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AUTH_SECRET=___________________________________________ （填 ≥32 位随机 hex）
-ALLOWED_USERNAMES=你的GitHub用户名,你的Gitee用户名
+ALLOWED_USERNAMES=你的Gitee用户名
 APP_ORIGIN=https://my-blog.pages.dev （站点规范源，本地开发可留空）
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#  2. GitHub OAuth（不用就留空）
+#  2. GitHub OAuth（已完全移除，以下变量不再使用）
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
+# GITHUB_CLIENT_ID=
+# GITHUB_CLIENT_SECRET=
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  3. Gitee OAuth（不用就留空）
@@ -238,27 +245,12 @@ GITEE_CLIENT_ID=
 GITEE_CLIENT_SECRET=
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#  4. 留言邮件通知（三选一，不用就留空）
+#  4. 留言邮件通知（Resend，Edge 兼容，100 封/月免费）
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#     A. Resend（推荐，Edge 兼容，100 封/月免费）
 MAIL_API_URL=https://api.resend.com/emails
 MAIL_API_KEY=___________________________
 MAIL_TO=your-email@qq.com
 MAIL_FROM=onboarding@resend.dev
-
-#     B. MailChannels（Cloudflare 免费，需域名 SPF 验证）
-# MAILCHANNELS_ENABLED=true
-# MAIL_TO=your-email@qq.com
-# MAIL_FROM=blog@你的域名
-
-#     C. SMTP（仅本地 Node.js 开发，线上 Edge 不支持）
-# MAIL_HOST=smtp.qq.com
-# MAIL_PORT=465
-# MAIL_SECURE=true
-# MAIL_USER=your-email@qq.com
-# MAIL_PASS=____________（邮箱授权码，不是密码）
-# MAIL_TO=your-email@qq.com
-# MAIL_FROM=your-email@qq.com
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  5. 存储开关
@@ -295,12 +287,10 @@ npx wrangler d1 create my-blog-db
 # ✅ 记下返回的 database_id（类似 c0f42e83-xxxx-xxxx-xxxx-xxxxxxxxxxxx）
 
 # ━━━━━━━━━━ ② 本地执行迁移（本地调试 D1 需要） ━━━━━━━━━━
-npx wrangler d1 execute my-blog-db --local  --file=./migrations/0001_init.sql
-npx wrangler d1 execute my-blog-db --local  --file=./migrations/0002_add_owner_status.sql
+for f in ./migrations/*.sql; do npx wrangler d1 execute my-blog-db --local --file="$f"; done
 
 # ━━━━━━━━━━ ③ 线上（remote）执行迁移 ⚠️ 部署前一定要跑！ ━━━━━━━━━━
-npx wrangler d1 execute my-blog-db --remote --file=./migrations/0001_init.sql
-npx wrangler d1 execute my-blog-db --remote --file=./migrations/0002_add_owner_status.sql
+for f in ./migrations/*.sql; do npx wrangler d1 execute my-blog-db --remote --file="$f"; done
 
 # ━━━━━━━━━━ ④ 创建 R2 存储桶 ━━━━━━━━━━
 npx wrangler r2 bucket create my-blog-uploads
@@ -317,9 +307,7 @@ npm run cf:build
 
 # ② 写入加密变量（敏感信息，仅需一次；命令交互式让你粘贴）
 npx wrangler secret put AUTH_SECRET
-npx wrangler secret put GITHUB_CLIENT_SECRET
 # npx wrangler secret put GITEE_CLIENT_SECRET
-# npx wrangler secret put MAIL_API_KEY
 
 # ③ 部署到 Cloudflare Workers
 npm run cf:deploy
@@ -345,8 +333,8 @@ npm run cf:deploy
 | R2 存储桶 | `UPLOADS` | `my-blog-uploads` |
 
 环境变量分两类：
-- **普通变量**（ALLOWED_USERNAMES / NEXT_PUBLIC_USE_CF_STORAGE / NODE_ENV / GITHUB_CLIENT_ID / GITEE_CLIENT_ID / MAIL_*）：已写在 `wrangler.jsonc` 的 `vars` 里。
-- **敏感变量**（AUTH_SECRET / *_CLIENT_SECRET / MAIL_API_KEY）：用 `wrangler secret put <NAME>` 注入（见 3.2 ②），不要写回 `wrangler.jsonc`。
+- **普通变量**（ALLOWED_USERNAMES / NEXT_PUBLIC_USE_CF_STORAGE / NODE_ENV / GITEE_CLIENT_ID / MAIL_*）：已写在 `wrangler.jsonc` 的 `vars` 里。
+- **敏感变量**（AUTH_SECRET / GITEE_CLIENT_SECRET）：用 `wrangler secret put <NAME>` 注入（见 3.2 ②），不要写回 `wrangler.jsonc`。
 
 > 改了 `wrangler.jsonc` 的 `vars` 或 secret 后，重新跑 `npm run cf:deploy` 让配置生效。
 
@@ -379,10 +367,10 @@ npm run cf:preview
 |---|---|---|
 | D1 绑定 | `DB` | `my-blog-db` |
 | R2 绑定 | `UPLOADS` | `my-blog-uploads` |
-| 变量 | `ALLOWED_USERNAMES` / `GITHUB_CLIENT_ID` / `GITEE_CLIENT_ID` / `MAIL_API_URL` / `MAIL_TO` / `MAIL_FROM` | 同 `.env` 模板 |
-| 加密 | `AUTH_SECRET` / `GITHUB_CLIENT_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 同 `.env` 模板，需重新录入 |
+| 变量 | `ALLOWED_USERNAMES` / `GITEE_CLIENT_ID` / `MAIL_TO` / `MAIL_FROM` / `MAIL_API_URL` | 同 `.env` 模板 |
+| 加密 | `AUTH_SECRET` / `GITEE_CLIENT_SECRET` / `MAIL_API_KEY` | 同 `.env` 模板，需重新录入 |
 
-> 与 Workers（OpenNext）备用方案的差异：Pages 读取根目录 `wrangler.jsonc`（含 `pages_build_output_dir` 即视为 Pages 配置）——`wrangler pages deploy` 直传时会**自动同步**其中的 D1/R2 绑定与 `vars`（Git 集成构建同样读取），上表中的绑定/变量无需在 Dashboard 重复录入；仅加密变量（`AUTH_SECRET` / `*_CLIENT_SECRET` / `MAIL_API_KEY`）无法写进配置文件，需 `wrangler pages secret put <NAME> --project-name=my-blog` 或在 Dashboard **Settings → Variables and Secrets** 录入。所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `my-blog.pages.dev` / `www.my-blog.pages.dev` 绑定在本 Pages 项目的 **Custom domains**。
+> 与 Workers（OpenNext）备用方案的差异：Pages 读取根目录 `wrangler.jsonc`（含 `pages_build_output_dir` 即视为 Pages 配置）——`wrangler pages deploy` 直传时会**自动同步**其中的 D1/R2 绑定与 `vars`（Git 集成构建同样读取），上表中的绑定/变量无需在 Dashboard 重复录入；仅加密变量（`AUTH_SECRET` / `*_CLIENT_SECRET`）无法写进配置文件，需 `wrangler pages secret put <NAME> --project-name=my-blog` 或在 Dashboard **Settings → Variables and Secrets** 录入。所有动态路由需声明 `export const runtime = "edge"`（本仓库已全部加上）。自定义域名 `my-blog.pages.dev` / `www.my-blog.pages.dev` 绑定在本 Pages 项目的 **Custom domains**。
 
 **⚠️ Git 集成 webhook 断裂排查**：若 push 后 Pages 迟迟不触发构建（Dashboard 最新部署停留在旧 commit），到 GitHub 仓库 **Settings → Webhooks** 确认 Cloudflare 的 webhook 存在且 Recent Deliveries 返回 2xx；必要时在 Pages 项目 **Settings → Builds & deployments** 断开并重新连接 Git 仓库。修复前可用本地构建直传应急：
 
@@ -395,28 +383,9 @@ npx wrangler pages deploy .vercel/output/static   # 项目名/绑定/vars 取自
 
 ## 4. OAuth 应用创建详解
 
-### 4.1 GitHub OAuth App 5 步创建
+> ⚠️ **GitHub 登录已完全移除**（2026-11-29），原 `/api/auth/github/*` 路由、相关环境变量、登录页按钮均已物理删除。以下仅保留 Gitee OAuth 说明。
 
-1. 浏览器打开：**https://github.com/settings/developers**
-2. 左侧选 **OAuth Apps** → 右上角 **New OAuth App**
-3. 填表：
-
-| 字段 | 填什么 |
-|---|---|
-| Application name | `MyBlog 登录`（随意，用户授权页会看到） |
-| Homepage URL | `https://my-blog.pages.dev` |
-| Application description | 可选，写个「我的个人博客第三方登录」即可 |
-| **Authorization callback URL** ⚠️ | `https://my-blog.pages.dev/api/auth/github/callback` |
-| ☑️ Enable Device Flow | **不勾选** |
-
-4. 点 **Register application**
-5. 进入详情页：
-   - 复制 **Client ID** → 粘贴到环境变量 `GITHUB_CLIENT_ID`
-   - 点 **Generate a new client secret** → 立即复制（只显示 1 次！）→ 粘贴到加密变量 `GITHUB_CLIENT_SECRET`
-
-> 🧪 本地调试：临时加个回调地址 `http://localhost:3000/api/auth/github/callback` 也行（建议新建一个专门的 GitHub OAuth App 给本地用，别用生产的）。
-
-### 4.2 Gitee OAuth 应用 5 步创建
+### 4.1 Gitee OAuth 应用 5 步创建
 
 1. 打开：**https://gitee.com/oauth/applications**
 2. 右上角 **创建应用**
@@ -433,14 +402,6 @@ npx wrangler pages deploy .vercel/output/static   # 项目名/绑定/vars 取自
 4. ⚠️ **Gitee 回调地址必须精确匹配**：不能多末尾斜杠、不能写 http、不能少路径（`/api/auth/gitee/callback` 少任何一段都会报 `redirect_uri 不匹配`）。
 5. 创建后复制 Client ID + Client Secret。
 
-### 4.3 Resend API Key 创建（邮件通知方案）
-
-1. 注册 https://resend.com
-2. 左侧 **API Keys** → **Create API Key**
-3. 名字随便，Permission 选 **Full access**（或仅 sending）
-4. 复制 key → 存到加密变量 `MAIL_API_KEY`
-5. 首次用默认发件人 `onboarding@resend.dev` 测试，后续验证自己域名后换成 `blog@你的域名`（避免进垃圾邮件）。
-
 ---
 
 ## 5. D1 数据库迁移
@@ -456,6 +417,8 @@ npx wrangler pages deploy .vercel/output/static   # 项目名/绑定/vars 取自
 | `0005_accounts_dm.sql` | 账号 + 私信两表：`users`（OAuth 登录自动建档，pbkdf2 密码字段留作扩展）+ `dm_messages`（站内私信，含已读 / 未读索引）。生产运行时 `ensureAccountTables()` 会自动建表，漏跑迁移也不影响 |
 | `0006_audit_location.sql` | `audit_logs` 加 `location` 列（登录 / 操作时的 Cloudflare 地理位置 city + region） |
 | `0007_audit_anomaly.sql` | `audit_logs` 加 `anomaly` 列（异常登录检测标记：`device` / `region` / `ip` 逗号分隔，安全中心 ⚠ 徽标 + 邮件红色告警） |
+| `0008_works_platform.sql` | `works` 表扩展视频平台字段：`bilibili_url`、`youtube_url`、`aspect_ratio`（支持 B 站 / YouTube 双平台嵌入 + 视频比例标记） |
+| `0009_user_profile.sql` | `users` 表扩展 `gender` / `region` 两列；历史作品 `owner_id` 统一回填到主账号；生产运行时 `ensureAccountTables()` 会自动补列，漏跑迁移也不影响 |
 
 每次新增迁移文件后，同时跑本地 + 远程：
 
@@ -575,9 +538,7 @@ my-blog/
 │   │   │   ├── comments/route.ts     #       评论管理 / 删除
 │   │   │   ├── works/[id]/route.ts
 │   │   │   └── works/route.ts        #       作品管理 CRUD
-│   │   ├── auth/                     #     OAuth 登录（github + gitee）
-│   │   │   ├── github/callback/route.ts
-│   │   │   ├── github/route.ts
+│   │   ├── auth/                     #     OAuth 登录（仅 gitee，github 已移除）
 │   │   │   ├── gitee/callback/route.ts
 │   │   │   └── gitee/route.ts
 │   │   ├── comments/latest/route.ts  #     最新 5 条评论（含作品信息）
@@ -639,25 +600,25 @@ my-blog/
 │   ├── FollowerCharts.tsx            #   粉丝分析图表
 │   ├── FollowerWall.tsx              #   粉丝头像墙（关于页）
 │   ├── Footer.tsx                    #   页脚（响应式堆叠）
-│   ├── HomeSections.tsx              #   关注/产品/留言区块动态加载壳（next/dynamic 拆 chunk 不抢 LCP 带宽）
+│   ├── HomeSections.tsx              #   ⚠️ 已弃用（首页旧版区块动态加载，现首页与 AboutPage 共用）
 │   ├── IdleLogout.tsx                #   后台闲置 15 分钟自动登出
 │   ├── LanguageProvider.tsx          #   三语上下文（简/繁/EN）
+│   ├── LegalContent.tsx              #   法律条款/隐私政策/服务说明面板（34 章节，sticky 标题栏）
 │   ├── ManageClient.tsx              #   作品管理移动端底部弹窗
 │   ├── ManageMessages.tsx            #   留言管理
 │   ├── MarkdownPreview.tsx           #   发布页 Markdown 实时预览
 │   ├── MdxContent.tsx                #   文章正文 MDX 渲染
-│   ├── Navbar.tsx                    #   ⭐ 导航栏（汉堡菜单）
-│   ├── PlatformVideoPlayer.tsx       #   B站 / YouTube 双平台播放器（Tab 切换）
+│   ├── Navbar.tsx                    #   ⭐ 导航栏（三列布局：Logo/菜单/操作区；Gitee 图标固定显示）
+│   ├── PlatformVideoPlayer.tsx       #   B站 / YouTube 双平台 Tab 切换播放器（仅 16:9 横版）
 │   ├── ProgressBar.tsx               #   阅读进度条
-│   ├── ProductSection.tsx            #   产品展示板块
-│   ├── PublishForm.tsx               #   发布表单（视频/文章切换）
-│   ├── RechargeService.tsx           #   充值服务卡片
+│   ├── ProductSection.tsx            #   ⚠️ 已弃用（首页旧版产品展示板块）
+│   ├── PublishForm.tsx               #   发布表单（输入 B站/YouTube 链接自动拉取元信息回填）
 │   ├── RecommendedArticles.tsx       #   右侧推荐栏（文章/视频通用，含搜索框）
 │   ├── ResourceCard.tsx              #   资源卡片（品牌色）
 │   ├── Reveal.tsx                    #   渐显动画容器
 │   ├── ShareMenu.tsx                 #   分享菜单（复制链接 + 平台分享，卡片共用）
-│   ├── SiteIntro.tsx                 #   站点介绍内容（首页 / 与 /about 共用，含 WebSite JSON-LD）
-│   ├── SmartVideoPlayer.tsx          #   ⭐ 视频播放器入口（自动识别 mp4 / B站 / YouTube）
+│   ├── SiteIntro.tsx                 #   站点介绍片段组件（首页和 AboutPage 片段复用）
+│   ├── SmartVideoPlayer.tsx          #   ⭐ 视频播放器入口（自动识别 B站 / YouTube / mp4）
 │   ├── VideoCard.tsx                 #   视频卡片
 │   ├── VideoPlayer.tsx               #   ⭐ 视频播放器（mp4 内核，懒加载+Range）
 │   ├── WorkStats.tsx                 #   作品浏览/点赞/评论统计展示
@@ -679,13 +640,15 @@ my-blog/
 │   ├── i18n.ts                       #   三语聚合入口 + 纯函数 translate / createT
 │   ├── i18n-server.ts                #   服务端 locale 读取（locale Cookie → 三语 t 函数）
 │   ├── imageMeta.ts                  #   正文图片尺寸探测（R2 Range 读文件头，SSR 注入 width/height）
-│   ├── mail.ts                       #   邮件三通道（Resend/MailChannels/SMTP）
+│   ├── mail.ts                       #   邮件通道（仅 Resend，MailChannels 已移除）
 │   ├── messages.ts                   #   留言 + 回复
 │   ├── rate-limit.ts                 #   按 IP 限流
 │   ├── security.ts                   #   OAuth 白名单守卫 + 审计日志 + 异常登录检测
+│   ├── site.ts                       #   站点基础信息（标题 / 描述 / 社交链接）
 │   ├── slug.ts                       #   文章 slug 生成（日期+拼音）
 │   ├── storage.ts                    #   存储（R2 ↔ public/uploads 回退）
 │   ├── validation.ts                 #   Zod schema 校验
+│   ├── video-parser.ts               #   视频平台解析（B 站 / YouTube 链接 → 标题/封面/时长）
 │   └── youtube.ts                    #   YouTube 频道数据抓取（带缓存）
 │
 ├── migrations/                       # D1 数据库迁移
@@ -695,7 +658,9 @@ my-blog/
 │   ├── 0004_security_hardening.sql   #   审计日志等三表（前两张随 MFA 移除弃用）
 │   ├── 0005_accounts_dm.sql          #   users 账号表 + dm_messages 私信表
 │   ├── 0006_audit_location.sql       #   audit_logs 加 location（city + region）
-│   └── 0007_audit_anomaly.sql        #   audit_logs 加 anomaly（异常登录标记）
+│   ├── 0007_audit_anomaly.sql        #   audit_logs 加 anomaly（异常登录标记）
+│   ├── 0008_works_platform.sql       #   works 加 bilibili_url / youtube_url / aspect_ratio
+│   └── 0009_user_profile.sql         #   users 加 gender / region + 历史作品 owner_id 回填
 │
 ├── public/                           # 静态资源
 │   └── logos/official/               #   资源工具官方图标库（35 个站点官方 favicon，新增规范见 6.4）
@@ -869,7 +834,7 @@ git push
 | 8️⃣ Zod Schema 校验 | 所有 API 入参通过 zod schema 校验，拒绝畸形请求 |
 | 9️⃣ 评论/留言 XSS | 评论内容 React 渲染不做 innerHTML；留言通过邮件 API 发送前转义 |
 | 🔟 根域 301 跳转 | `my-blog.pages.dev → www.my-blog.pages.dev`，避免 Cookie 跨子域问题 |
-| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth / MAIL_API_KEY）通过 `wrangler pages secret put` 或 Dashboard **Variables and Secrets** 加密存储 |
+| 1️⃣1️⃣ 加密变量存储 | 所有 Secrets（AUTH_SECRET / OAuth）通过 `wrangler pages secret put` 或 Dashboard **Variables and Secrets** 加密存储 |
 | 1️⃣2️⃣ 后台鉴权 | 后台页与所有管理 API 仅认可 `ALLOWED_USERNAMES` 白名单内的 OAuth 身份（middleware 拦截 + 每个接口再校验一次）；**后台二次验证（MFA / TOTP）已按需求移除** |
 | 1️⃣3️⃣ 后台闲置自动登出 | 后台页面闲置 15 分钟自动登出（`IdleLogout` 组件 → `/api/logout` 清除登录 Cookie） |
 | 1️⃣4️⃣ 操作审计日志 | 登录 IP / 时间 / 设备 / 地理位置与后台增删改操作全部落库（D1 `audit_logs`），安全中心页可查 |
@@ -906,13 +871,13 @@ git push
 ├──────────────────────────────────────────────────────────────────────┤
 │  1. wrangler d1 create my-blog-db
 │  2. wrangler r2 bucket create my-blog-uploads
-│  3. wrangler d1 execute my-blog-db --remote \
-│        --file=./migrations/0001_init.sql        （0002~0007 同理）
+│  3. for f in ./migrations/*.sql; do                                  │
+│        wrangler d1 execute my-blog-db --remote --file="$f"; done
 │  4. Dashboard → Workers & Pages → Pages → 连接 Git 仓库 my-blog
 │        构建命令 npx @cloudflare/next-on-pages@1
 │        输出目录 .vercel/output/static
 │  5. Settings 绑定 D1(DB)/R2(UPLOADS) + 环境变量
-│        （AUTH_SECRET / ALLOWED_USERNAMES / OAuth 凭据 / 邮件凭据）
+│        （AUTH_SECRET / ALLOWED_USERNAMES / GITEE 凭据 / 邮件凭据）
 │  6. push main 自动部署 → ✅ https://my-blog.pages.dev
 │  应急直传（webhook 断裂时）：
 │        npx @cloudflare/next-on-pages@1
@@ -927,6 +892,17 @@ git push
 
 | 日期 | 变更 |
 |---|---|
+| 2026-11-29 | **README.md 全量校准**：移除 GitHub OAuth 所有提及（变量模板 / 对照表 / OAuth 创建章节 / API auth 路由描述）；更新首页描述为与 `/about` 共用 `AboutPage`；补充 D1 迁移 `0008_works_platform.sql`（bilibili_url/youtube_url/aspect_ratio）和 `0009_user_profile.sql`（gender/region/owner_id 回填）；目录树补充 `lib/video-parser.ts`、`lib/site.ts`、`components/LegalContent.tsx`；删除 `RechargeService.tsx`、`ProductSection.tsx` 已弃用描述；部署迁移命令改为 glob `for f in ./migrations/*.sql` 自动覆盖；邮件说明更新为「仅 Resend，MailChannels 已移除」 |
+| 2026-11-29 | **GitHub 登录完全移除**：删除 `/api/auth/github/*` 路由、`GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` 环境变量读取、登录页 GitHub 按钮；全站仅保留 Gitee 单一 OAuth 通道 |
+| 2026-11-29 | **视频平台自动解析 + 管理后台自动回填**：新增 `lib/video-parser.ts` 公共模块（B站/YouTube 链接 → 标题/封面/时长），管理后台发布页输入平台链接自动拉取元信息；新增 D1 迁移 0008 扩展 works 表支持双平台 URL + 视频比例标记；新增 `PlatformVideoPlayer`（B站/YouTube Tab 切换，仅 16:9 横版）和 `SmartVideoPlayer` 自动识别入口 |
+| 2026-11-29 | **首页大改 + 暗色模式 + 导航栏重构**：首页四板块（关注/产品/充值/留言）全部移除，改为与 `/about` 共用 `AboutPage` 组件（技术栈标签 + 合作方向列表）；新增暗色模式（中性灰阶配色，三层灰度 #161616/#1F1F1F/#242424）；导航栏改为三列独立布局（Logo/菜单/操作区），Gitee 图标固定显示 |
+| 2026-11-28 | 物理删除邮箱登录注册残留文件：7 个 `/api/auth/email/*/route.ts` + `lib/email-auth.ts` + `lib/email-token.ts`（共 9 个）。清理 `.next/types/app/api/auth/email/` 旧类型声明；README API 数校准为 **36 个端点**。`tsc --noEmit` 通过、源码残留引用 0 |
+| 2026-11-28 | 按站长要求移除邮箱登录注册，仅保留 Gitee OAuth：登录页删除邮箱表单与模式切换，只留 Gitee 按钮 + 协议勾选；7 个 `/api/auth/email/*` 接口统一停用返回 410（文件保留占位，未物理删除）；三语 `login.desc` 改为「使用 Gitee 登录」。实测 7/7 PASS |
+| 2026-11-28 | 邮箱验证链路体验修复：验证成功改跳 `/login?verified=1`（首页 `redirect("/works")` 会丢参数）；未验证登录停在登录页显示提示 + 重发 / 进入站点按钮；私信页优先显示后端中文 message 并补齐 `account.EMAIL_NOT_VERIFIED` 三语文案；清理废弃的 `login.existingNotice` |
+| 2026-11-28 | 邮箱域名白名单扩展至 12 个（新增 126 / 139 / foxmail / sina / sohu / outlook / hotmail / yahoo / icloud），红字提示简化为「仅支持主流邮箱（QQ / 163 / 126 / Gmail / Outlook 等）」，前后端与三语文案同步 |
+| 2026-11-28 | 按站长要求取消注册接口的防枚举软成功：已注册邮箱 / 并发唯一约束冲突一律返回 409「该邮箱已注册，不能重复注册」，前端改为红色报错，不再签发登录 Cookie；mock D1 实测 2/2 PASS。代价：接口会暴露邮箱是否已注册 |
+| 2026-11-28 | 邮箱注册体验补齐：新增验证邮件重发接口与按钮；密码强度实时提示（弱 / 中 / 强）；注册成功引导改为明确「已自动登录 + 验证后解锁私信」；已注册邮箱改为软成功响应防枚举；注册后端密码门槛补齐为 8 位。README API 数校准为 **43 个端点** |
+| 2026-11-28 | 邮箱登录注册安全加固：去掉注册验证码，改为注册后异步邮件验证链接（未验证禁发私信）+ 密码重置流程；修复邮箱账号用户名撞白名单可进后台的越权漏洞（创作者判定强制校验 OAuth provider）；注册/登录/发信/重置接 KV 双维度限流，登录假哈希防时序枚举；密码 ≥8 位 + 确认密码 + 显示切换；PBKDF2 升至 21 万次；Cookie `secure` 按环境判断；审计日志覆盖邮箱注册/登录；migrations/0005 补齐 email/avatar/gender/region/email_verified。README 统计校准为 **42 个 API 端点 · 23 个页面路由** |
 | 2026-11-27 | 视频/文章详情页重构为三栏布局：左侧操作按钮（喜欢 / 不喜欢 / 分享，`ActionBar`）+ 右侧推荐栏（含搜索框，`RecommendedArticles`），搜索回车跳转 `/works?type=&q=`；暗色主题 CSS 变量按实测色值重调；新增 `SmartVideoPlayer`（自动识别 mp4 / B站 / YouTube）、`PlatformVideoPlayer`、`ShareMenu`、`AboutPage`、`FollowerCharts` 等组件 |
 | 2026-10-01 | 首页 `/` 由 307 跳转改为真页面（SEO 修复）：新增 `components/SiteIntro.tsx`，首页与 `/about` 共用同一份内容；首页 `title` 用 `absolute` 直取「精神小伙部落 - VPS · AI · 剪片 · 全栈自学」、`description` 取 `site.desc`、`canonical = /`；`/about` 的 `canonical` 改为 `/` 并移出 sitemap，sitemap 首条补上 `/`（priority 1.0）。修复搜索引擎把首页标题显示成「关于 \| 精神小伙部落」的问题；统计数字复核无变化（86 个资源 · 2 大类 9 子类 · 34 个 API 端点 · 20 个页面路由） |
 | 2026-09-30 | 资源工具新增 **Dify 创作者中心**（`creators.dify.ai/dashboard/templates`）与 **SkillHub**（`skillhub.cn`），图标均取自各自站点官方 favicon 并本地化；README 数据校准（86 个资源 · 2 大类 9 子类 · 34 个 API 端点 · 20 个页面路由），新增 [6.4 资源工具维护规范](#64-资源工具维护规范新增资源--官方图标) |

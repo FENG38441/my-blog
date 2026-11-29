@@ -31,7 +31,6 @@ const officialVectorIconMap: Record<string, string> = {
   "qwen.ai": "SiQwen",
   "minimaxi.com": "SiMinimax",
   "cloudflare.com": "SiCloudflare",
-  "resend.com": "SiResend",
   "bilibili.com": "SiBilibili",
   "baidu.com": "SiBaidu",
   "xiaohongshu.com": "SiXiaohongshu",

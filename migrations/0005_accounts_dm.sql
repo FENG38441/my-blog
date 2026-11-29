@@ -7,12 +7,17 @@
 
 -- -------------------- users: 密码注册账号 --------------------
 CREATE TABLE IF NOT EXISTS users (
-  username      TEXT PRIMARY KEY COLLATE NOCASE,  -- 登录名（与 OAuth login 共享命名空间）
-  display_name  TEXT NOT NULL,                    -- 昵称（默认同 username）
-  password_hash TEXT NOT NULL,                    -- pbkdf2$iterations$salt$hash
-  bio           TEXT DEFAULT '',
-  created_at    TEXT NOT NULL,
-  updated_at    TEXT NOT NULL
+  username       TEXT PRIMARY KEY COLLATE NOCASE,  -- 登录名（与 OAuth login 共享命名空间）
+  email          TEXT UNIQUE COLLATE NOCASE,       -- 邮箱账号（OAuth 账号为空）
+  email_verified INTEGER DEFAULT 0,                -- 0=未验证，1=已验证，NULL=存量账号按已验证兼容
+  display_name   TEXT NOT NULL,                    -- 昵称（默认同 username）
+  password_hash  TEXT NOT NULL,                    -- pbkdf2$iterations$salt$hash / 'oauth'
+  bio            TEXT DEFAULT '',
+  avatar         TEXT DEFAULT '',
+  gender         TEXT DEFAULT '',
+  region         TEXT DEFAULT '',
+  created_at     TEXT NOT NULL,
+  updated_at     TEXT NOT NULL
 );
 
 -- -------------------- dm_messages: 用户间私信 --------------------

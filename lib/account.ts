@@ -1,10 +1,10 @@
 /**
- * 用户资料数据层（私信联系人 / 资料展示）
+ * 用户资料数据层（私信联系人 / 资料展示 / 邮箱账号）
  * -------------------------------------------------------
- * - 仅支持 D1（生产）。本地 dev 未配置 D1 时相关功能不可用。
- * - 登录方式为 GitHub/Gitee OAuth；users 表保留存量密码账号数据，
- *   供私信收件人校验与联系人列表使用（不再新增密码注册）。
- * - 首次调用时自动建表（ensureAccountTables），无需手动迁移。
+ * - 支持 OAuth（Gitee）与邮箱密码两种登录方式
+ * - 邮箱密码账号：users.email 唯一索引，password_hash 存 pbkdf2
+ * - OAuth 账号：users.email 为空，password_hash 占位 'oauth'
+ * - 首次调用时自动建表/补列（ensureAccountTables），无需手动迁移。
  */
 
 import { storage, type D1DatabaseLike } from "@/lib/db";
@@ -24,6 +24,7 @@ export async function ensureAccountTables(): Promise<void> {
         .prepare(
           `CREATE TABLE IF NOT EXISTS users (
             username      TEXT PRIMARY KEY COLLATE NOCASE,
+            email         TEXT UNIQUE COLLATE NOCASE,
             display_name  TEXT NOT NULL,
             password_hash TEXT NOT NULL,
             bio           TEXT DEFAULT '',
@@ -33,13 +34,22 @@ export async function ensureAccountTables(): Promise<void> {
           )`
         )
         .run();
-      // 存量表补 avatar 列（已存在时报错忽略）
-      try {
-        await db
-          .prepare("ALTER TABLE users ADD COLUMN avatar TEXT DEFAULT ''")
-          .run();
-      } catch {
-        // 列已存在
+      // 存量表补 email / avatar 列（已存在时报错忽略）
+      for (const col of [
+        ["avatar", "TEXT DEFAULT ''"],
+        ["email", "TEXT UNIQUE COLLATE NOCASE"],
+        ["gender", "TEXT DEFAULT ''"],
+        ["region", "TEXT DEFAULT ''"],
+        // 0=明确未验证，1=已验证，NULL=存量账号（按已验证兼容）
+        ["email_verified", "INTEGER DEFAULT 0"],
+      ] as const) {
+        try {
+          await db
+            .prepare(`ALTER TABLE users ADD COLUMN ${col[0]} ${col[1]}`)
+            .run();
+        } catch {
+          // 列已存在
+        }
       }
       await db
         .prepare(
@@ -69,7 +79,6 @@ export async function ensureAccountTables(): Promise<void> {
         )
         .run();
     })().catch((e) => {
-      // 失败时重置，下次调用重试
       ensurePromise = null;
       throw e;
     });
@@ -81,9 +90,14 @@ export async function ensureAccountTables(): Promise<void> {
 
 export interface UserRow {
   username: string;
+  email: string | null;
+  /** 0=未验证，1=已验证，null=存量账号 */
+  email_verified: number | null;
   display_name: string;
   bio: string;
   avatar: string | null;
+  gender: string | null;
+  region: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -93,6 +107,8 @@ export interface PublicUser {
   displayName: string;
   bio: string;
   avatar: string;
+  gender: string;
+  region: string;
   createdAt: string;
 }
 
@@ -102,13 +118,18 @@ function toPublic(r: UserRow): PublicUser {
     displayName: r.display_name,
     bio: r.bio ?? "",
     avatar: r.avatar || "",
+    gender: r.gender || "",
+    region: r.region || "",
     createdAt: r.created_at,
   };
 }
 
+/** D1 不可用时抛出的错误符号 */
+export const D1_UNAVAILABLE = "D1_UNAVAILABLE";
+
 export function requireD1(): D1DatabaseLike {
   const db = storage.db;
-  if (!db) throw new Error("D1_UNAVAILABLE");
+  if (!db) throw new Error(D1_UNAVAILABLE);
   return db;
 }
 
@@ -119,7 +140,7 @@ export async function getUserByUsername(
   const rows = (
     await db
       .prepare(
-        "SELECT username, display_name, bio, avatar, created_at, updated_at FROM users WHERE username = ?1"
+        "SELECT username, email, email_verified, display_name, bio, avatar, gender, region, created_at, updated_at FROM users WHERE username = ?1"
       )
       .bind(username)
       .all<UserRow>()
@@ -199,7 +220,7 @@ export async function upsertOAuthUser(
   }
 }
 
-/** 私信收件人是否有效：已注册用户 或 站长（白名单 GitHub/Gitee 登录名） */
+/** 私信收件人是否有效：已注册用户 或 站长（白名单 Gitee 登录名） */
 export async function isKnownIdentity(login: string): Promise<boolean> {
   if (getOwnerUsernames().has(login)) return true;
   return !!(await getUserByUsername(login));
@@ -221,7 +242,7 @@ export async function listContacts(
     const rows = (
       await db
         .prepare(
-          "SELECT username, display_name, bio, avatar, created_at, updated_at FROM users ORDER BY created_at DESC LIMIT 500"
+          "SELECT username, display_name, bio, avatar, gender, region, created_at, updated_at FROM users ORDER BY created_at DESC LIMIT 500"
         )
         .all<UserRow>()
     ).results;
@@ -266,7 +287,195 @@ export async function listContacts(
       displayName: k?.name || o,
       bio: "",
       avatar: k?.avatar || "",
+      gender: "",
+      region: "",
       createdAt: "",
     };
   });
+}
+
+/* ---------------- 资料更新 ---------------- */
+
+export interface ProfileFields {
+  displayName?: string;
+  bio?: string;
+  avatar?: string;
+  gender?: string;
+  region?: string;
+}
+
+/** 更新用户资料（昵称/简介/头像/性别/地区）。返回是否执行了更新。 */
+export async function updateUserProfile(
+  username: string,
+  fields: ProfileFields
+): Promise<boolean> {
+  const db = requireD1();
+  await ensureAccountTables();
+
+  // 防御：登录流程通常会先 upsert，这里兜底确保行存在
+  const existing = await getUserByUsername(username);
+  if (!existing) {
+    const now = new Date().toISOString();
+    await db
+      .prepare(
+        `INSERT INTO users (username, display_name, password_hash, bio, avatar, created_at, updated_at)
+         VALUES (?1, ?2, 'oauth', '', '', ?3, ?3)
+         ON CONFLICT(username) DO NOTHING`
+      )
+      .bind(username, username, now)
+      .run();
+  }
+
+  const setClauses: string[] = [];
+  const values: string[] = [];
+  let idx = 1;
+  const map: Record<string, keyof ProfileFields> = {
+    display_name: "displayName",
+    bio: "bio",
+    avatar: "avatar",
+    gender: "gender",
+    region: "region",
+  };
+  for (const col of Object.keys(map)) {
+    const src = map[col];
+    if (src in fields && fields[src] !== undefined) {
+      setClauses.push(`${col} = ?${idx++}`);
+      values.push(String(fields[src] ?? ""));
+    }
+  }
+  if (!setClauses.length) return false;
+  setClauses.push(`updated_at = ?${idx++}`);
+  values.push(new Date().toISOString());
+  values.push(username);
+  await db
+    .prepare(`UPDATE users SET ${setClauses.join(", ")} WHERE username = ?${idx}`)
+    .bind(...values)
+    .run();
+  return true;
+}
+
+/* ---------------- 邮箱密码账号 ---------------- */
+
+export async function getUserByEmail(
+  email: string
+): Promise<UserRow | null> {
+  const db = requireD1();
+  const rows = (
+    await db
+      .prepare(
+        "SELECT username, email, email_verified, display_name, bio, avatar, gender, region, created_at, updated_at FROM users WHERE LOWER(email) = LOWER(?1)"
+      )
+      .bind(email)
+      .all<UserRow>()
+  ).results;
+  return rows[0] ?? null;
+}
+
+export async function getPasswordHash(username: string): Promise<string | null> {
+  const db = storage.db;
+  if (!db) return null;
+  const rows = (
+    await db
+      .prepare("SELECT password_hash FROM users WHERE username = ?1")
+      .bind(username)
+      .all<{ password_hash: string }>()
+  ).results;
+  return rows[0]?.password_hash ?? null;
+}
+
+/**
+ * 创建邮箱密码账号。email 需要预先校验唯一性（注册前先查 getUserByEmail）。
+ * username 由 email 前缀生成并在冲突时追加随机后缀。
+ *
+ * 错误码（供路由映射 HTTP 状态）：
+ * - RESERVED_USERNAME：用户名撞创作者白名单，拒绝注册（防越权双保险）
+ * - EMAIL_TAKEN：并发注册导致 UNIQUE 冲突
+ * - USERNAME_COLLISION：随机后缀重试耗尽
+ */
+export async function createEmailUser(params: {
+  email: string;
+  passwordHash: string;
+}): Promise<{ username: string; email: string; displayName: string }> {
+  const db = requireD1();
+  await ensureAccountTables();
+
+  let base = params.email.split("@")[0].toLowerCase();
+  base = base.replace(/[^a-z0-9_]/g, "_").slice(0, 32) || "user";
+  // 双保险：邮箱注册永不占用创作者用户名（大小写不敏感）
+  if (
+    Array.from(getOwnerUsernames()).some(
+      (o) => o.toLowerCase() === base.toLowerCase()
+    )
+  ) {
+    throw new Error("RESERVED_USERNAME");
+  }
+
+  let username = base;
+  let attempt = 0;
+  while (true) {
+    const existing = (
+      await db
+        .prepare("SELECT username FROM users WHERE username = ?1")
+        .bind(username)
+        .all<{ username: string }>()
+    ).results;
+    if (existing.length === 0) break;
+    attempt++;
+    const bytes = new Uint8Array(3);
+    crypto.getRandomValues(bytes);
+    const suffix = Array.from(bytes)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    username = `${base}_${suffix}`;
+    if (attempt > 50) throw new Error("USERNAME_COLLISION");
+  }
+
+  const now = new Date().toISOString();
+  const displayName = username;
+  try {
+    await db
+      .prepare(
+        `INSERT INTO users (username, email, email_verified, display_name, password_hash, bio, avatar, created_at, updated_at)
+         VALUES (?1, ?2, 0, ?3, ?4, '', '', ?5, ?5)`
+      )
+      .bind(username, params.email.toLowerCase(), displayName, params.passwordHash, now)
+      .run();
+  } catch (e) {
+    // 先查后插存在竞态：并发注册同一邮箱时 UNIQUE 冲突，映射为 409
+    if (/UNIQUE|constraint/i.test(String((e as Error).message || ""))) {
+      throw new Error("EMAIL_TAKEN");
+    }
+    throw e;
+  }
+
+  return { username, email: params.email.toLowerCase(), displayName };
+}
+
+/** 邮箱验证成功后标记账号（0 → 1）；返回是否有记录被更新 */
+export async function markEmailVerified(email: string): Promise<boolean> {
+  const db = requireD1();
+  await ensureAccountTables();
+  await db
+    .prepare(
+      "UPDATE users SET email_verified = 1, updated_at = ?2 WHERE LOWER(email) = LOWER(?1)"
+    )
+    .bind(email, new Date().toISOString())
+    .run();
+  return true;
+}
+
+/** 重置密码：更新 password_hash；返回是否有记录被更新 */
+export async function updatePasswordHash(
+  username: string,
+  passwordHash: string
+): Promise<boolean> {
+  const db = requireD1();
+  await ensureAccountTables();
+  await db
+    .prepare(
+      "UPDATE users SET password_hash = ?2, updated_at = ?3 WHERE username = ?1"
+    )
+    .bind(username, passwordHash, new Date().toISOString())
+    .run();
+  return true;
 }

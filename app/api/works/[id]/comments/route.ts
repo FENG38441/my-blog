@@ -43,7 +43,7 @@ export async function POST(
 
   const session = await getSession(req);
   if (!session.visitor) {
-    return NextResponse.json({ error: "请使用 GitHub 登录后再评论" }, { status: 401 });
+    return NextResponse.json({ error: "请登录后再评论" }, { status: 401 });
   }
 
   let body: { content?: unknown };

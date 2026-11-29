@@ -1,6 +1,6 @@
 /**
  * 邮件发送模块。
- * - Edge Runtime 兼容：推荐用 Resend / MailChannels 等基于 fetch 的邮件 API
+ * - Edge Runtime 兼容：推荐用 Resend（基于 fetch 的邮件 API）
  * - 本地 Node.js：可用 nodemailer + SMTP
  * - 未配置时：降级写入文件日志
  *
@@ -8,14 +8,9 @@
  *   MAIL_API_URL=https://api.resend.com/emails
  *   MAIL_API_KEY=re_xxxxxxxxxxx
  *   MAIL_TO     收件邮箱
- *   MAIL_FROM   发件人（需在 Resend 验证域名或使用 onboarding@resend.dev）
+ *   MAIL_FROM   发件人（需在 Resend 验证域名）
  *
- * 方案 B - MailChannels（Cloudflare 免费，需 DNS SPF 验证）:
- *   MAILCHANNELS_ENABLED=true
- *   MAIL_TO     收件邮箱
- *   MAIL_FROM   发件人（需已验证域名）
- *
- * 方案 C - SMTP（仅本地 Node.js）:
+ * 方案 B - SMTP（仅本地 Node.js）:
  *   MAIL_USER   发件邮箱
  *   MAIL_PASS   邮箱授权码
  *   MAIL_HOST   SMTP 主机，默认 smtp.qq.com
@@ -69,7 +64,7 @@ export async function sendContactMail(data: ContactMailData): Promise<SendResult
   return deliverMail(subject, text, html);
 }
 
-/* ---------------- 方案 A: 通用 fetch 邮件 API ---------------- */
+/* ---------------- 方案 A: Resend（通用 fetch 邮件 API） ---------------- */
 
 async function sendViaApi(subject: string, text: string, html: string): Promise<boolean> {
   const apiUrl = process.env.MAIL_API_URL!;
@@ -94,48 +89,12 @@ async function sendViaApi(subject: string, text: string, html: string): Promise<
 
   if (!resp.ok) {
     const errBody = await resp.text().catch(() => "");
-    console.error(`[mail] API 错误 ${resp.status}:`, errBody);
+    console.error(`[mail] Resend API 错误 ${resp.status}:`, errBody);
   }
   return resp.ok;
 }
 
-/* ---------------- 方案 B: MailChannels（Cloudflare 免费） ---------------- */
-
-async function sendViaMailChannels(subject: string, text: string, html: string): Promise<boolean> {
-  const to = process.env.MAIL_TO || "1940905115@qq.com";
-  const from = process.env.MAIL_FROM;
-  if (!from) {
-    console.warn("[mail] MailChannels 需要设置 MAIL_FROM");
-    return false;
-  }
-
-  const apiKey = process.env.MAILCHANNELS_API_KEY || "";
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (apiKey) {
-    headers["X-MailChannels-Api-Key"] = apiKey;
-  }
-
-  const resp = await fetch("https://api.mailchannels.net/tx/v1/send", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      personalizations: [{ to: [{ email: to }] }],
-      from: { email: from },
-      subject,
-      content: [
-        { type: "text/plain", value: text },
-        { type: "text/html", value: html },
-      ],
-    }),
-  });
-
-  if (!resp.ok) {
-    console.error(`[mail] MailChannels 错误 ${resp.status}:`, await resp.text().catch(() => ""));
-  }
-  return resp.ok;
-}
-
-/* ---------------- 方案 C: SMTP via nodemailer（仅本地 Node.js） ---------------- */
+/* ---------------- 方案 B: SMTP via nodemailer（仅本地 Node.js） ---------------- */
 
 async function sendViaNodemailer(
   subject: string,
@@ -152,38 +111,27 @@ async function sendViaNodemailer(
   console.warn(
     "[mail] SMTP via nodemailer is intentionally disabled in Cloudflare build " +
     "(nodemailer needs Node.js net/tls which are unavailable in Workers). " +
-    "Please use MAIL_API_URL+MAIL_API_KEY (方案A) or MAILCHANNELS_ENABLED=true (方案B).",
+    "Please use MAIL_API_URL+MAIL_API_KEY (Resend) instead.",
   );
   void subject; void text; void html; void user; void pass;
   return false;
 }
 
-/* ---------------- 统一分发：API → MailChannels → SMTP → 日志降级 ---------------- */
+/* ---------------- 统一分发：Resend → SMTP → 日志降级 ---------------- */
 
 async function deliverMail(subject: string, text: string, html: string): Promise<SendResult> {
-  // 方案 A: 通用 fetch 邮件 API（推荐 Resend）
+  // 方案 A: Resend（通用 fetch 邮件 API）
   if (process.env.MAIL_API_URL && process.env.MAIL_API_KEY) {
     try {
       const ok = await sendViaApi(subject, text, html);
       if (ok) return { sent: true };
-      console.warn("[mail] API 发送失败，尝试下一方案");
+      console.warn("[mail] Resend 发送失败，尝试下一方案");
     } catch (e) {
-      console.warn("[mail] API 异常:", e);
+      console.warn("[mail] Resend 异常:", e);
     }
   }
 
-  // 方案 B: MailChannels（Cloudflare 免费方案）
-  if (process.env.MAILCHANNELS_ENABLED === "true") {
-    try {
-      const ok = await sendViaMailChannels(subject, text, html);
-      if (ok) return { sent: true };
-      console.warn("[mail] MailChannels 发送失败，尝试下一方案");
-    } catch (e) {
-      console.warn("[mail] MailChannels 异常:", e);
-    }
-  }
-
-  // 方案 C: SMTP via nodemailer（仅本地 Node.js）
+  // 方案 B: SMTP via nodemailer（仅本地 Node.js）
   const user = process.env.MAIL_USER;
   const pass = process.env.MAIL_PASS;
   if (user && pass) {
@@ -206,63 +154,100 @@ async function deliverMail(subject: string, text: string, html: string): Promise
   return { sent: false, reason: "未配置 SMTP，已写入本地邮件日志" };
 }
 
-/* ---------------- 创作者登录提醒 ---------------- */
+/* ---------------- 邮箱验证码 ---------------- */
 
-/** 异常登录机器键 → 中文标签（邮件正文用；安全中心 UI 走 i18n 自行映射） */
-const ANOMALY_LABELS: Record<string, string> = {
-  device: "新设备",
-  region: "新地区",
-  ip: "新IP",
-};
+/**
+ * 直接发到指定收件人邮箱（验证码专用），仅走 Resend。
+ * 未配置时回退到控制台日志并返回 { sent: false }（本地开发方便联调）。
+ */
+export async function deliverMailTo(
+  toEmail: string,
+  subject: string,
+  text: string,
+  html: string
+): Promise<SendResult> {
+  const apiUrl = process.env.MAIL_API_URL;
+  const apiKey = process.env.MAIL_API_KEY;
+  const from = process.env.MAIL_FROM || "onboarding@resend.dev";
+  if (apiUrl && apiKey) {
+    try {
+      const resp = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({ from, to: [toEmail], subject, text, html }),
+      });
+      if (resp.ok) return { sent: true };
+      console.error(`[mail] Resend API 错误 ${resp.status}:`, await resp.text().catch(() => ""));
+    } catch (e) {
+      console.warn("[mail] Resend 异常:", e);
+    }
+  }
 
-export interface LoginAlertData {
-  login: string;
-  provider: string;
-  ip: string;
-  country?: string;
-  userAgent?: string;
-  /** 异常登录特征（逗号分隔机器键 device/region/ip，来自 detectLoginAnomaly） */
-  anomaly?: string;
+  console.log(
+    JSON.stringify({
+      action: "mail-fallback-to",
+      to: toEmail,
+      subject,
+      text,
+      at: new Date().toISOString(),
+    })
+  );
+  return { sent: false, reason: "未配置发件渠道，已写入控制台日志" };
 }
 
-/** 创作者（白名单账号）OAuth 登录成功后向站长邮箱发提醒，异常登录时主题与正文升级为红色告警 */
-export async function sendLoginAlertMail(data: LoginAlertData): Promise<SendResult> {
-  const anomalyText = (data.anomaly || "")
-    .split(",")
-    .filter(Boolean)
-    .map((k) => ANOMALY_LABELS[k] || k)
-    .join("、");
-  const isAnomaly = Boolean(anomalyText);
-
-  const subject = isAnomaly
-    ? `[博客安全] ⚠️ 异常登录提醒：${data.login}（${data.provider}）`
-    : `[博客安全] 创作者账号登录提醒：${data.login}（${data.provider}）`;
-  const time = new Date().toISOString();
+/** 发送邮箱验证码（注册 / 邮箱密码登录通用） */
+export async function sendVerificationCodeMail(
+  email: string,
+  code: string
+): Promise<SendResult> {
+  const subject = `[博客] 您的邮箱验证码`;
   const text = [
-    isAnomaly ? `⚠️ 检测到异常登录特征：${anomalyText}` : `创作者账号发生一次 OAuth 登录：`,
-    `用户名：${data.login}`,
-    `平台：${data.provider}`,
-    `IP：${data.ip || "（未知）"}`,
-    `国家/地区：${data.country || "（未知）"}`,
-    `设备：${data.userAgent || "（未知）"}`,
-    `异常特征：${anomalyText || "无（常规登录）"}`,
-    `时间：${time}`,
+    `您好，`,
+    `您的邮箱验证码为：${code}`,
+    `5 分钟内有效，请勿泄露给他人。`,
+    `如非您本人操作，请忽略此邮件。`,
   ].join("\n");
-  const anomalyBanner = isAnomaly
-    ? `<p style="margin:0 0 12px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#b91c1c;font-weight:600;">⚠️ 检测到异常登录特征：${escapeHtml(anomalyText)}</p>`
-    : "";
   const html = `
-    <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;color:#1f2937;">
-      <h2 style="margin:0 0 12px;font-size:16px;">创作者账号登录提醒</h2>
-      ${anomalyBanner}
-      <p style="margin:4px 0;"><strong>用户名：</strong>${escapeHtml(data.login)}</p>
-      <p style="margin:4px 0;"><strong>平台：</strong>${escapeHtml(data.provider)}</p>
-      <p style="margin:4px 0;"><strong>IP：</strong>${escapeHtml(data.ip || "（未知）")}</p>
-      <p style="margin:4px 0;"><strong>国家/地区：</strong>${escapeHtml(data.country || "（未知）")}</p>
-      <p style="margin:4px 0;"><strong>设备：</strong>${escapeHtml(data.userAgent || "（未知）")}</p>
-      <p style="margin:4px 0;"><strong>异常特征：</strong>${escapeHtml(anomalyText || "无（常规登录）")}</p>
-      <p style="margin:4px 0;"><strong>时间：</strong>${escapeHtml(time)}</p>
-      <p style="margin-top:12px;color:#b91c1c;">若这不是你本人的操作，请立即调大 SESSION_EPOCH 吊销全部会话。</p>
+    <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:24px;color:#1f2937;max-width:420px;">
+      <h2 style="margin:0 0 16px;font-size:18px;">邮箱验证码</h2>
+      <p style="margin:0 0 8px;font-size:14px;">您好，</p>
+      <p style="margin:0 0 20px;font-size:14px;">您的邮箱验证码为：</p>
+      <div style="background:#f5f5f5;border:1px solid #e5e5e5;border-radius:8px;padding:16px 20px;text-align:center;font-size:32px;font-weight:700;letter-spacing:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${escapeHtml(code)}</div>
+      <p style="margin:20px 0 0;font-size:12px;color:#6b7280;">5 分钟内有效，请勿泄露给他人。如非您本人操作，请忽略此邮件。</p>
     </div>`;
-  return deliverMail(subject, text, html);
+  return deliverMailTo(email, subject, text, html);
+}
+
+/** 发送邮箱验证 / 密码重置链接（注册后异步发送，不阻塞注册） */
+export async function sendAccountLinkMail(
+  email: string,
+  opts: { type: "verify" | "reset"; url: string }
+): Promise<SendResult> {
+  const isVerify = opts.type === "verify";
+  const subject = isVerify ? "[博客] 验证您的邮箱" : "[博客] 重置您的密码";
+  const label = isVerify ? "验证邮箱" : "重置密码";
+  const text = [
+    `您好，`,
+    `请点击以下链接${label}：`,
+    opts.url,
+    ``,
+    isVerify
+      ? "验证后可正常发送私信。如非您本人操作，请忽略此邮件。"
+      : "链接 15 分钟内有效。如非您本人操作，请忽略此邮件。",
+  ].join("\n");
+  const html = `
+    <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:24px;color:#1f2937;max-width:480px;">
+      <h2 style="margin:0 0 16px;font-size:18px;">${label}</h2>
+      <p style="margin:0 0 20px;font-size:14px;">您好，请点击下方按钮${label}：</p>
+      <a href="${escapeHtml(opts.url)}" style="display:inline-block;padding:12px 24px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none;font-size:14px;">${label}</a>
+      <p style="margin:20px 0 0;font-size:12px;color:#6b7280;">${
+        isVerify
+          ? "验证后可正常发送私信。如非您本人操作，请忽略此邮件。"
+          : "链接 15 分钟内有效。如非您本人操作，请忽略此邮件。"
+      }</p>
+    </div>`;
+  return deliverMailTo(email, subject, text, html);
 }

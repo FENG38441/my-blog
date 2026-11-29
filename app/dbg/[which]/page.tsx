@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import EngagementBar from "@/components/EngagementBar";
 import VideoPlayer from "@/components/VideoPlayer";
 import MdxContent from "@/components/MdxContent";
-import { VISITOR_COOKIE, verifyVisitor, getOwnerUsernames } from "@/lib/auth";
+import { VISITOR_COOKIE, verifyVisitor, isOwnerVisitor } from "@/lib/auth";
 
 export default async function DbgPage({
   params,
@@ -20,7 +20,7 @@ export default async function DbgPage({
   const visitor = await verifyVisitor(
     (await cookies()).get(VISITOR_COOKIE)?.value
   );
-  if (!visitor || !getOwnerUsernames().has(visitor.login)) {
+  if (!isOwnerVisitor(visitor)) {
     notFound();
   }
 

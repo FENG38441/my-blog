@@ -140,13 +140,18 @@ export default function MessagesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ to: active, content }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        message?: string;
+      };
       if (res.ok && data.ok) {
         setInput("");
         loadThread(active);
         loadConversations();
       } else {
-        setSendError(t(`account.${data.error || "SERVER_ERROR"}`));
+        // 后端乐观错误附带中文 message 时优先用，避免显示缺失的 i18n key
+        setSendError(data.message || t(`account.${data.error || "SERVER_ERROR"}`));
       }
     } catch {
       setSendError(t("dm.sendFail"));

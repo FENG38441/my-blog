@@ -39,6 +39,8 @@ export async function GET(
     displayName: row?.display_name || login,
     bio: row?.bio || "",
     avatar: row?.avatar || "",
+    gender: row?.gender || "",
+    region: row?.region || "",
     isOwner,
   });
 }

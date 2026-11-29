@@ -21,7 +21,8 @@ export async function GET(req: NextRequest) {
   }
   // 规则 5/6（防御）：普通用户只能查看与站长的对话，不能查看与其他普通用户的对话
   const ownerSet = getOwnerUsernames();
-  const meIsOwner = session.creator || ownerSet.has(me);
+  // 用 session.creator（已校验 OAuth provider），不看用户名白名单，防邮箱账号冒充站长
+  const meIsOwner = session.creator;
   const otherIsOwner = ownerSet.has(other);
   if (!meIsOwner && !otherIsOwner) {
     return NextResponse.json({ error: "RECIPIENT_FORBIDDEN" }, { status: 403 });
