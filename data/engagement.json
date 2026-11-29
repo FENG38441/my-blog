@@ -1,0 +1,17 @@
+{
+  "test-share-video": {
+    "likes": [],
+    "comments": [],
+    "views": 1
+  },
+  "test-share-article": {
+    "likes": [],
+    "comments": [],
+    "views": 2
+  },
+  "demo-share-video": {
+    "likes": [],
+    "comments": [],
+    "views": 1
+  }
+}

@@ -61,6 +61,7 @@ deploy-log.txt
 mail-log.jsonl
 data/*.json
 !data/resources.json
+!data/engagement.json
 
 # typescript
 *.tsbuildinfo
