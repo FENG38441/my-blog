@@ -267,7 +267,8 @@ export default function PublishForm() {
               <img
                 src={form.coverImage}
                 alt={t("publish.previewAlt")}
-                className="mt-2 w-full sm:w-40 aspect-[3/4] object-cover rounded-md border border-gray-200"
+                referrerPolicy="no-referrer"
+                className="mt-2 w-full sm:w-40 aspect-[3/4] object-cover rounded-md border border-gray-200 dark:border-gray-600"
               />
             )}
           </div>
@@ -344,6 +345,7 @@ export default function PublishForm() {
                     <img
                       src={url}
                       alt={t("publish.coverCandidate")}
+                      referrerPolicy="no-referrer"
                       className="w-28 h-20 object-cover"
                     />
                     {form.coverImage === url && (
@@ -392,7 +394,8 @@ export default function PublishForm() {
                 <img
                   src={form.coverImage}
                   alt={t("publish.previewAlt")}
-                  className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200"
+                  referrerPolicy="no-referrer"
+                  className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200 dark:border-gray-600"
                 />
               </div>
             )}
