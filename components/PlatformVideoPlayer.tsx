@@ -18,7 +18,7 @@
  *   />
  */
 
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { parseBilibili, parseYouTube } from "@/lib/video-parser";
 
 export type VideoPlatform = "bilibili" | "youtube";
@@ -30,6 +30,8 @@ export interface PlatformVideoPlayerProps {
   youtubeUrl?: string;
   /** 初始激活平台，默认优先 bilibili 再 youtube */
   defaultPlatform?: VideoPlatform;
+  /** 封面图（B站竖版 Story 无法嵌入时降级为封面卡片） */
+  coverImage?: string;
   /** 额外容器 className */
   className?: string;
 }
@@ -70,6 +72,7 @@ export default function PlatformVideoPlayer({
   bilibiliUrl = "",
   youtubeUrl = "",
   defaultPlatform,
+  coverImage = "",
   className = "",
 }: PlatformVideoPlayerProps) {
   const parsedBili = useMemo<ParsedVideo | null>(() => {
@@ -123,6 +126,37 @@ export default function PlatformVideoPlayer({
 
   const finalEmbedSrc = useMemo(() => current?.embedSrc ?? "", [current]);
 
+  // B站竖版 Story 短视频：外链播放器（player.html）不支持竖版 Story，嵌入会黑屏，
+  // 因此运行时探测 is_story，命中则降级为「竖版封面卡片 + 跳转」而非 iframe。
+  const [biliStory, setBiliStory] = useState<"loading" | "story" | "normal">("loading");
+
+  useEffect(() => {
+    if (!parsedBili) {
+      setBiliStory("normal");
+      return;
+    }
+    let cancelled = false;
+    setBiliStory("loading");
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/works/preview?bilibiliUrl=${encodeURIComponent(bilibiliUrl)}`
+        );
+        if (!res.ok) {
+          if (!cancelled) setBiliStory("normal");
+          return;
+        }
+        const json = (await res.json()) as { bilibili?: { isStory?: boolean } };
+        if (!cancelled) setBiliStory(json.bilibili?.isStory ? "story" : "normal");
+      } catch {
+        if (!cancelled) setBiliStory("normal");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [bilibiliUrl, parsedBili]);
+
   // 可用平台变化时自动校正
   useMemo(() => {
     if (available.length === 0) return;
@@ -145,6 +179,11 @@ export default function PlatformVideoPlayer({
 
   const isBiliActive = available.some((p) => p.platform === "bilibili");
   const isYtActive = available.some((p) => p.platform === "youtube");
+
+  // B站竖版 Story 降级：检测期间（loading）与确认 Story 时都用封面卡片，避免竖版视频短暂黑屏
+  const showBiliCover =
+    current?.platform === "bilibili" && biliStory !== "normal";
+  const biliCoverLabel = biliStory === "story" ? "前往B站观看" : "加载中…";
 
   return (
     <div className={`w-full ${className}`}>
@@ -188,35 +227,66 @@ export default function PlatformVideoPlayer({
         </div>
       )}
 
-      {/* 16:9 固定容器 */}
-      <div className="relative w-full overflow-hidden rounded-xl bg-black shadow-sm" style={{ paddingBottom: "56.25%" }}>
-        {current ? (
-          <iframe
-            key={`${current.platform}-${current.id}`}
-            src={finalEmbedSrc}
-            title={`${current.platform === "bilibili" ? "Bilibili" : "YouTube"} video player`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-            allowFullScreen
-            referrerPolicy={current.platform === "bilibili" ? "no-referrer" : "strict-origin-when-cross-origin"}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-              border: 0,
-              display: "block",
-            }}
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
-            请提供视频链接
+      {showBiliCover && current ? (
+        /* B站竖版 Story：外链播放器不支持竖版短视频（会黑屏），降级为竖版封面卡片 + 跳转 */
+        <a
+          href={current.watchUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="group block mx-auto w-full max-w-[300px]"
+        >
+          <div className="relative w-full overflow-hidden rounded-xl bg-black shadow-sm aspect-[9/16]">
+            {coverImage ? (
+              <div
+                className="absolute inset-0 bg-cover bg-center opacity-90 group-hover:opacity-100 transition-opacity"
+                style={{ backgroundImage: `url(${coverImage})` }}
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
+                B 站竖版视频
+              </div>
+            )}
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/90 text-gray-900 px-4 py-2 text-sm font-medium shadow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                {biliCoverLabel}
+              </span>
+            </div>
           </div>
-        )}
-      </div>
+        </a>
+      ) : (
+        /* 16:9 固定容器 */
+        <div className="relative w-full overflow-hidden rounded-xl bg-black shadow-sm" style={{ paddingBottom: "56.25%" }}>
+          {current ? (
+            <iframe
+              key={`${current.platform}-${current.id}`}
+              src={finalEmbedSrc}
+              title={`${current.platform === "bilibili" ? "Bilibili" : "YouTube"} video player`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              allowFullScreen
+              referrerPolicy={current.platform === "bilibili" ? "no-referrer" : "strict-origin-when-cross-origin"}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                border: 0,
+                display: "block",
+              }}
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
+              请提供视频链接
+            </div>
+          )}
+        </div>
+      )}
 
-      {/* 跳转原平台 */}
-      {current && (
+      {/* 跳转原平台（竖版 Story 已在卡片内提供跳转，这里不再重复） */}
+      {current && !showBiliCover && (
         <div className="mt-3 text-center">
           <a
             href={current.watchUrl}
