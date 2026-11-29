@@ -62,6 +62,8 @@ mail-log.jsonl
 data/*.json
 !data/resources.json
 !data/engagement.json
+!data/user-works.json
+!data/messages.json
 
 # typescript
 *.tsbuildinfo
