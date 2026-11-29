@@ -11,9 +11,6 @@ interface MeFull {
   provider: string;
   login: string;
   displayName: string;
-  bio: string;
-  gender: string;
-  region: string;
   createdAt: string;
   avatar: string;
   email: string;
@@ -34,9 +31,6 @@ export default function ProfilePage() {
 
   const [form, setForm] = useState({
     displayName: "",
-    bio: "",
-    gender: "",
-    region: "",
     avatar: "",
   });
   const [saving, setSaving] = useState(false);
@@ -59,9 +53,6 @@ export default function ProfilePage() {
             setData(d);
             setForm({
               displayName: d.displayName || "",
-              bio: d.bio || "",
-              gender: d.gender || "",
-              region: d.region || "",
               avatar: d.avatar || "",
             });
           }
@@ -119,9 +110,6 @@ export default function ProfilePage() {
           ? {
               ...prev,
               displayName: form.displayName,
-              bio: form.bio,
-              gender: form.gender,
-              region: form.region,
               avatar: form.avatar,
             }
           : prev
@@ -254,48 +242,6 @@ export default function ProfilePage() {
               onChange={(e) => set("displayName", e.target.value)}
               className={inputCls}
             />
-          </div>
-
-          {/* 简介 */}
-          <div>
-            <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">
-              {t("profile.bio")}
-            </label>
-            <textarea
-              value={form.bio}
-              onChange={(e) => set("bio", e.target.value)}
-              rows={3}
-              className={inputCls}
-            />
-          </div>
-
-          {/* 性别 + 地区 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">
-                {t("profile.gender")}
-              </label>
-              <select
-                value={form.gender}
-                onChange={(e) => set("gender", e.target.value)}
-                className={inputCls}
-              >
-                <option value="">{t("profile.genderUnspecified")}</option>
-                <option value="male">{t("profile.genderMale")}</option>
-                <option value="female">{t("profile.genderFemale")}</option>
-                <option value="other">{t("profile.genderOther")}</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">
-                {t("profile.region")}
-              </label>
-              <input
-                value={form.region}
-                onChange={(e) => set("region", e.target.value)}
-                className={inputCls}
-              />
-            </div>
           </div>
 
           {/* 只读信息 */}
