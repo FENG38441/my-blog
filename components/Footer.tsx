@@ -13,6 +13,7 @@ function formatCount(n: number): string {
 export default function Footer() {
   const { t } = useI18n();
   const [totalViews, setTotalViews] = useState<number | null>(null);
+  const [legalOpen, setLegalOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/site/stats")
@@ -85,12 +86,19 @@ export default function Footer() {
           )}
 
           {/* 法律条款与服务说明 */}
-          <details className="group relative inline-block">
-            <summary className="cursor-pointer list-none hover:text-primary transition-colors inline-flex items-center gap-0.5 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+          <div className="relative inline-block">
+            <button
+              type="button"
+              onClick={() => setLegalOpen(true)}
+              className="cursor-pointer hover:text-primary transition-colors inline-flex items-center gap-0.5 text-xs sm:text-sm text-gray-500 dark:text-gray-400"
+            >
               {t("footer.aboutUs")}
-              <span className="text-gray-400 text-[10px] transition-transform group-open:rotate-180">▾</span>
-            </summary>
-            <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] sm:w-[600px] md:w-[720px] lg:w-[800px] z-50 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800 max-h-[80vh] overflow-y-auto">
+              <span className="text-gray-400 text-[10px]">▾</span>
+            </button>
+            {legalOpen && (
+              <>
+                <div className="fixed inset-0 bg-black/50 z-40" onClick={() => setLegalOpen(false)} />
+                <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] sm:w-[600px] md:w-[720px] lg:w-[800px] z-50 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800 max-h-[80vh] overflow-y-auto">
               <div className="p-4 border-b border-gray-100 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-800 z-10 flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base sm:text-lg">{t("legal.title")}</h3>
@@ -98,10 +106,7 @@ export default function Footer() {
                 </div>
                 <button
                   type="button"
-                  onClick={(e) => {
-                    const d = (e.target as HTMLElement).closest("details");
-                    if (d) d.open = false;
-                  }}
+                  onClick={() => setLegalOpen(false)}
                   className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-gray-200"
                   aria-label="关闭"
                 >
@@ -539,7 +544,9 @@ export default function Footer() {
                 </details>
               </div>
             </div>
-          </details>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </footer>
