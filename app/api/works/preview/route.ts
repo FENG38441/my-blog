@@ -21,6 +21,10 @@ interface VideoMeta {
   duration?: string;
   /** B站竖版 Story 短视频（外链播放器不支持嵌入，需降级为封面卡片） */
   isStory?: boolean;
+  /** B站 aid（外链播放器需要 aid/cid 才能拉取视频流） */
+  aid?: number;
+  /** B站 cid */
+  cid?: number;
 }
 
 async function fetchBilibiliMeta(bvid: string): Promise<VideoMeta | null> {
@@ -49,7 +53,14 @@ async function fetchBilibiliMeta(bvid: string): Promise<VideoMeta | null> {
   if (!res.ok) return null;
   const json = (await res.json()) as {
     code: number;
-    data?: { title: string; pic: string; duration: number; is_story?: boolean };
+    data?: {
+      title: string;
+      pic: string;
+      duration: number;
+      is_story?: boolean;
+      aid?: number;
+      cid?: number;
+    };
   };
   if (json?.code !== 0 || !json.data) return null;
   const d = json.data;
@@ -58,6 +69,8 @@ async function fetchBilibiliMeta(bvid: string): Promise<VideoMeta | null> {
     coverImage: d.pic?.replace(/^http:/, "https:"),
     duration: formatDuration(d.duration),
     isStory: !!d.is_story,
+    aid: d.aid,
+    cid: d.cid,
   };
 }
 

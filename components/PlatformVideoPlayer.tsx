@@ -45,12 +45,13 @@ interface ParsedVideo {
 
 /* ======================== 安全 iframe src 生成 ======================== */
 
-function buildBilibiliEmbed(bvid: string): string {
-  return (
-    `https://player.bilibili.com/player.html` +
-    `?bvid=${encodeURIComponent(bvid)}` +
-    `&page=1&high_quality=1&danmaku=0&pop=0`
-  );
+function buildBilibiliEmbed(bvid: string, aid?: number, cid?: number): string {
+  // 仅传 bvid 会黑屏：外链播放器必须带 aid/cid 才能拉到视频流，isOutside=true 标记站外引用
+  const params = [`isOutside=true`, `bvid=${encodeURIComponent(bvid)}`];
+  if (aid) params.push(`aid=${aid}`);
+  if (cid) params.push(`cid=${cid}`);
+  params.push(`p=1`, `high_quality=1`, `danmaku=0`);
+  return `https://player.bilibili.com/player.html?${params.join("&")}`;
 }
 
 function buildBilibiliWatch(bvid: string): string {
@@ -124,38 +125,49 @@ export default function PlatformVideoPlayer({
     [available, platform]
   );
 
-  const finalEmbedSrc = useMemo(() => current?.embedSrc ?? "", [current]);
-
-  // B站竖版 Story 短视频：外链播放器（player.html）不支持竖版 Story，嵌入会黑屏，
-  // 因此运行时探测 is_story，命中则降级为「竖版封面卡片 + 跳转」而非 iframe。
-  const [biliStory, setBiliStory] = useState<"loading" | "story" | "normal">("loading");
+  // B站视频需要 aid/cid 才能拉到视频流（只用 bvid 会黑屏），竖版 Story 则无法嵌入。
+  // 运行时从 preview API 一并获取 aid/cid/isStory，用于构建正确的外链 URL 或降级为封面卡片。
+  const [biliMeta, setBiliMeta] = useState<{
+    aid?: number;
+    cid?: number;
+    isStory?: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (!parsedBili) {
-      setBiliStory("normal");
+      setBiliMeta(null);
       return;
     }
     let cancelled = false;
-    setBiliStory("loading");
     (async () => {
       try {
         const res = await fetch(
           `/api/works/preview?bilibiliUrl=${encodeURIComponent(bilibiliUrl)}`
         );
         if (!res.ok) {
-          if (!cancelled) setBiliStory("normal");
+          if (!cancelled) setBiliMeta({});
           return;
         }
-        const json = (await res.json()) as { bilibili?: { isStory?: boolean } };
-        if (!cancelled) setBiliStory(json.bilibili?.isStory ? "story" : "normal");
+        const json = (await res.json()) as {
+          bilibili?: { aid?: number; cid?: number; isStory?: boolean };
+        };
+        if (!cancelled) setBiliMeta(json.bilibili || {});
       } catch {
-        if (!cancelled) setBiliStory("normal");
+        if (!cancelled) setBiliMeta({});
       }
     })();
     return () => {
       cancelled = true;
     };
   }, [bilibiliUrl, parsedBili]);
+
+  const finalEmbedSrc = useMemo(() => {
+    if (!current) return "";
+    if (current.platform === "bilibili") {
+      return buildBilibiliEmbed(current.id, biliMeta?.aid, biliMeta?.cid);
+    }
+    return current.embedSrc;
+  }, [current, biliMeta]);
 
   // 可用平台变化时自动校正
   useMemo(() => {
@@ -180,10 +192,12 @@ export default function PlatformVideoPlayer({
   const isBiliActive = available.some((p) => p.platform === "bilibili");
   const isYtActive = available.some((p) => p.platform === "youtube");
 
-  // B站竖版 Story 降级：检测期间（loading）与确认 Story 时都用封面卡片，避免竖版视频短暂黑屏
+  // B站：检测期间（biliMeta 未返回）与确认竖版 Story 时都用封面卡片，避免黑屏；
+  // 横版视频在拿到 aid/cid 后（biliMeta 有值且非 Story）切回 iframe 正常播放。
   const showBiliCover =
-    current?.platform === "bilibili" && biliStory !== "normal";
-  const biliCoverLabel = biliStory === "story" ? "前往B站观看" : "加载中…";
+    current?.platform === "bilibili" &&
+    (biliMeta === null || biliMeta.isStory === true);
+  const biliCoverLabel = biliMeta?.isStory ? "前往B站观看" : "加载中…";
 
   return (
     <div className={`w-full ${className}`}>
