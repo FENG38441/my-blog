@@ -412,6 +412,8 @@ export async function createEmailUser(params: {
 
   let username = base;
   let attempt = 0;
+  // 循环靠 break（用户名可用）或 throw（重试耗尽）退出，非死循环
+  // eslint-disable-next-line no-constant-condition
   while (true) {
     const existing = (
       await db
