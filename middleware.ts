@@ -58,6 +58,10 @@ function randomNonce(): string {
 /** 允许的 iframe 嵌入源白名单：B站播放器 + YouTube 系列域名 + Vimeo */
 const ALLOWED_FRAME_HOSTS = [
   "https://player.bilibili.com",
+  // 手机端 player.html 会把 UA 为移动设备的请求重定向到 www.bilibili.com 的 mbplayer.html，
+  // 因此必须把 www.bilibili.com 也加入 frame-src 白名单，否则移动端 iframe 会被 CSP 拦截导致黑屏。
+  "https://www.bilibili.com",
+  "https://bilibili.com",
   "https://www.youtube.com",
   "https://youtube.com",
   "https://www.youtube-nocookie.com",
