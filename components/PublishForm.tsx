@@ -19,7 +19,6 @@ export default function PublishForm() {
   const [form, setForm] = useState({
     title: "",
     description: "",
-    videoUrl: "",
     coverImage: "",
     duration: "",
     content: "",
@@ -34,7 +33,6 @@ export default function PublishForm() {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
-  const previewVideoRef = useRef<HTMLVideoElement>(null);
   const [imageUploading, setImageUploading] = useState(false);
 
   const set = (key: keyof typeof form, value: string) =>
@@ -93,33 +91,6 @@ export default function PublishForm() {
     } catch {
       setError(t("publish.networkError"));
       setLoading(false);
-    }
-  };
-
-  // 从预览视频当前播放位置截取一帧作为封面
-  const captureCurrentFrame = async () => {
-    const video = previewVideoRef.current;
-    if (!video) return;
-    setError("");
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 360;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((r) =>
-        canvas.toBlob(r, "image/jpeg", 0.85)
-      );
-      if (!blob) return;
-      const fd = new FormData();
-      fd.append("file", new File([blob], "cover.jpg", { type: "image/jpeg" }));
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) setError(data.error || t("publish.coverUploadFail"));
-      else set("coverImage", data.url);
-    } catch {
-      setError(t("publish.coverUploadFailNet"));
     }
   };
 
@@ -223,41 +194,6 @@ export default function PublishForm() {
             onChange={(v) => set("description", v)}
             textarea
           />
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">{t("publish.videoUrlLabel")}</label>
-            <input
-              value={form.videoUrl}
-              onChange={(e) => set("videoUrl", e.target.value)}
-              placeholder={t("publish.videoUrlPh")}
-              className={inputCls}
-            />
-            {form.videoUrl && (
-              <div className="mt-3">
-                <p className="text-xs text-gray-500 mb-1">{t("publish.preview")}</p>
-                <video
-                  ref={previewVideoRef}
-                  src={form.videoUrl}
-                  controls
-                  onLoadedMetadata={(e) => {
-                    const d = e.currentTarget.duration;
-                    if (d && isFinite(d) && !form.duration) {
-                      const m = Math.floor(d / 60);
-                      const s = Math.floor(d % 60);
-                      set("duration", `${m}:${String(s).padStart(2, "0")}`);
-                    }
-                  }}
-                  className="w-full rounded-md bg-black max-h-72"
-                />
-                <button
-                  type="button"
-                  onClick={captureCurrentFrame}
-                  className="mt-2 text-xs px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 min-h-[40px]"
-                >
-                  {t("publish.captureFrame")}
-                </button>
-              </div>
-            )}
-          </div>
           {/* 视频平台嵌入 */}
           <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
             <div className="text-sm font-semibold text-gray-700 dark:text-gray-300">
