@@ -85,11 +85,11 @@ export default function AdminCommentsPage() {
 
   if (error === "forbidden") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <div className="text-center max-w-md p-5 sm:p-8 bg-white rounded-lg shadow">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4">
+        <div className="text-center max-w-md p-5 sm:p-8 bg-white dark:bg-gray-800 rounded-lg shadow">
           <div className="text-5xl mb-4">🔒</div>
           <h1 className="text-xl sm:text-2xl font-bold mb-2">无权限</h1>
-          <p className="text-gray-600 mb-4 text-sm">仅创作者可访问评论管理。</p>
+          <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">仅创作者可访问评论管理。</p>
         </div>
       </div>
     );
@@ -102,26 +102,26 @@ export default function AdminCommentsPage() {
       <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold">{t("mgmt.commentsTitle")}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t("mgmt.commentsDesc")}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">{t("mgmt.commentsDesc")}</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-500">
-            共 <span className="font-semibold text-gray-900 tabular-nums">{total}</span> 条
+          <span className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
+            共 <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">{total}</span> 条
           </span>
           <button
             onClick={fetchComments}
-            className="px-3 py-2 text-sm border rounded hover:bg-white min-h-[40px]"
+            className="px-3 py-2 text-sm border rounded hover:bg-white dark:hover:bg-gray-700 min-h-[40px]"
           >
             刷新
           </button>
         </div>
       </div>
 
-      {loading && <div className="text-center py-12 text-gray-500">加载中...</div>}
+      {loading && <div className="text-center py-12 text-gray-500 dark:text-gray-400 dark:text-gray-500">加载中...</div>}
       {error && !loading && <div className="text-center py-12 text-red-500">{error}</div>}
 
       {!loading && comments.length === 0 && (
-        <div className="text-center py-12 text-gray-500">{t("mgmt.emptyComments")}</div>
+        <div className="text-center py-12 text-gray-500 dark:text-gray-400 dark:text-gray-500">{t("mgmt.emptyComments")}</div>
       )}
 
       {!loading && comments.length > 0 && (
@@ -132,7 +132,7 @@ export default function AdminCommentsPage() {
                 ? `/works/articles/${c.workSlug}`
                 : `/videos/${c.workId}`;
             return (
-              <div key={c.id} className="bg-white rounded-lg shadow p-4 sm:p-5">
+              <div key={c.id} className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <Image
                     src={c.avatar}
@@ -146,24 +146,24 @@ export default function AdminCommentsPage() {
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <div className="min-w-0">
                         <span className="font-medium">{c.name}</span>
-                        <span className="text-xs text-gray-400 ml-2">@{c.login}</span>
+                        <span className="text-xs text-gray-400 dark:text-gray-500 ml-2">@{c.login}</span>
                       </div>
-                      <span className="text-xs text-gray-400 shrink-0">{formatDate(c.createdAt)}</span>
+                      <span className="text-xs text-gray-400 dark:text-gray-500 shrink-0">{formatDate(c.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-gray-700 break-words whitespace-pre-wrap">{c.content}</p>
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                    <p className="text-sm text-gray-700 dark:text-gray-200 break-words whitespace-pre-wrap">{c.content}</p>
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
                       <Link
                         href={workHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-gray-500 hover:text-gray-700 truncate max-w-[60%]"
+                        className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-gray-700 truncate max-w-[60%]"
                       >
                         📄 {c.workTitle}
                       </Link>
                       <button
                         onClick={() => setPendingDelete(c)}
                         disabled={deletingId === c.id}
-                        className="text-xs px-3 py-1.5 bg-red-50 text-red-600 rounded hover:bg-red-100 disabled:opacity-50 min-h-[32px]"
+                        className="text-xs px-3 py-1.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded hover:bg-red-100 dark:hover:bg-red-900/50 disabled:opacity-50 min-h-[32px]"
                       >
                         {deletingId === c.id ? "删除中..." : t("mgmt.deleteComment")}
                       </button>
@@ -179,16 +179,16 @@ export default function AdminCommentsPage() {
       {/* 删除二次确认弹窗（高危操作防护） */}
       {pendingDelete && (
         <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-          <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-sm">
+          <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-sm">
             <h3 className="text-lg font-bold mb-2">{t("adminWorks.confirmDelete")}</h3>
-            <p className="text-gray-600 mb-4 text-sm sm:text-base">
+            <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm sm:text-base">
               {t("mgmt.confirmDeleteComment")}
             </p>
-            <p className="text-xs text-gray-400 mb-4 line-clamp-2 break-words">{pendingDelete.content}</p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mb-4 line-clamp-2 break-words">{pendingDelete.content}</p>
             <div className="flex gap-2 justify-end">
               <button
                 onClick={() => setPendingDelete(null)}
-                className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
+                className="px-4 py-2.5 border rounded hover:bg-gray-100 dark:hover:bg-gray-700 min-h-[44px] flex-1 sm:flex-none"
               >
                 {t("adminWorks.cancel")}
               </button>

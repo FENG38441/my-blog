@@ -53,7 +53,7 @@ export default function CreatorTabs() {
             className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[38px] ${
               active
                 ? "bg-blue-600 text-white shadow"
-                : "bg-white text-gray-700 border hover:border-blue-400 hover:text-blue-600"
+                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border dark:border-gray-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400"
             }`}
           >
             <svg

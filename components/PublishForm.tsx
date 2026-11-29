@@ -10,7 +10,7 @@ type Type = "video" | "article";
 const today = new Date().toISOString().slice(0, 10);
 
 const inputCls =
-  "w-full border border-gray-300 rounded-md px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary min-h-[44px]";
+  "w-full border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2 text-sm sm:text-base bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary min-h-[44px]";
 
 export default function PublishForm() {
   const { t } = useI18n();

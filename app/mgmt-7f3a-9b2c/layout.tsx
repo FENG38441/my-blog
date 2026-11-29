@@ -25,7 +25,7 @@ export default async function CreatorCenterLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 mx-[calc(50%_-_50vw)] px-[calc(12px_+_50vw_-_50%)] sm:px-[calc(16px_+_50vw_-_50%)] py-6 sm:py-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 mx-[calc(50%_-_50vw)] px-[calc(12px_+_50vw_-_50%)] sm:px-[calc(16px_+_50vw_-_50%)] py-6 sm:py-8">
       <IdleLogout />
       <div className="max-w-5xl mx-auto">
         {/* 头部：标题 + 徽章 + 账号信息 */}
@@ -37,7 +37,7 @@ export default async function CreatorCenterLayout({
               {t("mgmt.whitelisted")}
             </span>
           </div>
-          <div className="text-xs sm:text-sm text-gray-500">
+          <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
             @{session.visitor?.login || "unknown"}
             <span className="mx-1.5">·</span>
             {session.visitor?.provider === "gitee"

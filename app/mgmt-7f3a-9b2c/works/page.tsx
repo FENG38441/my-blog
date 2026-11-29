@@ -28,9 +28,9 @@ interface AdminWork {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  published: "bg-green-100 text-green-800",
-  draft: "bg-yellow-100 text-yellow-800",
-  unpublished: "bg-gray-100 text-gray-600",
+  published: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
+  draft: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
+  unpublished: "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400",
 };
 
 function statusLabel(status: string, t: (k: string) => string): string {
@@ -43,7 +43,7 @@ function statusLabel(status: string, t: (k: string) => string): string {
 }
 
 function statusColor(status: string): string {
-  return STATUS_COLORS[status] || "bg-gray-100 text-gray-600";
+  return STATUS_COLORS[status] || "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400";
 }
 
 export default function AdminWorksPage() {
@@ -124,11 +124,11 @@ export default function AdminWorksPage() {
 
   if (error === "forbidden") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <div className="text-center max-w-md p-5 sm:p-8 bg-white rounded-lg shadow">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4">
+        <div className="text-center max-w-md p-5 sm:p-8 bg-white dark:bg-gray-800 rounded-lg shadow">
           <div className="text-5xl mb-4">🔒</div>
           <h1 className="text-xl sm:text-2xl font-bold mb-2">{t("adminWorks.accessDenied")}</h1>
-          <p className="text-gray-600 mb-4 text-sm sm:text-base">
+          <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm sm:text-base">
             {t("adminWorks.accessDeniedDesc")}
           </p>
           <button
@@ -165,7 +165,7 @@ export default function AdminWorksPage() {
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-5 sm:mb-6">
           <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-1 no-scrollbar">
-            <span className="text-sm text-gray-600 shrink-0">{t("adminWorks.statusLabel")}</span>
+            <span className="text-sm text-gray-600 dark:text-gray-400 shrink-0">{t("adminWorks.statusLabel")}</span>
             {[
               { v: "all", l: t("adminWorks.all") },
               { v: "published", l: t("adminWorks.published") },
@@ -178,7 +178,7 @@ export default function AdminWorksPage() {
                 className={`shrink-0 px-3 py-1.5 text-sm rounded-full min-h-[36px] ${
                   filterStatus === o.v
                     ? "bg-blue-600 text-white"
-                    : "bg-white text-gray-700 border"
+                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border dark:border-gray-700"
                 }`}
               >
                 {o.l}
@@ -186,7 +186,7 @@ export default function AdminWorksPage() {
             ))}
           </div>
           <div className="flex items-center gap-2 overflow-x-auto -mx-1 px-1 py-1 no-scrollbar">
-            <span className="text-sm text-gray-600 shrink-0">{t("adminWorks.typeLabel")}</span>
+            <span className="text-sm text-gray-600 dark:text-gray-400 shrink-0">{t("adminWorks.typeLabel")}</span>
             {[
               { v: "all", l: t("adminWorks.all") },
               { v: "video", l: t("adminWorks.video") },
@@ -198,7 +198,7 @@ export default function AdminWorksPage() {
                 className={`shrink-0 px-3 py-1.5 text-sm rounded-full min-h-[36px] ${
                   filterType === o.v
                     ? "bg-blue-600 text-white"
-                    : "bg-white text-gray-700 border"
+                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border dark:border-gray-700"
                 }`}
               >
                 {o.l}
@@ -207,13 +207,13 @@ export default function AdminWorksPage() {
           </div>
         </div>
 
-        {loading && <div className="text-center py-12 text-gray-500">{t("adminWorks.loading")}</div>}
+        {loading && <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t("adminWorks.loading")}</div>}
         {error && !loading && (
           <div className="text-center py-12 text-red-500">{error}</div>
         )}
 
         {!loading && works.length === 0 && (
-          <div className="text-center py-12 text-gray-500">{t("adminWorks.empty")}</div>
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t("adminWorks.empty")}</div>
         )}
 
         {/* Works Grid */}
@@ -290,15 +290,15 @@ export default function AdminWorksPage() {
       {/* Delete Confirm */}
       {deletingWork && (
         <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-          <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-sm">
+          <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-sm">
             <h3 className="text-lg font-bold mb-2">{t("adminWorks.confirmDelete")}</h3>
-            <p className="text-gray-600 mb-4 text-sm sm:text-base">
+            <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm sm:text-base">
               {t("adminWorks.confirmDeleteDesc", { title: deletingWork.title })}
             </p>
             <div className="flex gap-2 justify-end">
               <button
                 onClick={() => setDeletingWork(null)}
-                className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
+                className="px-4 py-2.5 border rounded hover:bg-gray-100 dark:hover:bg-gray-700 min-h-[44px] flex-1 sm:flex-none"
               >
                 {t("adminWorks.cancel")}
               </button>
@@ -339,7 +339,7 @@ function WorkCard({
     : "#";
 
   return (
-    <div className="bg-white rounded-lg shadow overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
       {work.coverImage && (
         <a
           href={link}
@@ -363,7 +363,7 @@ function WorkCard({
       <div className="p-3 sm:p-4">
         <div className="flex items-start justify-between mb-2 gap-2">
           <div className="min-w-0">
-            <span className="text-xs text-gray-500 uppercase">{work.type}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 uppercase">{work.type}</span>
             <h3 className="font-semibold line-clamp-2">{work.title}</h3>
           </div>
           <span className={`text-xs px-2 py-0.5 rounded shrink-0 ${statusInfo.color}`}>
@@ -372,10 +372,10 @@ function WorkCard({
         </div>
 
         {work.description && (
-          <p className="text-sm text-gray-500 line-clamp-2 mb-2">{work.description}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-2">{work.description}</p>
         )}
 
-        <div className="text-xs text-gray-400 mb-3">
+        <div className="text-xs text-gray-400 dark:text-gray-500 dark:text-gray-400 mb-3">
           {work.date}
           {work.category && ` · ${work.category}`}
           {work.subCategory && ` / ${work.subCategory}`}
@@ -386,7 +386,7 @@ function WorkCard({
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-2 py-1.5 border rounded hover:bg-gray-50 min-h-[34px]"
+            className="text-xs px-2 py-1.5 border rounded hover:bg-gray-50 dark:hover:bg-gray-700 min-h-[34px]"
           >
             {t("adminWorks.view")}
           </a>
@@ -540,7 +540,7 @@ function EditModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-      <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
         <h3 className="text-lg font-bold mb-4">{t("adminWorks.editTitle")}</h3>
 
         <div className="space-y-3">
@@ -550,7 +550,7 @@ function EditModal({
               type="text"
               value={form.title || ""}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
+              className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
             />
           </div>
 
@@ -559,7 +559,7 @@ function EditModal({
             <textarea
               value={form.description || ""}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full border rounded px-3 py-2 text-sm sm:text-base"
+              className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 text-sm sm:text-base"
               rows={2}
             />
           </div>
@@ -574,7 +574,7 @@ function EditModal({
                   controls
                   preload="metadata"
                   playsInline
-                  className="w-full max-w-xs rounded-md border border-gray-200"
+                  className="w-full max-w-xs rounded-md border border-gray-200 dark:border-gray-600"
                   onLoadedData={() => setVideoReady(true)}
                 />
                 <button
@@ -646,14 +646,14 @@ function EditModal({
               <img
                 src={form.coverImage}
                 alt={t("publish.previewAlt")}
-                className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200 mb-2"
+                className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200 dark:border-gray-600 mb-2"
               />
             )}
             <input
               type="text"
               value={form.coverImage || ""}
               onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
+              className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
             />
           </div>
 
@@ -662,7 +662,7 @@ function EditModal({
             <select
               value={form.status || "published"}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base bg-white"
+              className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base bg-white"
             >
               <option value="published">{t("adminWorks.published")}</option>
               <option value="draft">{t("adminWorks.draft")}</option>
@@ -672,26 +672,26 @@ function EditModal({
 
           {/* 视频平台链接（仅 video 类型） */}
           {work.type === "video" && (
-            <div className="space-y-3 pt-2 border-t border-gray-100">
-              <div className="text-sm font-semibold text-gray-700">视频平台嵌入</div>
+            <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
+              <div className="text-sm font-semibold text-gray-700 dark:text-gray-200">视频平台嵌入</div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">B 站链接</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">B 站链接</label>
                 <input
                   type="text"
                   placeholder="https://www.bilibili.com/video/BVxxxxxxxxx"
                   value={form.bilibiliUrl || ""}
                   onChange={(e) => setForm({ ...form, bilibiliUrl: e.target.value })}
-                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                  className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[40px] text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">YouTube 链接</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">YouTube 链接</label>
                 <input
                   type="text"
                   placeholder="https://www.youtube.com/watch?v=xxxxxxxxx"
                   value={form.youtubeUrl || ""}
                   onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
-                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                  className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[40px] text-sm"
                 />
               </div>
               {previewing && (
@@ -710,7 +710,7 @@ function EditModal({
                 type="text"
                 value={form.slug || ""}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
+                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
               />
             </div>
           )}
@@ -722,7 +722,7 @@ function EditModal({
                 type="text"
                 value={form.category || ""}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
+                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
               />
             </div>
             <div>
@@ -731,7 +731,7 @@ function EditModal({
                 type="text"
                 value={form.subCategory || ""}
                 onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
-                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
+                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
               />
             </div>
           </div>
@@ -740,7 +740,7 @@ function EditModal({
         <div className="flex gap-2 justify-end mt-5 sm:mt-6">
           <button
             onClick={onClose}
-            className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
+            className="px-4 py-2.5 border rounded hover:bg-gray-100 dark:hover:bg-gray-700 min-h-[44px] flex-1 sm:flex-none"
           >
             {t("adminWorks.cancel")}
           </button>
@@ -807,7 +807,7 @@ function CreateModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-      <div className="bg-white sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
         <h3 className="text-lg font-bold mb-4">新建作品</h3>
 
         <div className="space-y-3">
@@ -840,7 +840,7 @@ function CreateModal({
               required
               value={(form.title as string) || ""}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm sm:text-base"
+              className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
               placeholder={isVideo ? "视频标题" : "文章标题"}
             />
           </div>
@@ -851,7 +851,7 @@ function CreateModal({
             <textarea
               value={(form.description as string) || ""}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full border rounded px-3 py-2 text-sm sm:text-base"
+              className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 text-sm sm:text-base"
               rows={2}
               placeholder="简短描述（选填）"
             />
@@ -859,26 +859,26 @@ function CreateModal({
 
           {/* 视频类型专属：平台链接 */}
           {isVideo && (
-            <div className="space-y-3 pt-2 border-t border-gray-100">
-              <div className="text-sm font-semibold text-gray-700">视频平台嵌入（至少填一个）</div>
+            <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
+              <div className="text-sm font-semibold text-gray-700 dark:text-gray-200">视频平台嵌入（至少填一个）</div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">B 站链接</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">B 站链接</label>
                 <input
                   type="text"
                   placeholder="https://www.bilibili.com/video/BVxxxxxxxxx"
                   value={(form.bilibiliUrl as string) || ""}
                   onChange={(e) => setForm({ ...form, bilibiliUrl: e.target.value })}
-                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                  className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[40px] text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">YouTube 链接</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">YouTube 链接</label>
                 <input
                   type="text"
                   placeholder="https://www.youtube.com/watch?v=xxxxxxxxx"
                   value={(form.youtubeUrl as string) || ""}
                   onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
-                  className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                  className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[40px] text-sm"
                 />
               </div>
               {previewing && (
@@ -899,7 +899,7 @@ function CreateModal({
                 placeholder="my-article"
                 value={(form.slug as string) || ""}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className="w-full border rounded px-3 py-2 min-h-[40px] text-sm"
+                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[40px] text-sm"
               />
             </div>
           )}
@@ -912,7 +912,7 @@ function CreateModal({
                 type="text"
                 value={(form.category as string) || ""}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm"
+                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm"
                 placeholder="如：设计 / 开发"
               />
             </div>
@@ -922,7 +922,7 @@ function CreateModal({
                 type="text"
                 value={(form.subCategory as string) || ""}
                 onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
-                className="w-full border rounded px-3 py-2 min-h-[44px] text-sm"
+                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm"
                 placeholder="选填"
               />
             </div>
@@ -934,7 +934,7 @@ function CreateModal({
             <select
               value={(form.status as string) || "published"}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="w-full border rounded px-3 py-2 min-h-[44px] text-sm bg-white"
+              className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm bg-white"
             >
               <option value="published">立即发布</option>
               <option value="draft">保存草稿</option>
@@ -945,7 +945,7 @@ function CreateModal({
         <div className="flex gap-2 justify-end mt-5 sm:mt-6">
           <button
             onClick={onClose}
-            className="px-4 py-2.5 border rounded hover:bg-gray-100 min-h-[44px] flex-1 sm:flex-none"
+            className="px-4 py-2.5 border rounded hover:bg-gray-100 dark:hover:bg-gray-700 min-h-[44px] flex-1 sm:flex-none"
           >
             取消
           </button>
