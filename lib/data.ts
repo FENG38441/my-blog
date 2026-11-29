@@ -57,9 +57,60 @@ export interface UserWorks {
  *  D1 查询工具
  * ============================================================ */
 
+let worksEnsurePromise: Promise<void> | null = null;
+
+/** 首次读写时自动建 works 表并补列（无需手动跑迁移） */
+async function ensureWorksTable(): Promise<void> {
+  if (!worksEnsurePromise) {
+    worksEnsurePromise = (async () => {
+      const db = storage.db;
+      if (!db) return;
+      await db
+        .prepare(
+          `CREATE TABLE IF NOT EXISTS works (
+            id          TEXT PRIMARY KEY,
+            type        TEXT NOT NULL,
+            title       TEXT NOT NULL,
+            slug        TEXT,
+            description TEXT DEFAULT '',
+            cover_image TEXT DEFAULT '',
+            video_url   TEXT DEFAULT '',
+            duration    TEXT DEFAULT '',
+            content     TEXT DEFAULT '',
+            category    TEXT DEFAULT '',
+            sub_category TEXT DEFAULT '',
+            tags_json   TEXT DEFAULT '[]',
+            owner_id    TEXT DEFAULT '',
+            status      TEXT DEFAULT 'published',
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL
+          )`
+        )
+        .run();
+      for (const col of [
+        ["owner_id", "TEXT DEFAULT ''"],
+        ["status", "TEXT DEFAULT 'published'"],
+        ["bilibili_url", "TEXT DEFAULT ''"],
+        ["youtube_url", "TEXT DEFAULT ''"],
+        ["aspect_ratio", "TEXT DEFAULT ''"],
+      ] as const) {
+        try {
+          await db
+            .prepare(`ALTER TABLE works ADD COLUMN ${col[0]} ${col[1]}`)
+            .run();
+        } catch {
+          // 列已存在
+        }
+      }
+    })();
+  }
+  return worksEnsurePromise;
+}
+
 async function allWorksFromD1(
   filters?: { status?: string; type?: string }
 ): Promise<UserWorks> {
+  await ensureWorksTable();
   const db = storage.db!;
   let sql = "SELECT * FROM works";
   const conditions: string[] = [];
@@ -198,6 +249,7 @@ function generateSlug(title: string): string {
 
 async function saveUserWorkD1(type: WorkType, data: Video | Article) {
   if (!storage.useD1) return;
+  await ensureWorksTable();
   const now = new Date().toISOString();
   const db = storage.db!;
   if (type === "video") {
