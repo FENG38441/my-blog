@@ -197,7 +197,7 @@ export default function PlatformVideoPlayer({
             title={`${current.platform === "bilibili" ? "Bilibili" : "YouTube"} video player`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
+            referrerPolicy="no-referrer"
             style={{
               position: "absolute",
               top: 0,
