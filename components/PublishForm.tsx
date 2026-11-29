@@ -257,19 +257,6 @@ export default function PublishForm() {
                 </button>
               </div>
             )}
-            {form.coverImage && (
-              <div className="mt-3">
-                <p className="text-xs text-gray-500 mb-1">
-                  {t("publish.coverNote")}
-                </p>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={form.coverImage}
-                  alt={t("publish.previewAlt")}
-                  className="w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200"
-                />
-              </div>
-            )}
           </div>
           {/* 视频平台嵌入 */}
           <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
@@ -301,6 +288,51 @@ export default function PublishForm() {
                 <span className="inline-block w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
                 正在拉取封面 / 标题 / 时长...
               </div>
+            )}
+          </div>
+
+          {/* 封面图 */}
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">{t("publish.coverLabel")}</label>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => coverInputRef.current?.click()}
+                disabled={uploading}
+                className="px-3 py-2 text-sm rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 min-h-[44px]"
+              >
+                {uploading ? t("publish.uploading") : t("publish.uploadCover")}
+              </button>
+              {form.coverImage && (
+                <button
+                  type="button"
+                  onClick={() => set("coverImage", "")}
+                  className="px-3 py-2 text-sm rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 min-h-[44px]"
+                >
+                  {t("publish.removeCover")}
+                </button>
+              )}
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleCoverUpload}
+              />
+            </div>
+            <input
+              value={form.coverImage}
+              onChange={(e) => set("coverImage", e.target.value)}
+              placeholder="封面图 URL（自动拉取失败时可手动粘贴）"
+              className={`${inputCls} mt-2`}
+            />
+            {form.coverImage && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={form.coverImage}
+                alt={t("publish.previewAlt")}
+                className="mt-2 w-full sm:w-48 aspect-video object-cover rounded-md border border-gray-200"
+              />
             )}
           </div>
 
