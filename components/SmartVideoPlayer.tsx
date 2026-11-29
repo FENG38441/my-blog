@@ -66,7 +66,6 @@ export default function SmartVideoPlayer({ video }: Props) {
       <PlatformVideoPlayer
         bilibiliUrl={bili}
         youtubeUrl={yt}
-        coverImage={video.coverImage}
       />
     );
   }
