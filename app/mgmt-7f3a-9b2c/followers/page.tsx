@@ -39,14 +39,14 @@ export default async function FansAnalyticsPage() {
       <div className="max-w-5xl mx-auto">
         <div className="mb-5 sm:mb-6">
           <h1 className="text-xl sm:text-2xl font-bold">{t("mgmt.fansTitle")}</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">{t("mgmt.fansSubtitle")}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("mgmt.fansSubtitle")}</p>
         </div>
 
         {/* 汇总卡片 */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
           {cards.map((c) => (
             <div key={c.label} className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-5">
-              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mb-1">{c.label}</div>
+              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-1">{c.label}</div>
               <div className="text-2xl sm:text-3xl font-bold tabular-nums">{c.value}</div>
             </div>
           ))}
@@ -65,7 +65,7 @@ export default async function FansAnalyticsPage() {
         </div>
 
         {followers.length === 0 ? (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400 dark:text-gray-500">{t("mgmt.emptyFans")}</div>
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t("mgmt.emptyFans")}</div>
         ) : (
           <>
             <h2 className="text-base font-semibold mb-3">{t("mgmt.latestFans")}</h2>

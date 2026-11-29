@@ -155,7 +155,7 @@ export default function AdminWorksPage() {
             </button>
             <button
               onClick={fetchWorks}
-              className="px-3 py-2 text-sm border rounded hover:bg-white min-h-[40px]"
+              className="px-3 py-2 text-sm border rounded hover:bg-white dark:hover:bg-gray-700 min-h-[40px]"
             >
               {t("adminWorks.refresh")}
             </button>
@@ -375,7 +375,7 @@ function WorkCard({
           <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-2">{work.description}</p>
         )}
 
-        <div className="text-xs text-gray-400 dark:text-gray-500 dark:text-gray-400 mb-3">
+        <div className="text-xs text-gray-400 dark:text-gray-500 mb-3">
           {work.date}
           {work.category && ` · ${work.category}`}
           {work.subCategory && ` / ${work.subCategory}`}
@@ -581,7 +581,7 @@ function EditModal({
                   type="button"
                   onClick={handleCaptureFrame}
                   disabled={!videoReady || uploading}
-                  className="mt-2 px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 min-h-[40px]"
+                  className="mt-2 px-3 py-1.5 text-xs rounded-md bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 min-h-[40px]"
                 >
                   {uploading ? t("publish.uploading") : t("publish.captureFrame")}
                 </button>
@@ -620,7 +620,7 @@ function EditModal({
                 type="button"
                 onClick={() => coverInputRef.current?.click()}
                 disabled={uploading}
-                className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 min-h-[40px]"
+                className="px-3 py-1.5 text-xs rounded-md bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 min-h-[40px]"
               >
                 {uploading ? t("publish.uploading") : t("publish.uploadCover")}
               </button>
@@ -628,7 +628,7 @@ function EditModal({
                 <button
                   type="button"
                   onClick={() => setForm({ ...form, coverImage: "" })}
-                  className="px-3 py-1.5 text-xs rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 min-h-[40px]"
+                  className="px-3 py-1.5 text-xs rounded-md bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 min-h-[40px]"
                 >
                   {t("publish.removeCover")}
                 </button>
@@ -823,7 +823,7 @@ function CreateModal({
                   className={`px-4 py-2 rounded-lg text-sm min-h-[40px] ${
                     form.type === type
                       ? "bg-blue-600 text-white"
-                      : "bg-gray-100 text-gray-700"
+                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
                   }`}
                 >
                   {type === "video" ? "🎬 视频" : "📝 文章"}

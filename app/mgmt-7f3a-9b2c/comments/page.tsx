@@ -102,10 +102,10 @@ export default function AdminCommentsPage() {
       <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold">{t("mgmt.commentsTitle")}</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">{t("mgmt.commentsDesc")}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("mgmt.commentsDesc")}</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
+          <span className="text-sm text-gray-500 dark:text-gray-400">
             共 <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">{total}</span> 条
           </span>
           <button
@@ -117,11 +117,11 @@ export default function AdminCommentsPage() {
         </div>
       </div>
 
-      {loading && <div className="text-center py-12 text-gray-500 dark:text-gray-400 dark:text-gray-500">加载中...</div>}
+      {loading && <div className="text-center py-12 text-gray-500 dark:text-gray-400">加载中...</div>}
       {error && !loading && <div className="text-center py-12 text-red-500">{error}</div>}
 
       {!loading && comments.length === 0 && (
-        <div className="text-center py-12 text-gray-500 dark:text-gray-400 dark:text-gray-500">{t("mgmt.emptyComments")}</div>
+        <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t("mgmt.emptyComments")}</div>
       )}
 
       {!loading && comments.length > 0 && (
@@ -156,7 +156,7 @@ export default function AdminCommentsPage() {
                         href={workHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-gray-700 truncate max-w-[60%]"
+                        className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 truncate max-w-[60%]"
                       >
                         📄 {c.workTitle}
                       </Link>

@@ -67,7 +67,7 @@ export default async function WorksAnalyticsPage() {
     s === "draft"
       ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300"
       : s === "unpublished"
-        ? "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500"
+        ? "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
         : "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300";
 
   return (
@@ -75,26 +75,26 @@ export default async function WorksAnalyticsPage() {
       <div className="max-w-5xl mx-auto">
         <div className="mb-5 sm:mb-6">
           <h1 className="text-xl sm:text-2xl font-bold">{t("mgmt.analyticsTitle")}</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">{t("mgmt.analyticsSubtitle")}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("mgmt.analyticsSubtitle")}</p>
         </div>
 
         {/* 汇总卡片 */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
           {cards.map((c) => (
             <div key={c.label} className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-5">
-              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mb-1">{c.label}</div>
+              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-1">{c.label}</div>
               <div className="text-2xl sm:text-3xl font-bold">{c.value}</div>
             </div>
           ))}
         </div>
 
         {rows.length === 0 ? (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400 dark:text-gray-500">{t("mgmt.emptyWorks")}</div>
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t("mgmt.emptyWorks")}</div>
         ) : (
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-x-auto">
             <table className="w-full text-sm min-w-[560px]">
               <thead>
-                <tr className="text-left text-gray-500 dark:text-gray-400 dark:text-gray-500 border-b">
+                <tr className="text-left text-gray-500 dark:text-gray-400 border-b">
                   <th className="px-4 py-3 font-medium">{t("mgmt.colWork")}</th>
                   <th className="px-4 py-3 font-medium">{t("mgmt.colType")}</th>
                   <th className="px-4 py-3 font-medium">{t("mgmt.colStatus")}</th>
