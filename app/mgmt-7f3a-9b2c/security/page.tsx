@@ -77,10 +77,10 @@ export default function SecurityCenterPage() {
   if (error === "forbidden") {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="text-center max-w-md p-5 sm:p-8 bg-card rounded-lg shadow border border-border">
+        <div className="text-center max-w-md p-5 sm:p-8 bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-600">
           <div className="text-5xl mb-4">🔒</div>
           <h1 className="text-xl sm:text-2xl font-bold mb-2">{t("adminWorks.accessDenied")}</h1>
-          <p className="text-muted-foreground mb-4 text-sm">{t("adminWorks.accessDeniedDesc")}</p>
+          <p className="text-gray-500 dark:text-gray-400 mb-4 text-sm">{t("adminWorks.accessDeniedDesc")}</p>
         </div>
       </div>
     );
@@ -103,13 +103,13 @@ export default function SecurityCenterPage() {
 
   const renderTable = (list: AuditRecord[], emptyText: string) => {
     if (list.length === 0) {
-      return <div className="text-center py-8 text-muted-foreground text-sm">{emptyText}</div>;
+      return <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">{emptyText}</div>;
     }
     return (
-      <div className="bg-card rounded-lg shadow border border-border overflow-x-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-600 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-muted-foreground border-b border-border">
+            <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-600">
               <th className="px-3 sm:px-4 py-2.5 font-medium whitespace-nowrap">{t("security.colTime")}</th>
               <th className="px-3 sm:px-4 py-2.5 font-medium whitespace-nowrap">{t("security.colAction")}</th>
               <th className="px-3 sm:px-4 py-2.5 font-medium whitespace-nowrap">{t("security.colAccount")}</th>
@@ -122,8 +122,8 @@ export default function SecurityCenterPage() {
             {list.map((r) => {
               const failed = r.action.endsWith("_failed");
               return (
-                <tr key={r.id} className="border-b border-border/60 last:border-0">
-                  <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap tabular-nums text-muted-foreground">
+                <tr key={r.id} className="border-b border-gray-200/60 dark:border-gray-600/60 last:border-0">
+                  <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400">
                     {formatHkt(r.created_at)}
                   </td>
                   <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap">
@@ -151,16 +151,16 @@ export default function SecurityCenterPage() {
                   <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap tabular-nums">
                     {r.ip || "—"}
                     {r.country ? (
-                      <span className="ml-1.5 text-xs text-muted-foreground">{r.country}</span>
+                      <span className="ml-1.5 text-xs text-gray-500 dark:text-gray-400">{r.country}</span>
                     ) : null}
                     {r.location ? (
-                      <div className="text-xs text-muted-foreground normal-case">{r.location}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 normal-case">{r.location}</div>
                     ) : null}
                   </td>
-                  <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap hidden sm:table-cell text-muted-foreground">
+                  <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap hidden sm:table-cell text-gray-500 dark:text-gray-400">
                     {r.device || "—"}
                   </td>
-                  <td className="px-3 sm:px-4 py-2.5 hidden md:table-cell max-w-[220px] truncate text-muted-foreground">
+                  <td className="px-3 sm:px-4 py-2.5 hidden md:table-cell max-w-[220px] truncate text-gray-500 dark:text-gray-400">
                     {r.target || r.detail || "—"}
                   </td>
                 </tr>
@@ -177,17 +177,17 @@ export default function SecurityCenterPage() {
       <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold">{t("security.title")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{t("security.desc")}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t("security.desc")}</p>
         </div>
         <button
           onClick={fetchRecords}
-          className="px-3 py-2 text-sm border rounded hover:bg-accent min-h-[40px]"
+          className="px-3 py-2 text-sm border rounded hover:bg-gray-100 dark:hover:bg-gray-700 min-h-[40px]"
         >
           {t("adminWorks.refresh")}
         </button>
       </div>
 
-      {loading && <div className="text-center py-12 text-muted-foreground">{t("adminWorks.loading")}</div>}
+      {loading && <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t("adminWorks.loading")}</div>}
       {error && !loading && <div className="text-center py-12 text-red-500">{error}</div>}
 
       {!loading && !error && (
