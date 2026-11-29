@@ -90,10 +90,23 @@ export default function Footer() {
               {t("footer.aboutUs")}
               <span className="text-gray-400 text-[10px] transition-transform group-open:rotate-180">▾</span>
             </summary>
-            <div className="absolute bottom-full right-0 mb-2 w-[90vw] sm:w-[600px] md:w-[720px] lg:w-[800px] z-50 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800 max-h-[85vh] overflow-y-auto">
-              <div className="p-4 border-b border-gray-100 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-800 z-10">
-                <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base sm:text-lg">{t("legal.title")}</h3>
-                <p className="text-[11px] text-gray-400 mt-0.5">{t("legal.lastUpdated")}: 2026-11-26</p>
+            <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] sm:w-[600px] md:w-[720px] lg:w-[800px] z-50 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800 max-h-[80vh] overflow-y-auto">
+              <div className="p-4 border-b border-gray-100 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-800 z-10 flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base sm:text-lg">{t("legal.title")}</h3>
+                  <p className="text-[11px] text-gray-400 mt-0.5">{t("legal.lastUpdated")}: 2026-11-26</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const d = (e.target as HTMLElement).closest("details");
+                    if (d) d.open = false;
+                  }}
+                  className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                  aria-label="关闭"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                </button>
               </div>
 
               <div className="p-4 space-y-2 text-xs">
