@@ -3,8 +3,8 @@ import { getSession, OWNER_UID } from "@/lib/auth";
 import { getAllWorksAsync, saveUserWorkAsync } from "@/lib/data";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { logAudit, requireOwner } from "@/lib/security";
-// POST 写操作需要 Node runtime 才能写本地 JSON 文件（Edge runtime 无 fs）
-export const runtime = "nodejs";
+// Cloudflare Pages 仅支持 Edge Runtime；数据走 D1（生产）或静态 JSON 快照（本地 dev）
+export const runtime = "edge";
 
 const ADMIN_RATE_STORE = "admin_api";
 const ADMIN_MAX_REQUESTS = 30;

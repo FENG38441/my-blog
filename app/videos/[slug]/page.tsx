@@ -8,9 +8,8 @@ import RecommendedArticles, { type RecommendItem } from "@/components/Recommende
 import { getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
-// 本地 dev 下 Edge runtime 读不到 fs 最新 JSON，改用 Node runtime
-// 生产环境走 D1，Node runtime 同样 OK（不需要 fs）
-export const runtime = "nodejs";
+// Cloudflare Pages 仅支持 Edge Runtime；数据走 D1（生产）或静态 JSON 快照（本地 dev）
+export const runtime = "edge";
 
 // 内容来自 D1，发布后需立即生效，因此不走 ISR 静态缓存。
 // （OpenNext 默认 incrementalCache 为 dummy，ISR 写入缓存会抛错导致详情页 500）
