@@ -31,7 +31,6 @@ export default function PublishForm() {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
@@ -94,43 +93,6 @@ export default function PublishForm() {
     } catch {
       setError(t("publish.networkError"));
       setLoading(false);
-    }
-  };
-
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    setError("");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error || t("publish.uploadFail"));
-        return;
-      }
-      set("videoUrl", data.url);
-
-      // 自动截取视频首帧作为封面
-      try {
-        const blob = await captureFrame(file);
-        if (blob) {
-          const cfd = new FormData();
-          cfd.append("file", new File([blob], "cover.jpg", { type: "image/jpeg" }));
-          const cres = await fetch("/api/upload", { method: "POST", body: cfd });
-          const cdata = await cres.json().catch(() => ({}));
-          if (cres.ok) set("coverImage", cdata.url);
-        }
-      } catch {
-        // 截帧失败不阻断发布，封面留空由后端用占位图
-      }
-    } catch {
-      setError(t("publish.uploadFailNet"));
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -232,45 +194,6 @@ export default function PublishForm() {
     form.content.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)
   ).map((m) => m[1]);
 
-  // 用 canvas 从本地视频文件截取首帧，返回 JPEG Blob
-  const captureFrame = (file: File): Promise<Blob | null> =>
-    new Promise((resolve) => {
-      const video = document.createElement("video");
-      video.preload = "metadata";
-      video.muted = true;
-      video.playsInline = true;
-      const objUrl = URL.createObjectURL(file);
-      video.src = objUrl;
-      const cleanup = () => URL.revokeObjectURL(objUrl);
-      video.addEventListener("loadeddata", () => {
-        video.currentTime = Math.min(0.1, video.duration || 0.1);
-      });
-      video.addEventListener("seeked", () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth || 640;
-        canvas.height = video.videoHeight || 360;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          cleanup();
-          resolve(null);
-          return;
-        }
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob(
-          (blob) => {
-            cleanup();
-            resolve(blob);
-          },
-          "image/jpeg",
-          0.85
-        );
-      });
-      video.addEventListener("error", () => {
-        cleanup();
-        resolve(null);
-      });
-    });
-
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
       <div className="flex gap-2 sm:gap-3">
@@ -302,33 +225,13 @@ export default function PublishForm() {
           />
           <div>
             <label className="block text-sm text-gray-600 mb-1">{t("publish.videoUrlLabel")}</label>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                value={form.videoUrl}
-                onChange={(e) => set("videoUrl", e.target.value)}
-                placeholder={t("publish.videoUrlPh")}
-                className={inputCls}
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="shrink-0 px-3 py-2 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 disabled:opacity-50 min-h-[44px]"
-              >
-                {uploading ? t("publish.uploading") : t("publish.upload")}
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="video/*"
-                className="hidden"
-                onChange={handleUpload}
-              />
-            </div>
-            {uploading && (
-              <p className="text-xs text-gray-500 mt-1">{t("publish.videoUploading")}</p>
-            )}
-            {form.videoUrl && !uploading && (
+            <input
+              value={form.videoUrl}
+              onChange={(e) => set("videoUrl", e.target.value)}
+              placeholder={t("publish.videoUrlPh")}
+              className={inputCls}
+            />
+            {form.videoUrl && (
               <div className="mt-3">
                 <p className="text-xs text-gray-500 mb-1">{t("publish.preview")}</p>
                 <video
@@ -354,7 +257,7 @@ export default function PublishForm() {
                 </button>
               </div>
             )}
-            {form.coverImage && !uploading && (
+            {form.coverImage && (
               <div className="mt-3">
                 <p className="text-xs text-gray-500 mb-1">
                   {t("publish.coverNote")}
