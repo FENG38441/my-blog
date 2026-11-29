@@ -66,7 +66,7 @@ export default async function CreatorDashboard() {
         <Link
           key={item.href}
           href={item.href}
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 transition-all hover:shadow-xl hover:-translate-y-1 hover:border-transparent"
+          className="group relative overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 p-6 sm:p-8 transition-all hover:shadow-xl hover:-translate-y-1 hover:border-transparent"
         >
           <div
             className={`absolute -right-20 -top-20 w-56 h-56 rounded-full bg-gradient-to-br ${item.accent} opacity-0 group-hover:opacity-10 transition-opacity`}
@@ -88,10 +88,10 @@ export default async function CreatorDashboard() {
                 <path d={item.icon} />
               </svg>
             </div>
-            <h3 className="text-lg sm:text-xl font-semibold mb-1.5 group-hover:text-foreground transition-colors">
+            <h3 className="text-lg sm:text-xl font-semibold mb-1.5 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
               {item.label}
             </h3>
-            <p className="text-sm text-muted-foreground mb-4 sm:mb-5">{item.desc}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 sm:mb-5">{item.desc}</p>
             <div className="inline-flex items-center gap-1.5 text-sm font-medium text-primary group-hover:gap-2.5 transition-all">
               {t("mgmt.enter")}
               <svg
