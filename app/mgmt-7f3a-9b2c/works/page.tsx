@@ -146,20 +146,6 @@ export default function AdminWorksPage() {
     <div>
       <div className="flex items-center justify-between mb-5 sm:mb-6 gap-3">
           <h1 className="text-xl sm:text-2xl font-bold">{t("adminWorks.title")}</h1>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setCreating(true)}
-              className="px-3 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 min-h-[40px]"
-            >
-              ＋ 新建作品
-            </button>
-            <button
-              onClick={fetchWorks}
-              className="px-3 py-2 text-sm border rounded hover:bg-white dark:hover:bg-gray-700 min-h-[40px]"
-            >
-              {t("adminWorks.refresh")}
-            </button>
-          </div>
         </div>
 
         {/* Filters */}
