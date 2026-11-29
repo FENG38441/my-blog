@@ -58,6 +58,13 @@ export async function POST(req: NextRequest) {
   const id = `u-${Date.now().toString(36)}`;
 
   if (data.type === "video") {
+    // 至少填一个视频源：视频链接 / B站链接 / YouTube 链接
+    if (!data.videoUrl && !data.bilibiliUrl && !data.youtubeUrl) {
+      return NextResponse.json(
+        { error: "视频平台嵌入至少填一个（视频链接 / B站链接 / YouTube 链接）" },
+        { status: 400 }
+      );
+    }
     await saveUserWorkAsync({
       type: "video",
       id,
@@ -65,6 +72,8 @@ export async function POST(req: NextRequest) {
       description: data.description,
       coverImage: data.coverImage || `https://picsum.photos/seed/${id}/600/338`,
       videoUrl: data.videoUrl,
+      bilibiliUrl: data.bilibiliUrl,
+      youtubeUrl: data.youtubeUrl,
       duration: data.duration,
       date: data.date,
       category: data.category,

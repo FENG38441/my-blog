@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import MarkdownPreview from "@/components/MarkdownPreview";
 import { useI18n } from "@/components/LanguageProvider";
@@ -24,10 +24,13 @@ export default function PublishForm() {
     duration: "",
     content: "",
     date: today,
+    bilibiliUrl: "",
+    youtubeUrl: "",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -37,6 +40,38 @@ export default function PublishForm() {
 
   const set = (key: keyof typeof form, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  // 视频平台链接变化 → 自动拉元信息（标题/封面/时长），debounce 800ms
+  useEffect(() => {
+    if (type !== "video") return;
+    const timer = setTimeout(async () => {
+      const bili = (form.bilibiliUrl || "").trim();
+      const yt = (form.youtubeUrl || "").trim();
+      if (!bili && !yt) return;
+      setPreviewing(true);
+      try {
+        const params = new URLSearchParams();
+        if (bili) params.set("bilibiliUrl", bili);
+        if (yt) params.set("youtubeUrl", yt);
+        const res = await fetch(`/api/works/preview?${params}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const meta = json.bilibili || json.youtube;
+        if (!meta) return;
+        setForm((prev) => {
+          const next = { ...prev };
+          if (!next.title && meta.title) next.title = meta.title;
+          if (!next.coverImage && meta.coverImage) next.coverImage = meta.coverImage;
+          if (!next.duration && meta.duration) next.duration = meta.duration;
+          return next;
+        });
+      } finally {
+        setPreviewing(false);
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.bilibiliUrl, form.youtubeUrl, type]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -333,6 +368,39 @@ export default function PublishForm() {
               </div>
             )}
           </div>
+          {/* 视频平台嵌入 */}
+          <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
+            <div className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+              视频平台嵌入（至少填一个）
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">B 站链接</label>
+              <input
+                type="text"
+                placeholder="https://www.bilibili.com/video/BVxxxxxxxxx"
+                value={form.bilibiliUrl}
+                onChange={(e) => set("bilibiliUrl", e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">YouTube 链接</label>
+              <input
+                type="text"
+                placeholder="https://www.youtube.com/watch?v=xxxxxxxxx"
+                value={form.youtubeUrl}
+                onChange={(e) => set("youtubeUrl", e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            {previewing && (
+              <div className="text-xs text-blue-600 flex items-center gap-1">
+                <span className="inline-block w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                正在拉取封面 / 标题 / 时长...
+              </div>
+            )}
+          </div>
+
           <Field
             label={t("publish.durationLabel")}
             value={form.duration}
