@@ -22,12 +22,27 @@ interface VideoMeta {
 }
 
 async function fetchBilibiliMeta(bvid: string): Promise<VideoMeta | null> {
+  const UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+  // 先访问 B站首页获取 buvid3 Cookie（B站对无 Cookie 的 API 请求有风控）
+  let cookie = "";
+  try {
+    const home = await fetch("https://www.bilibili.com/", {
+      headers: { "User-Agent": UA },
+    });
+    const setCookie = home.headers.get("set-cookie") || "";
+    const m = setCookie.match(/buvid3=([^;]+)/);
+    if (m) cookie = `buvid3=${m[1]}`;
+  } catch {
+    /* 获取 Cookie 失败时继续用基础 headers */
+  }
+
   const res = await fetch(`${BILI_API}?bvid=${bvid}`, {
     headers: {
-      "User-Agent": "Mozilla/5.0 (compatible; BlogBot/1.0)",
+      "User-Agent": UA,
       Referer: "https://www.bilibili.com/",
+      ...(cookie ? { Cookie: cookie } : {}),
     },
-    cf: { cacheTtl: 3600 },
   } as RequestInit);
   if (!res.ok) return null;
   const json = (await res.json()) as { code: number; data?: { title: string; pic: string; duration: number } };
