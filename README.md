@@ -141,7 +141,7 @@
 ### 1.2 克隆 & 安装依赖
 
 ```bash
-git clone https://github.com/Vvv1940905115/my-blog.git
+git clone https://github.com/FENG38441/my-blog.git
 cd my-blog
 npm install
 ```
