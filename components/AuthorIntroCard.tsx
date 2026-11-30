@@ -9,6 +9,7 @@ export const revalidate = 0;
 
 const BILIBILI_SPACE_URL = "https://space.bilibili.com/633007744";
 const KUAISHOU_PROFILE_URL = "https://www.kuaishou.com/profile/3xu5dpk5yyt3ska";
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@%E7%B2%BE%E7%A5%9E%E5%B0%8F%E5%A4%A5";
 const CONTACT_QQ = "1940905115";
 const CONTACT_WECHAT = "LI16441";
 const CONTACT_WHATSAPP_URL = "https://wa.me/li26441";
@@ -61,8 +62,10 @@ export default async function AuthorIntroCard({ description }: Props) {
       <AuthorSocialButtons
         bilibiliUrl={BILIBILI_SPACE_URL}
         kuaishouUrl={KUAISHOU_PROFILE_URL}
+        youtubeUrl={YOUTUBE_CHANNEL_URL}
         bilibiliLabel={t("works.bilibili")}
         kuaishouLabel={t("works.kuaishou")}
+        youtubeLabel={t("works.youtube")}
         moreLabel={t("sidebar.authorMore")}
       />
 

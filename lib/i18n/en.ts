@@ -234,6 +234,7 @@ const en: Record<string, string> = {
   "works.tabs.article": "Articles",
   "works.bilibili": "Bilibili",
   "works.kuaishou": "Kuaishou",
+  "works.youtube": "YouTube",
   "works.search": "Search titles, descriptions or tags...",
   "works.clearSearch": "Clear search",
   "works.noResults": "No matching works found",

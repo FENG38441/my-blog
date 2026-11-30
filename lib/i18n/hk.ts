@@ -240,6 +240,7 @@ const hk: Record<string, string> = {
   "works.tabs.article": "文章",
   "works.bilibili": "B站空間",
   "works.kuaishou": "快手主頁",
+  "works.youtube": "YouTube",
   "works.search": "搜尋標題、描述或標籤...",
   "works.clearSearch": "清除搜尋",
   "works.noResults": "搵唔到符合嘅作品",

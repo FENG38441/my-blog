@@ -240,6 +240,7 @@ const zh: Record<string, string> = {
   "works.tabs.article": "文章",
   "works.bilibili": "B站空间",
   "works.kuaishou": "快手主页",
+  "works.youtube": "YouTube",
   "works.search": "搜索标题、描述或标签...",
   "works.clearSearch": "清除搜索",
   "works.noResults": "没有找到匹配的作品",

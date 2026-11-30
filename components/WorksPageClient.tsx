@@ -9,6 +9,7 @@ import { useI18n } from "@/components/LanguageProvider";
 
 const BILIBILI_SPACE_URL = "https://space.bilibili.com/633007744";
 const KUAISHOU_PROFILE_URL = "https://www.kuaishou.com/profile/3xu5dpk5yyt3ska";
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@%E7%B2%BE%E7%A5%9E%E5%B0%8F%E5%A4%A5";
 
 interface Props {
   works: WorkItem[];
@@ -152,6 +153,17 @@ export default function WorksPageClient({
           >
             <BrandIcon name="SiKuaishou" size={16} />
             {t("works.kuaishou")}
+          </a>
+
+          {/* YouTube 频道入口 */}
+          <a
+            href={YOUTUBE_CHANNEL_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-md text-sm font-medium min-h-[40px] bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-[#FF0000] hover:text-[#FF0000] transition-colors"
+          >
+            <BrandIcon name="SiYoutube" size={16} />
+            {t("works.youtube")}
           </a>
         </div>
       </div>
