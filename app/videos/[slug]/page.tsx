@@ -48,7 +48,7 @@ export default async function VideoDetailPage({
   const video = await getVideoByIdAsync(decodeURIComponent(slug));
   if (!video) notFound();
 
-  const relatedVideos = await getRelatedVideosAsync(video.id, 3);
+  const relatedVideos = await getRelatedVideosAsync(video.id, 10);
   const recentArticles = await getCreatorArticlesAsync();
   const recommended: RecommendItem[] = [
     ...relatedVideos.map((v) => ({
@@ -58,7 +58,7 @@ export default async function VideoDetailPage({
       date: v.date,
       type: "video" as const,
     })),
-    ...recentArticles.slice(0, 2).map((a) => ({
+    ...recentArticles.slice(0, 10).map((a) => ({
       href: `/works/articles/${a.slug}`,
       title: a.title,
       coverImage: a.coverImage,

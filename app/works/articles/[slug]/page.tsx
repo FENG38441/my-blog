@@ -78,7 +78,7 @@ export default async function ArticlePage({ params }: Props) {
       if (aSame !== bSame) return bSame - aSame;
       return (b.date ?? "").localeCompare(a.date ?? "");
     })
-    .slice(0, 3)
+    .slice(0, 10)
     .map((a) => ({
       href: `/works/articles/${a.slug}`,
       title: a.title,
@@ -89,7 +89,7 @@ export default async function ArticlePage({ params }: Props) {
   const recentVideos = await getCreatorVideosAsync();
   const recommended: RecommendItem[] = [
     ...relatedArticles,
-    ...recentVideos.slice(0, 2).map((v) => ({
+    ...recentVideos.slice(0, 10).map((v) => ({
       href: `/videos/${v.id}`,
       title: v.title,
       coverImage: v.coverImage,
