@@ -149,6 +149,7 @@ const en: Record<string, string> = {
   "articles.dislikeThis": "Not interested",
   "articles.share": "Share this article",
   "articles.recommend": "Recommended",
+  "recommend.mixed": "Recommended",
   "articles.linkCopied": "Link copied",
   "workvideos.title": "Video Works",
 

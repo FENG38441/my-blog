@@ -6,7 +6,7 @@ import EngagementBar from "@/components/EngagementBar";
 import ActionBar from "@/components/ActionBar";
 import RecommendedArticles, { type RecommendItem } from "@/components/RecommendedArticles";
 import AuthorIntroCard from "@/components/AuthorIntroCard";
-import { getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
+import { getVideoByIdAsync, getRelatedVideosAsync, getCreatorArticlesAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
 // Cloudflare Pages 仅支持 Edge Runtime；数据走 D1（生产）或静态 JSON 快照（本地 dev）
@@ -48,13 +48,24 @@ export default async function VideoDetailPage({
   const video = await getVideoByIdAsync(decodeURIComponent(slug));
   if (!video) notFound();
 
-  const related = await getRelatedVideosAsync(video.id, 5);
-  const recommended: RecommendItem[] = related.map((v) => ({
-    href: `/videos/${v.id}`,
-    title: v.title,
-    coverImage: v.coverImage,
-    date: v.date,
-  }));
+  const relatedVideos = await getRelatedVideosAsync(video.id, 3);
+  const recentArticles = await getCreatorArticlesAsync();
+  const recommended: RecommendItem[] = [
+    ...relatedVideos.map((v) => ({
+      href: `/videos/${v.id}`,
+      title: v.title,
+      coverImage: v.coverImage,
+      date: v.date,
+      type: "video" as const,
+    })),
+    ...recentArticles.slice(0, 2).map((a) => ({
+      href: `/works/articles/${a.slug}`,
+      title: a.title,
+      coverImage: a.coverImage,
+      date: a.date,
+      type: "article" as const,
+    })),
+  ];
 
   return (
     <div className="py-2 sm:py-0">
@@ -97,7 +108,7 @@ export default async function VideoDetailPage({
           <aside className="hidden lg:block w-[240px] shrink-0">
             <div className="sticky top-24">
               <AuthorIntroCard />
-              <RecommendedArticles items={recommended} heading={t("video.recommend")} searchHref="/works?type=video" />
+              <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
             </div>
           </aside>
         </div>

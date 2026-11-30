@@ -156,6 +156,7 @@ const hk: Record<string, string> = {
   "articles.dislikeThis": "唔鍾意呢類內容",
   "articles.share": "分享呢篇文章",
   "articles.recommend": "推薦文章",
+  "recommend.mixed": "推薦內容",
   "articles.linkCopied": "連結已複製",
   "workvideos.title": "影片作品",
 

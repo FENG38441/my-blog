@@ -156,6 +156,7 @@ const zh: Record<string, string> = {
   "articles.dislikeThis": "不喜欢此类内容",
   "articles.share": "分享此文章",
   "articles.recommend": "推荐文章",
+  "recommend.mixed": "推荐内容",
   "articles.linkCopied": "链接已复制",
   "workvideos.title": "视频作品",
 

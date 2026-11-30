@@ -12,6 +12,8 @@ export interface RecommendItem {
   title: string;
   coverImage?: string;
   date?: string;
+  /** 内容类型（用于显示「视频/文章」标签） */
+  type?: "video" | "article";
 }
 
 export default function RecommendedArticles({
@@ -108,6 +110,17 @@ export default function RecommendedArticles({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium leading-snug text-gray-800 dark:text-[#E8E8E8] line-clamp-2 group-hover:text-primary transition-colors">
+                  {a.type && (
+                    <span
+                      className={`mr-1 rounded px-1 text-[10px] font-medium ${
+                        a.type === "video"
+                          ? "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"
+                          : "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
+                      }`}
+                    >
+                      {a.type === "video" ? t("card.video") : t("card.article")}
+                    </span>
+                  )}
                   {a.title}
                 </p>
                 {a.date && (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCreatorArticleBySlugAsync, getCreatorArticlesAsync } from "@/lib/data";
+import { getCreatorArticleBySlugAsync, getCreatorArticlesAsync, getCreatorVideosAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
 import ActionBar from "@/components/ActionBar";
@@ -70,7 +70,7 @@ export default async function ArticlePage({ params }: Props) {
 
   // 推荐：同分类优先，其次最新，排除当前文章
   const allArticles = await getCreatorArticlesAsync();
-  const recommended: RecommendItem[] = allArticles
+  const relatedArticles: RecommendItem[] = allArticles
     .filter((a) => a.slug !== slug)
     .sort((a, b) => {
       const aSame = a.category === article.category ? 1 : 0;
@@ -78,13 +78,25 @@ export default async function ArticlePage({ params }: Props) {
       if (aSame !== bSame) return bSame - aSame;
       return (b.date ?? "").localeCompare(a.date ?? "");
     })
-    .slice(0, 5)
+    .slice(0, 3)
     .map((a) => ({
       href: `/works/articles/${a.slug}`,
       title: a.title,
       coverImage: a.coverImage,
       date: a.date,
+      type: "article" as const,
     }));
+  const recentVideos = await getCreatorVideosAsync();
+  const recommended: RecommendItem[] = [
+    ...relatedArticles,
+    ...recentVideos.slice(0, 2).map((v) => ({
+      href: `/videos/${v.id}`,
+      title: v.title,
+      coverImage: v.coverImage,
+      date: v.date,
+      type: "video" as const,
+    })),
+  ];
 
   const t = await getT();
 
@@ -185,7 +197,7 @@ export default async function ArticlePage({ params }: Props) {
           <aside className="hidden lg:block w-[240px] shrink-0">
             <div className="sticky top-24">
               <AuthorIntroCard />
-              <RecommendedArticles items={recommended} heading={t("articles.recommend")} searchHref="/works?type=article" />
+              <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
             </div>
           </aside>
         </div>
