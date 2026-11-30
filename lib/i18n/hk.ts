@@ -237,6 +237,8 @@ const hk: Record<string, string> = {
   "works.tabs.all": "全部",
   "works.tabs.video": "影片",
   "works.tabs.article": "文章",
+  "works.bilibili": "B站空間",
+  "works.kuaishou": "快手主頁",
   "works.search": "搜尋標題、描述或標籤...",
   "works.clearSearch": "清除搜尋",
   "works.noResults": "搵唔到符合嘅作品",
@@ -248,6 +250,13 @@ const hk: Record<string, string> = {
   "sidebar.all": "全部",
   "sidebar.searchPlaceholder": "搜尋推薦...",
   "sidebar.searchNoResults": "冇匹配嘅推薦",
+  "sidebar.author": "個人介紹",
+  "sidebar.authorMore": "睇更多",
+  "sidebar.contact": "聯絡方式",
+  "sidebar.qq": "QQ",
+  "sidebar.wechat": "微信",
+  "sidebar.whatsapp": "WhatsApp",
+  "sidebar.copied": "已複製",
 
   // 卡片
   "card.article": "文章",

@@ -30,6 +30,8 @@ export interface PlatformVideoPlayerProps {
   youtubeUrl?: string;
   /** 初始激活平台，默认优先 bilibili 再 youtube */
   defaultPlatform?: VideoPlatform;
+  /** 封面图（手机端 B站无法 iframe 嵌入时降级为封面卡片） */
+  coverImage?: string;
   /** 额外容器 className */
   className?: string;
 }
@@ -71,6 +73,7 @@ export default function PlatformVideoPlayer({
   bilibiliUrl = "",
   youtubeUrl = "",
   defaultPlatform,
+  coverImage = "",
   className = "",
 }: PlatformVideoPlayerProps) {
   const parsedBili = useMemo<ParsedVideo | null>(() => {

@@ -6,6 +6,7 @@ import MdxContent from "@/components/MdxContent";
 import EngagementBar from "@/components/EngagementBar";
 import ActionBar from "@/components/ActionBar";
 import RecommendedArticles, { type RecommendItem } from "@/components/RecommendedArticles";
+import AuthorIntroCard from "@/components/AuthorIntroCard";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { extractMarkdownImageUrls, getImageDims } from "@/lib/imageMeta";
@@ -183,6 +184,7 @@ export default async function ArticlePage({ params }: Props) {
           {/* 右侧推荐栏 */}
           <aside className="hidden lg:block w-[240px] shrink-0">
             <div className="sticky top-24">
+              <AuthorIntroCard />
               <RecommendedArticles items={recommended} heading={t("articles.recommend")} searchHref="/works?type=article" />
             </div>
           </aside>

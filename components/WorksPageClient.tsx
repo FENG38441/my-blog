@@ -4,7 +4,11 @@ import { useMemo, useState } from "react";
 import type { Article, Video, WorkItem } from "@/lib/data";
 import WorksVideoCard from "./WorksVideoCard";
 import ArticleCard from "./ArticleCard";
+import { BrandIcon } from "./BrandIcon";
 import { useI18n } from "@/components/LanguageProvider";
+
+const BILIBILI_SPACE_URL = "https://space.bilibili.com/633007744";
+const KUAISHOU_PROFILE_URL = "https://www.kuaishou.com/profile/3xu5dpk5yyt3ska";
 
 interface Props {
   works: WorkItem[];
@@ -127,6 +131,28 @@ export default function WorksPageClient({
               {t.label}
             </button>
           ))}
+
+          {/* B站空间入口（紧跟标签组） */}
+          <a
+            href={BILIBILI_SPACE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-md text-sm font-medium min-h-[40px] bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-[#00A1D6] hover:text-[#00A1D6] transition-colors"
+          >
+            <BrandIcon name="SiBilibili" size={16} />
+            {t("works.bilibili")}
+          </a>
+
+          {/* 快手个人页入口 */}
+          <a
+            href={KUAISHOU_PROFILE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-md text-sm font-medium min-h-[40px] bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-[#FF4906] hover:text-[#FF4906] transition-colors"
+          >
+            <BrandIcon name="SiKuaishou" size={16} />
+            {t("works.kuaishou")}
+          </a>
         </div>
       </div>
 

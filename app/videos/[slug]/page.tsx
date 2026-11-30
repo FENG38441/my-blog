@@ -5,6 +5,7 @@ import SmartVideoPlayer from "@/components/SmartVideoPlayer";
 import EngagementBar from "@/components/EngagementBar";
 import ActionBar from "@/components/ActionBar";
 import RecommendedArticles, { type RecommendItem } from "@/components/RecommendedArticles";
+import AuthorIntroCard from "@/components/AuthorIntroCard";
 import { getVideoByIdAsync, getRelatedVideosAsync } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
@@ -95,6 +96,7 @@ export default async function VideoDetailPage({
           {/* 右侧推荐影片栏 */}
           <aside className="hidden lg:block w-[240px] shrink-0">
             <div className="sticky top-24">
+              <AuthorIntroCard />
               <RecommendedArticles items={recommended} heading={t("video.recommend")} searchHref="/works?type=video" />
             </div>
           </aside>

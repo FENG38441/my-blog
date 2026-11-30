@@ -237,6 +237,8 @@ const zh: Record<string, string> = {
   "works.tabs.all": "全部",
   "works.tabs.video": "视频",
   "works.tabs.article": "文章",
+  "works.bilibili": "B站空间",
+  "works.kuaishou": "快手主页",
   "works.search": "搜索标题、描述或标签...",
   "works.clearSearch": "清除搜索",
   "works.noResults": "没有找到匹配的作品",
@@ -248,6 +250,13 @@ const zh: Record<string, string> = {
   "sidebar.all": "全部",
   "sidebar.searchPlaceholder": "搜索推荐...",
   "sidebar.searchNoResults": "没有匹配的推荐",
+  "sidebar.author": "个人介绍",
+  "sidebar.authorMore": "查看更多",
+  "sidebar.contact": "联系方式",
+  "sidebar.qq": "QQ",
+  "sidebar.wechat": "微信",
+  "sidebar.whatsapp": "WhatsApp",
+  "sidebar.copied": "已复制",
 
   // 卡片
   "card.article": "文章",
