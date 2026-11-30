@@ -80,7 +80,7 @@ export default async function AuthorIntroCard({ description }: Props) {
       />
 
       <Link
-        href="/about"
+        href="/messages"
         className="mt-3 block text-center text-[11px] text-primary hover:underline"
       >
         {t("sidebar.authorMore")} →
