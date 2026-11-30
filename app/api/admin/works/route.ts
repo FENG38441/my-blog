@@ -76,7 +76,8 @@ export async function POST(req: NextRequest) {
   const allowedKeys = [
     "title", "description", "coverImage", "videoUrl", "duration",
     "content", "category", "subCategory", "tags",
-    "bilibiliUrl", "youtubeUrl", "aspectRatio", "slug", "status",
+    "bilibiliUrl", "youtubeUrl", "aspectRatio", "bilibiliAid", "bilibiliCid",
+    "slug", "status",
   ];
   const work: Record<string, unknown> = { type, title: title.trim() };
   for (const key of allowedKeys) {

@@ -33,6 +33,10 @@ export interface PlatformVideoPlayerProps {
   defaultPlatform?: VideoPlatform;
   /** 封面图（手机端 B站无法 iframe 嵌入时降级为封面卡片） */
   coverImage?: string;
+  /** B站 aid（已持久化时直接传入，免 preview 请求） */
+  bilibiliAid?: number;
+  /** B站 cid */
+  bilibiliCid?: number;
   /** 额外容器 className */
   className?: string;
 }
@@ -75,6 +79,8 @@ export default function PlatformVideoPlayer({
   youtubeUrl = "",
   defaultPlatform,
   coverImage = "",
+  bilibiliAid,
+  bilibiliCid,
   className = "",
 }: PlatformVideoPlayerProps) {
   const parsedBili = useMemo<ParsedVideo | null>(() => {
@@ -143,11 +149,20 @@ export default function PlatformVideoPlayer({
     aid?: number;
     cid?: number;
     isStory?: boolean;
-  } | null>(null);
+  } | null>(
+    bilibiliAid != null && bilibiliCid != null
+      ? { aid: bilibiliAid, cid: bilibiliCid }
+      : null
+  );
 
   useEffect(() => {
     if (!parsedBili) {
       setBiliMeta(null);
+      return;
+    }
+    // 已持久化 aid+cid → 直接用，跳过 preview 请求（老数据无 aid/cid 才兜底请求）
+    if (bilibiliAid != null && bilibiliCid != null) {
+      setBiliMeta({ aid: bilibiliAid, cid: bilibiliCid });
       return;
     }
     let cancelled = false;
@@ -171,7 +186,7 @@ export default function PlatformVideoPlayer({
     return () => {
       cancelled = true;
     };
-  }, [bilibiliUrl, parsedBili]);
+  }, [bilibiliUrl, parsedBili, bilibiliAid, bilibiliCid]);
 
   const finalEmbedSrc = useMemo(() => {
     if (!current) return "";

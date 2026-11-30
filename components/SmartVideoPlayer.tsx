@@ -67,6 +67,8 @@ export default function SmartVideoPlayer({ video }: Props) {
         bilibiliUrl={bili}
         youtubeUrl={yt}
         coverImage={video.coverImage}
+        bilibiliAid={video.bilibiliAid}
+        bilibiliCid={video.bilibiliCid}
       />
     );
   }

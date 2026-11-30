@@ -17,6 +17,8 @@ interface AdminWork {
   videoUrl?: string;
   bilibiliUrl?: string;
   youtubeUrl?: string;
+  bilibiliAid?: number;
+  bilibiliCid?: number;
   duration?: string;
   content?: string;
   category?: string;
@@ -452,6 +454,8 @@ function EditModal({
           if (!next.title && meta.title) next.title = meta.title;
           if (!next.coverImage && meta.coverImage) next.coverImage = meta.coverImage;
           if (!next.duration && meta.duration) next.duration = meta.duration;
+          if (meta.aid != null) next.bilibiliAid = meta.aid;
+          if (meta.cid != null) next.bilibiliCid = meta.cid;
           return next;
         });
       } finally {
@@ -781,6 +785,8 @@ function CreateModal({
           if (!next.title && meta.title) next.title = meta.title;
           if (!next.coverImage && meta.coverImage) next.coverImage = meta.coverImage;
           if (!next.duration && meta.duration) next.duration = meta.duration;
+          if (meta.aid != null) next.bilibiliAid = meta.aid;
+          if (meta.cid != null) next.bilibiliCid = meta.cid;
           return next;
         });
       } finally {

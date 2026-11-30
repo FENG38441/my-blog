@@ -71,6 +71,10 @@ export interface WorkRow {
   youtube_url?: string | null;
   /** 视频比例（可选："16:9" / "9:16"） */
   aspect_ratio?: string | null;
+  /** B站 aid（外链播放器需要，D1 未 ALTER 时不存在） */
+  bilibili_aid?: string | null;
+  /** B站 cid（同上） */
+  bilibili_cid?: string | null;
   duration: string;
   content: string;
   category: string;
@@ -94,6 +98,8 @@ export function rowToVideo(r: WorkRow): Video {
     bilibiliUrl: r.bilibili_url?.trim() || undefined,
     youtubeUrl: r.youtube_url?.trim() || undefined,
     aspectRatio: ar === "16:9" || ar === "9:16" ? ar : undefined,
+    bilibiliAid: r.bilibili_aid ? Number(r.bilibili_aid) : undefined,
+    bilibiliCid: r.bilibili_cid ? Number(r.bilibili_cid) : undefined,
     duration: r.duration ?? "",
     date: r.created_at?.slice(0, 10) ?? "",
     tags: parseTags(r.tags_json),

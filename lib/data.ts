@@ -15,6 +15,10 @@ export interface Video {
   youtubeUrl?: string;
   /** 视频比例；未填时默认 16:9 */
   aspectRatio?: "16:9" | "9:16";
+  /** B站 aid（外链播放器需要；已持久化时前台免 preview 请求） */
+  bilibiliAid?: number;
+  /** B站 cid */
+  bilibiliCid?: number;
   duration: string;
   date: string;
   tags?: string[];
@@ -93,6 +97,8 @@ async function ensureWorksTable(): Promise<void> {
         ["bilibili_url", "TEXT DEFAULT ''"],
         ["youtube_url", "TEXT DEFAULT ''"],
         ["aspect_ratio", "TEXT DEFAULT ''"],
+        ["bilibili_aid", "TEXT DEFAULT ''"],
+        ["bilibili_cid", "TEXT DEFAULT ''"],
       ] as const) {
         try {
           await db
@@ -256,8 +262,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
     const v = data as Video;
     await db
       .prepare(
-        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,bilibili_url,youtube_url,aspect_ratio,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
-         VALUES (?1,?2,?3,NULL,?4,?5,?6,?7,?8,?9,?10,'',?11,?12,?13,?14,?15,?16,?17)`
+        `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,bilibili_url,youtube_url,aspect_ratio,bilibili_aid,bilibili_cid,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
+         VALUES (?1,?2,?3,NULL,?4,?5,?6,?7,?8,?9,?10,?11,?12,'',?13,?14,?15,?16,?17,?18,?19)`
       )
       .bind(
         v.id,
@@ -269,6 +275,8 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
         v.bilibiliUrl ?? "",
         v.youtubeUrl ?? "",
         v.aspectRatio ?? "",
+        v.bilibiliAid != null ? String(v.bilibiliAid) : "",
+        v.bilibiliCid != null ? String(v.bilibiliCid) : "",
         v.duration ?? "",
         v.category ?? "",
         v.subCategory ?? "",
@@ -378,6 +386,8 @@ async function updateUserWorkD1(id: string, partial: Partial<Video & Article>) {
     bilibili_url: "bilibiliUrl",
     youtube_url: "youtubeUrl",
     aspect_ratio: "aspectRatio",
+    bilibili_aid: "bilibiliAid",
+    bilibili_cid: "bilibiliCid",
     duration: "duration",
     content: "content",
     category: "category",
