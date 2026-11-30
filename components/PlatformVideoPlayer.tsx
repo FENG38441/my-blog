@@ -19,6 +19,7 @@
  */
 
 import { useMemo, useState, useCallback, useEffect } from "react";
+import Image from "next/image";
 import { parseBilibili, parseYouTube } from "@/lib/video-parser";
 
 export type VideoPlatform = "bilibili" | "youtube";
@@ -112,6 +113,17 @@ export default function PlatformVideoPlayer({
 
   const [platform, setPlatform] = useState<VideoPlatform>(initialPlatform);
 
+  // 手机端检测：B站 mbplayer.html 硬编码 Referer 白名单（*.bilibili.com、*.baidu.com 等），
+  // 我们的域名 bfbrion.top 不在里面 → 手机端 B站 iframe 永远黑屏，必须降级为封面卡片 + 跳转。
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const uaMobile = /Mobi|Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    );
+    const mmMobile = window.matchMedia?.("(max-width: 767px)").matches ?? false;
+    setIsMobile(uaMobile || mmMobile);
+  }, []);
+
   const ensurePlatform = useCallback(
     (next: VideoPlatform) => {
       if (available.some((p) => p.platform === next)) setPlatform(next);
@@ -195,6 +207,9 @@ export default function PlatformVideoPlayer({
   // B站横版视频需要 aid/cid 才能播放，检测期间先显示加载态，避免无 aid/cid 的 iframe 黑屏
   const isBiliLoading = current?.platform === "bilibili" && biliMeta === null;
 
+  // 核心判定：当前是 B站 + 手机端 → 必须降级（B站 mbplayer.html Referer 白名单不含本站域名）
+  const isMobileBili = current?.platform === "bilibili" && isMobile;
+
   return (
     <div className={`w-full ${className}`}>
       {/* Tab 切换 */}
@@ -240,7 +255,49 @@ export default function PlatformVideoPlayer({
       {/* 16:9 固定容器 */}
       <div className="relative w-full overflow-hidden rounded-xl bg-black shadow-sm" style={{ paddingBottom: "56.25%" }}>
         {current ? (
-          isBiliLoading ? (
+          isMobileBili ? (
+            /* 手机端 B站降级：封面卡片 + 跳转按钮（B站 mbplayer.html 白名单不含本站域名） */
+            coverImage ? (
+              <a
+                href={current.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="absolute inset-0 group"
+              >
+                <Image
+                  src={coverImage}
+                  alt="视频封面"
+                  fill
+                  sizes="(max-width: 767px) 100vw, (max-width: 1024px) 600px, 800px"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  unoptimized
+                />
+                {/* 半透明遮罩 + 播放图标 + 提示文字 */}
+                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors flex flex-col items-center justify-center gap-3">
+                  <span className="w-14 h-14 rounded-full bg-white/90 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="#00A1D6">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </span>
+                  <span className="text-white text-sm font-medium drop-shadow">
+                    点击前往 B 站观看
+                  </span>
+                </div>
+              </a>
+            ) : (
+              <a
+                href={current.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/80 bg-gradient-to-br from-gray-900 to-gray-800"
+              >
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="#00A1D6">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span className="text-sm">点击前往 B 站观看</span>
+              </a>
+            )
+          ) : isBiliLoading ? (
             /* B站横版视频：等待 aid/cid 返回，避免无 aid/cid 的 iframe 黑屏 */
             <div className="absolute inset-0 flex items-center justify-center gap-2 text-gray-400 text-sm">
               <span className="inline-block w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
