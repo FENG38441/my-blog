@@ -193,11 +193,7 @@ export default async function ArticlePage({ params }: Props) {
             </div>
           )}
 
-          {/* 互动区：浏览/点赞/评论，紧跟封面与摘要，避免正文空缺时整段留白 */}
-          <div className="mt-5 sm:mt-6">
-            <EngagementBar workId={article.id} />
-          </div>
-
+          {/* 互动区移到正文之后 */}
           <div className="mt-6 sm:mt-8">
             {(article.tags ?? []).length > 0 && (
               <div className="flex flex-wrap gap-2 mb-6 sm:mb-8">
@@ -225,6 +221,11 @@ export default async function ArticlePage({ params }: Props) {
                 </p>
               </div>
             )}
+          </div>
+
+          {/* 互动区：浏览/点赞/评论 — 正文之后 */}
+          <div className="mt-5 sm:mt-6">
+            <EngagementBar workId={article.id} />
           </div>
         </div>
 

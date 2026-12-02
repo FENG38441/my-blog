@@ -100,13 +100,12 @@ export default async function VideoDetailPage({
                 {t("video.publishDate", { date: video.date })}
               </p>
             </div>
-          </div>
 
-          {/* 评论区在主内容列最下面 */}
-          <div className="mt-5 sm:mt-6">
-            <EngagementBar workId={video.id} />
+            {/* 评论区在主内容列最下面 */}
+            <div className="mt-5 sm:mt-6">
+              <EngagementBar workId={video.id} />
+            </div>
           </div>
-        </div>
 
         {/* 右侧推荐影片栏 */}
         <aside className="hidden lg:block w-[240px] shrink-0 self-start h-fit">
