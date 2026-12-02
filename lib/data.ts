@@ -32,7 +32,7 @@ export interface Article {
   id: string;
   slug: string;
   title: string;
-  summary?: string;
+  description: string;
   coverImage: string;
   category: string;
   subCategory: string;
@@ -292,13 +292,14 @@ async function saveUserWorkD1(type: WorkType, data: Video | Article) {
     await db
       .prepare(
         `INSERT INTO works (id,type,title,slug,description,cover_image,video_url,bilibili_url,youtube_url,aspect_ratio,duration,content,category,sub_category,tags_json,owner_id,status,created_at,updated_at)
-         VALUES (?1,?2,?3,?4,'',?5,'','','','','',?6,?7,?8,?9,?10,?11,?12,?13)`
+         VALUES (?1,?2,?3,?4,?5,?6,'','','','','',?7,?8,?9,?10,?11,?12,?13,?14)`
       )
       .bind(
         a.id,
         "article",
         a.title,
         a.slug || null,
+        a.description ?? "",
         a.coverImage ?? "",
         a.content ?? "",
         a.category ?? "",

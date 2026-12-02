@@ -42,9 +42,9 @@ export default function ArticleCard({ article, priority = false }: Props) {
         <h2 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 group-hover:text-primary transition-colors">
           {article.title}
         </h2>
-        {article.summary && (
+        {article.description && (
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 line-clamp-2">
-            {article.summary}
+            {article.description}
           </p>
         )}
         {(article.tags ?? []).length > 0 && (

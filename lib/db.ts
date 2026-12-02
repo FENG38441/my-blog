@@ -116,7 +116,7 @@ export function rowToArticle(r: WorkRow): Article {
     id: r.id,
     slug: r.slug ?? "",
     title: r.title,
-    summary: undefined,
+    description: r.description ?? "",
     coverImage: r.cover_image ?? "",
     category: r.category ?? "",
     subCategory: r.sub_category ?? "",

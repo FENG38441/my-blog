@@ -54,12 +54,42 @@ export async function GET(
     }
   }
 
-  // 站长白名单 display_name 命中 → 构造虚拟返回
+  // 站长白名单 display_name 命中 → 尝试查真实 users 表
   if (!row && isOwner) {
     const ownerLogin = ownerUsernames.values().next().value || "owner";
+
+    // 查 users 表里这个 login 的真实资料（有头像/bio 更好看）
+    try {
+      const { storage } = await import("@/lib/db");
+      if (storage.useD1) {
+        const rows = (
+          await storage.db!
+            .prepare(
+              "SELECT username, display_name, bio, avatar, gender, region FROM users WHERE LOWER(username) = ?1"
+            )
+            .bind(ownerLogin.toLowerCase())
+            .all<any>()
+        ).results;
+        const real = rows[0];
+        if (real) {
+          return NextResponse.json({
+            login: real.username,
+            displayName: real.display_name || query,
+            bio: real.bio || "",
+            avatar: real.avatar || "",
+            gender: real.gender || "",
+            region: real.region || "",
+            isOwner: true,
+          });
+        }
+      }
+    } catch {
+      // ignore — 回退到虚拟资料
+    }
+
     return NextResponse.json({
       login: ownerLogin,
-      displayName: query, // 用 URL 里的显示名（站长白名单里的那个）
+      displayName: query,
       bio: "",
       avatar: "",
       gender: "",

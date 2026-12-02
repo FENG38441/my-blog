@@ -239,6 +239,12 @@ export default function PublishForm() {
         </>
       ) : (
         <>
+          <Field
+            label={t("publish.descLabel")}
+            value={form.description}
+            onChange={(v) => set("description", v)}
+            textarea
+          />
           <div>
             <label className="block text-sm text-gray-600 dark:text-gray-400 mb-1">
               {t("publish.contentLabel")}

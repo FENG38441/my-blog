@@ -39,7 +39,6 @@ export default function WorksPageClient({
       const haystack = [
         "title" in w ? w.title : "",
         "description" in w ? w.description : "",
-        "summary" in w ? w.summary || "" : "",
         ...(w.tags ?? []),
       ]
         .join(" ")

@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getT();
   const article = await getCreatorArticleBySlugAsync(slug);
   if (!article) return { title: t("articles.notFound") };
-  const plainText = (article.summary || article.content || "")
+  const plainText = (article.description || article.content || "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/[#*`\-\n]/g, " ")
     .trim();
@@ -63,6 +63,8 @@ export default async function ArticlePage({ params }: Props) {
   const coverSrc =
     article.content.match(FIRST_IMAGE_RE)?.[1] || article.coverImage;
   const bodySource = article.content.replace(FIRST_IMAGE_RE, "");
+  const hasCover = !!(coverSrc && coverSrc.trim());
+  const hasBody = !!(bodySource && bodySource.trim());
 
   // SSR 预探测正文图片真实尺寸，供 MdxContent 给 <img> 注入 width/height
   const imageDims = await getImageDims(extractMarkdownImageUrls(bodySource));
@@ -162,16 +164,38 @@ export default async function ArticlePage({ params }: Props) {
             {article.title}
           </h1>
 
-          <div className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gray-100">
-            <Image
-              src={coverSrc}
-              alt={article.title}
-              fill
-              unoptimized
-              className="w-full h-full object-cover"
-              sizes="(max-width: 896px) 100vw, 896px"
-              priority
-            />
+          {/* 封面图 / 占位横幅 */}
+          {hasCover ? (
+            <div className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gray-100">
+              <Image
+                src={coverSrc}
+                alt={article.title}
+                fill
+                unoptimized
+                className="w-full h-full object-cover"
+                sizes="(max-width: 896px) 100vw, 896px"
+                priority
+              />
+            </div>
+          ) : (
+            <div className="relative aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 dark:from-indigo-600 dark:via-purple-600 dark:to-pink-600 flex items-center justify-center px-6">
+              <div className="absolute inset-0 bg-black/10 dark:bg-black/20" />
+              <h2 className="relative z-10 text-white text-xl sm:text-3xl md:text-4xl font-bold text-center leading-snug drop-shadow-lg max-w-3xl">
+                {article.title}
+              </h2>
+            </div>
+          )}
+
+          {/* 摘要 */}
+          {article.description && (
+            <div className="mt-5 sm:mt-6 p-4 sm:p-5 rounded-lg bg-gray-50 dark:bg-gray-800/60 border-l-4 border-primary text-gray-700 dark:text-gray-300 text-sm sm:text-base leading-relaxed">
+              {article.description}
+            </div>
+          )}
+
+          {/* 互动区：浏览/点赞/评论，紧跟封面与摘要，避免正文空缺时整段留白 */}
+          <div className="mt-5 sm:mt-6">
+            <EngagementBar workId={article.id} />
           </div>
 
           <div className="mt-6 sm:mt-8">
@@ -187,7 +211,20 @@ export default async function ArticlePage({ params }: Props) {
                 ))}
               </div>
             )}
-            <MdxContent source={bodySource} dims={imageDims} />
+            {hasBody ? (
+              <MdxContent source={bodySource} dims={imageDims} />
+            ) : (
+              <div className="py-12 sm:py-16 text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
+                  <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                  </svg>
+                </div>
+                <p className="text-gray-500 dark:text-gray-400 text-sm sm:text-base">
+                  {t("article.emptyBody") || "正文即将更新，请耐心等待~"}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -199,16 +236,13 @@ export default async function ArticlePage({ params }: Props) {
           </div>
         </aside>
       </div>
-
-      {/* 评论区独占整行，不受右侧栏挤压 */}
-      <EngagementBar workId={article.id} />
       </div>
     </article>
   );
 }
 
-function plainTextDesc(a: { summary?: string; content?: string }) {
-  return (a.summary || a.content || "")
+function plainTextDesc(a: { description?: string; content?: string }) {
+  return ((a as Record<string, unknown>).description as string || a.content || "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/[#*`\-\n]/g, " ")
     .trim()

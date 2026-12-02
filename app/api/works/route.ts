@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
       id,
       slug,
       title: data.title,
+      description: data.description,
       coverImage: data.coverImage || `https://picsum.photos/seed/${id}/600/338`,
       category: "文章",
       subCategory: "",

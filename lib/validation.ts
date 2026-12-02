@@ -32,6 +32,7 @@ const videoSchema = z.object({
 const articleSchema = z.object({
   type: z.literal("article"),
   title: z.string().min(1, "标题不能为空").max(200, "标题最长 200 字符"),
+  description: z.string().max(1000, "描述最长 1000 字符").optional().default(""),
   coverImage: z.string().max(500, "封面图 URL 过长").optional().default(""),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "日期格式错误"),
   content: z.string().min(1, "内容不能为空").max(200_000, "内容最长 200KB"),
