@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/users/[username] —— 公开用户资料（无需登录）
+ * 同时接受 username（技术标识）和 display_name（显示名，如「精神小伙」）查询。
  * 返回 login / displayName / bio / avatar / isOwner。
  * isOwner 用于前端决定是否展示「发私信」按钮（仅站长主页展示）。
  */
@@ -15,32 +16,76 @@ export async function GET(
   { params }: { params: Promise<{ username: string }> }
 ) {
   const { username } = await params;
-  const login = (username || "").trim();
-  if (!login) {
+  const query = (username || "").trim();
+  if (!query) {
     return NextResponse.json({ error: "MISSING_USERNAME" }, { status: 400 });
   }
 
-  const isOwner = getOwnerUsernames().has(login);
+  const ownerUsernames = getOwnerUsernames();
+  // 站长白名单：既匹配 login 也匹配显示名（如 dataspac 白名单 + 「精神小伙」显示名）
+  const isOwner = ownerUsernames.has(query) || getOwnerDisplayNames().has(query);
 
   let row: Awaited<ReturnType<typeof getUserByUsername>> = null;
+
+  // 1) 先按 username 技术标识查
   try {
-    row = await getUserByUsername(login);
+    row = await getUserByUsername(query);
   } catch {
     // D1 不可用时仅返回白名单身份
   }
 
-  // 既不是注册用户也不是站长白名单 → 不存在
+  // 2) 没命中 → 按 display_name 查一次（D1 环境）
   if (!row && !isOwner) {
+    try {
+      const { storage } = await import("@/lib/db");
+      if (storage.useD1) {
+        const rows = (
+          await storage.db!
+            .prepare(
+              "SELECT username, display_name, bio, avatar, gender, region FROM users WHERE display_name = ?1"
+            )
+            .bind(query)
+            .all<any>()
+        ).results;
+        row = rows[0] ?? null;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // 站长白名单 display_name 命中 → 构造虚拟返回
+  if (!row && isOwner) {
+    const ownerLogin = ownerUsernames.values().next().value || "owner";
+    return NextResponse.json({
+      login: ownerLogin,
+      displayName: query, // 用 URL 里的显示名（站长白名单里的那个）
+      bio: "",
+      avatar: "",
+      gender: "",
+      region: "",
+      isOwner: true,
+    });
+  }
+
+  // 既不是注册用户也不是站长白名单 → 不存在
+  if (!row) {
     return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
   }
 
   return NextResponse.json({
-    login,
-    displayName: row?.display_name || login,
-    bio: row?.bio || "",
-    avatar: row?.avatar || "",
-    gender: row?.gender || "",
-    region: row?.region || "",
+    login: row.username,
+    displayName: row.display_name || row.username,
+    bio: row.bio || "",
+    avatar: row.avatar || "",
+    gender: row.gender || "",
+    region: row.region || "",
     isOwner,
   });
+}
+
+/** 站长显示名白名单（独立于 login 白名单） */
+function getOwnerDisplayNames(): Set<string> {
+  // 与 getOwnerUsernames 配套 —— 站长的 display_name 也能命中公共主页
+  return new Set(["精神小伙"]);
 }
