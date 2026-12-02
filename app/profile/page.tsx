@@ -12,6 +12,10 @@ interface MeFull {
   createdAt: string;
   email: string;
   creator: boolean;
+  bio?: string;
+  gender?: string;
+  region?: string;
+  avatar?: string;
 }
 
 export default function ProfilePage() {
@@ -19,6 +23,10 @@ export default function ProfilePage() {
   const [data, setData] = useState<MeFull | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [bioDraft, setBioDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState("");
 
   useEffect(() => {
     fetch("/api/me/full")
@@ -96,6 +104,80 @@ export default function ProfilePage() {
             />
           )}
         </div>
+      </div>
+
+      {/* 个人简介（可编辑） */}
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
+        <div className="flex items-center justify-between mb-3 sm:mb-4">
+          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+            个人简介
+          </h2>
+          {!editing && (
+            <button
+              onClick={() => { setBioDraft(data.bio || ""); setEditing(true); setSaveMsg(""); }}
+              className="text-xs text-primary hover:underline"
+            >
+              编辑
+            </button>
+          )}
+        </div>
+
+        {!editing ? (
+          <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+            {data.bio && data.bio.trim() ? data.bio : <span className="text-gray-400 dark:text-gray-500">暂无简介，点击右侧「编辑」添加</span>}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <textarea
+              value={bioDraft}
+              onChange={(e) => setBioDraft(e.target.value.slice(0, 200))}
+              rows={4}
+              placeholder="介绍一下自己吧... (最多 200 字)"
+              className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-gray-400">{bioDraft.length}/200</span>
+              <div className="flex items-center gap-2">
+                {saveMsg && <span className="text-xs text-green-600">{saveMsg}</span>}
+                <button
+                  onClick={() => { setEditing(false); setSaveMsg(""); }}
+                  className="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
+                >
+                  取消
+                </button>
+                <button
+                  onClick={async () => {
+                    setSaving(true);
+                    setSaveMsg("");
+                    try {
+                      const r = await fetch("/api/me/profile", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ bio: bioDraft.trim() }),
+                      });
+                      if (r.ok) {
+                        setData({ ...data, bio: bioDraft.trim() });
+                        setSaveMsg("已保存");
+                        setTimeout(() => setEditing(false), 800);
+                      } else {
+                        const j = await r.json().catch(() => ({}));
+                        setSaveMsg(j.error || "保存失败");
+                      }
+                    } catch {
+                      setSaveMsg("网络错误");
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                  disabled={saving}
+                  className="px-3 py-1.5 text-xs font-medium text-white bg-primary rounded-md hover:opacity-90 disabled:opacity-50"
+                >
+                  {saving ? "保存中..." : "保存"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 我的主页入口 */}

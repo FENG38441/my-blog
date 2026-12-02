@@ -55,7 +55,17 @@ export default function Avatar({
   const initial = (fallback || "?").slice(0, 1).toUpperCase();
   const key = paletteKey || alt || fallback || "?";
   const gradient = useMemo(() => gradientFromKey(key), [key]);
-  const clickable = !!onClick;
+  // 只要有 src（真实图片）就自动支持点看原图；fallback 渐变无图可看
+  const autoClickable = !!(src && !broken);
+  const clickable = !!onClick || autoClickable;
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    } else if (src && !broken) {
+      window.open(src, "_blank", "noopener,noreferrer");
+    }
+  };
+  const autoTitle = autoClickable ? "查看原图" : undefined;
 
   if (!src || broken) {
     return (
@@ -68,8 +78,8 @@ export default function Avatar({
           background: gradient,
         }}
         aria-label={alt || initial}
-        onClick={onClick}
-        title={title}
+        onClick={clickable ? handleClick : undefined}
+        title={title || autoTitle}
         role={clickable ? "button" : undefined}
       >
         {initial}
@@ -88,8 +98,8 @@ export default function Avatar({
       style={{ width: size, height: size }}
       onError={() => setBroken(true)}
       referrerPolicy="no-referrer"
-      onClick={onClick}
-      title={title}
+      onClick={clickable ? handleClick : undefined}
+      title={title || autoTitle}
     />
   );
 }
