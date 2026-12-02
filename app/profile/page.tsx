@@ -160,8 +160,15 @@ export default function ProfilePage() {
                         setSaveMsg("已保存");
                         setTimeout(() => setEditing(false), 800);
                       } else {
-                        const j = await r.json().catch(() => ({}));
-                        setSaveMsg(j.error || "保存失败");
+                        let errText = "";
+                        try { errText = await r.text(); } catch {}
+                        let errMsg = "保存失败";
+                        try {
+                          const j = JSON.parse(errText);
+                          if (j && j.error) errMsg = j.error;
+                        } catch {}
+                        setSaveMsg(`${errMsg} (${r.status})`);
+                        console.warn("[bio update]", r.status, errText);
                       }
                     } catch {
                       setSaveMsg("网络错误");

@@ -218,8 +218,15 @@ export default function PublicProfilePage() {
                           setBioMsg("已保存");
                           setTimeout(() => setEditingBio(false), 800);
                         } else {
-                          const j = await r.json().catch(() => ({}));
-                          setBioMsg(j.error || "保存失败");
+                          let errText = "";
+                          try { errText = await r.text(); } catch {}
+                          let errMsg = "保存失败";
+                          try {
+                            const j = JSON.parse(errText);
+                            if (j && j.error) errMsg = j.error;
+                          } catch {}
+                          setBioMsg(`${errMsg} (${r.status})`);
+                          console.warn("[bio update]", r.status, errText);
                         }
                       } catch { setBioMsg("网络错误"); }
                       finally { setSavingBio(false); }
