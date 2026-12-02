@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Avatar from "@/components/Avatar";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
 
@@ -418,23 +418,13 @@ export default function MessagesPage() {
 
 /** 对方头像：users 表有头像则显示真实头像（unoptimized 绕过优化器白名单），无则回退首字母圆形 */
 function PeerAvatar({ avatar, name, className }: { avatar: string; name: string; className: string }) {
-  if (avatar) {
-    return (
-      <Image
-        src={avatar}
-        alt={name}
-        width={40}
-        height={40}
-        unoptimized
-        referrerPolicy="no-referrer"
-        className={`${className} object-cover shrink-0`}
-      />
-    );
-  }
   return (
-    <span className={`${className} bg-gray-300 flex items-center justify-center font-bold text-white shrink-0`}>
-      {name.slice(0, 1).toUpperCase()}
-    </span>
+    <Avatar
+      src={avatar}
+      size={40}
+      fallback={name}
+      className={`${className} object-cover shrink-0 rounded-full`}
+    />
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import Avatar from "@/components/Avatar";
 import { useI18n } from "@/components/LanguageProvider";
 
 interface FollowerPublic {
@@ -102,12 +102,11 @@ export default function FollowerWall() {
                 className="block aspect-square rounded-lg overflow-hidden"
               >
                 {f.avatar ? (
-                  <Image
+                  <Avatar
                     src={f.avatar}
-                    alt={f.name || f.login}
-                    width={40}
-                    height={40}
-                    className="w-full h-full object-cover"
+                    size={40}
+                    fallback={f.name || f.login}
+                    className="w-full h-full rounded-none"
                   />
                 ) : (
                   <span

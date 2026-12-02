@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import Image from "next/image";
+import Avatar from "@/components/Avatar";
 import { getSession, isOwner } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getFollowInfoAsync, getFollowersListAsync, getFollowerAnalyticsAsync } from "@/lib/engagement";
@@ -75,13 +75,11 @@ export default async function FansAnalyticsPage() {
                   key={f.login}
                   className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 flex items-center gap-3"
                 >
-                  <Image
+                  <Avatar
                     src={f.avatar}
-                    alt={f.name || f.login}
-                    width={44}
-                    height={44}
-                    unoptimized
-                    className="rounded-full object-cover shrink-0 bg-gray-100"
+                    size={44}
+                    fallback={f.name || f.login}
+                    className="shrink-0 bg-gray-100"
                   />
                   <div className="min-w-0">
                     <div className="font-medium line-clamp-1">{f.name || f.login}</div>

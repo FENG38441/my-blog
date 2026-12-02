@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import Avatar from "@/components/Avatar";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
@@ -260,14 +261,11 @@ export default function Navbar() {
                 className="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors cursor-pointer"
               >
                 {visitor.avatar ? (
-                  <Image
+                  <Avatar
                     src={visitor.avatar}
-                    alt=""
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="w-7 h-7 rounded-full border border-gray-300"
-                    referrerPolicy="no-referrer"
+                    size={28}
+                    fallback={visitor.login}
+                    className="border border-gray-300"
                   />
                 ) : (
                   <span className="w-7 h-7 rounded-full bg-gray-300 flex items-center justify-center text-xs font-bold text-white">
@@ -288,14 +286,10 @@ export default function Navbar() {
                       className="flex items-center gap-3 px-4 pb-3 border-b cursor-pointer hover:bg-gray-50 transition-colors"
                     >
                       {visitor.avatar ? (
-                        <Image
+                        <Avatar
                           src={visitor.avatar}
-                          alt=""
-                          width={40}
-                          height={40}
-                          unoptimized
-                          className="w-10 h-10 rounded-full"
-                          referrerPolicy="no-referrer"
+                          size={40}
+                          fallback={visitor.login}
                         />
                       ) : (
                         <span className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-bold text-white">
@@ -612,14 +606,11 @@ export default function Navbar() {
                       className="flex items-center gap-3 px-4 py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 rounded-lg transition-colors cursor-pointer"
                     >
                       {visitor.avatar ? (
-                        <Image
+                        <Avatar
                           src={visitor.avatar}
-                          alt=""
-                          width={40}
-                          height={40}
-                          unoptimized
-                          className="w-10 h-10 rounded-full border border-gray-300"
-                          referrerPolicy="no-referrer"
+                          size={40}
+                          fallback={visitor.login}
+                          className="border border-gray-300"
                         />
                       ) : (
                         <span className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-bold text-white">

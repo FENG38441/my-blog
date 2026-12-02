@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import Avatar from "@/components/Avatar";
 import Link from "next/link";
 import { useI18n } from "@/components/LanguageProvider";
 export const runtime = "edge";
@@ -134,13 +134,11 @@ export default function AdminCommentsPage() {
             return (
               <div key={c.id} className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-5">
                 <div className="flex items-start gap-3">
-                  <Image
+                  <Avatar
                     src={c.avatar}
-                    alt={c.name}
-                    width={40}
-                    height={40}
-                    unoptimized
-                    className="rounded-full object-cover shrink-0 bg-gray-100"
+                    size={40}
+                    fallback={c.name}
+                    className="shrink-0 bg-gray-100"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2 mb-1">

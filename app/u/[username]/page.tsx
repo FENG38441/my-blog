@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Avatar from "@/components/Avatar";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 import WorksVideoCard from "@/components/WorksVideoCard";
@@ -119,14 +119,11 @@ export default function PublicProfilePage() {
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
         <div className="flex items-center gap-3 sm:gap-4">
           {profile.avatar ? (
-            <Image
+            <Avatar
               src={profile.avatar}
-              alt=""
-              width={72}
-              height={72}
-              unoptimized
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-gray-200 dark:border-gray-600 object-cover"
-              referrerPolicy="no-referrer"
+              size={80}
+              fallback={profile.displayName || profile.login}
+              className="w-16 h-16 sm:w-20 sm:h-20 border-2 border-gray-200 dark:border-gray-600"
             />
           ) : (
             <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary flex items-center justify-center text-2xl font-bold text-white">

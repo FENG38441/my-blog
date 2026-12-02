@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
+import MarkdownEditor from "@/components/MarkdownEditor";
 export const runtime = "edge";
 
 
@@ -530,7 +531,7 @@ function EditModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-      <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full max-h-[94vh] overflow-y-auto sm:max-w-3xl">
         <h3 className="text-lg font-bold mb-4">{t("adminWorks.editTitle")}</h3>
 
         <div className="space-y-3">
@@ -694,15 +695,27 @@ function EditModal({
           )}
 
           {work.type === "article" && (
-            <div>
-              <label className="block text-sm font-medium mb-1">Slug</label>
-              <input
-                type="text"
-                value={form.slug || ""}
-                onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
-              />
-            </div>
+            <>
+              <div>
+                <label className="block text-sm font-medium mb-1">Slug</label>
+                <input
+                  type="text"
+                  value={form.slug || ""}
+                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                  className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[44px] text-sm sm:text-base"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  正文内容 <span className="text-gray-400 text-xs font-normal">（Markdown，左侧编辑 / 右侧实时预览）</span>
+                </label>
+                <MarkdownEditor
+                  value={form.content || ""}
+                  onChange={(v) => setForm({ ...form, content: v })}
+                  minHeight={460}
+                />
+              </div>
+            </>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -799,7 +812,7 @@ function CreateModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-      <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 sm:rounded-lg rounded-t-xl p-5 sm:p-6 w-full max-h-[94vh] overflow-y-auto sm:max-w-3xl">
         <h3 className="text-lg font-bold mb-4">新建作品</h3>
 
         <div className="space-y-3">
@@ -882,18 +895,30 @@ function CreateModal({
             </div>
           )}
 
-          {/* 文章类型专属：slug */}
+          {/* 文章类型专属：slug + 正文 */}
           {!isVideo && (
-            <div>
-              <label className="block text-sm font-medium mb-1">Slug（URL 路径）</label>
-              <input
-                type="text"
-                placeholder="my-article"
-                value={(form.slug as string) || ""}
-                onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[40px] text-sm"
-              />
-            </div>
+            <>
+              <div>
+                <label className="block text-sm font-medium mb-1">Slug（URL 路径）</label>
+                <input
+                  type="text"
+                  placeholder="my-article"
+                  value={(form.slug as string) || ""}
+                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                  className="w-full border dark:border-gray-600 rounded px-3 py-2 dark:bg-gray-900 dark:text-gray-200 min-h-[40px] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  正文内容 <span className="text-gray-400 text-xs font-normal">（Markdown，左侧编辑 / 右侧实时预览）</span>
+                </label>
+                <MarkdownEditor
+                  value={(form.content as string) || ""}
+                  onChange={(v) => setForm({ ...form, content: v })}
+                  minHeight={460}
+                />
+              </div>
+            </>
           )}
 
           {/* 分类 */}
