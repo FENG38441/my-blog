@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCreatorArticleBySlugAsync, getCreatorArticlesAsync, getCreatorVideosAsync } from "@/lib/data";
 import MdxContent from "@/components/MdxContent";
@@ -138,6 +139,7 @@ export default async function ArticlePage({ params }: Props) {
           {/* 主内容列 */}
           <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
+            <Link href={`/u/${encodeURIComponent(author.name || "精神小伙")}`} className="flex items-center gap-2.5 group">
             {author.avatar && (
               <Image
                 src={
@@ -153,12 +155,13 @@ export default async function ArticlePage({ params }: Props) {
               />
             )}
             <div className="text-xs sm:text-sm text-gray-500">
-              <span className="font-medium text-gray-700 dark:text-gray-300">
+              <span className="font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary transition-colors">
                 {author.name}
               </span>
               <span className="mx-1.5">·</span>
               <span>{article.date}</span>
             </div>
+            </Link>
           </div>
           <h1 className="text-xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight">
             {article.title}

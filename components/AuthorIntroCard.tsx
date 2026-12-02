@@ -36,7 +36,7 @@ export default async function AuthorIntroCard({ description }: Props) {
         {t("sidebar.author")}
       </h3>
 
-      <Link href="/about" className="flex gap-3 group">
+      <Link href={`/u/${encodeURIComponent(author.name || "精神小伙")}`} className="flex gap-3 group">
         <Image
           src={
             author.avatar?.includes("googleusercontent.com")
