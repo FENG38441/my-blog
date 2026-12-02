@@ -55,6 +55,8 @@ export default function PublicProfilePage() {
       setLoading(false);
       return;
     }
+    // usePathname() 返回的路径段已经是 URL 编码的，需要 decodeURIComponent 解出真实字符
+    const decodedUsername = decodeURIComponent(username);
     let cancelled = false;
     setLoading(true);
     setWorksLoading(true);
@@ -62,13 +64,13 @@ export default function PublicProfilePage() {
     setProfile(null);
     setWorks([]);
     Promise.all([
-      fetch(`/api/users/${encodeURIComponent(username)}`)
+      fetch(`/api/users/${encodeURIComponent(decodedUsername)}`)
         .then((r) => (r.ok ? r.json() : r.status === 404 ? { __notFound: true } : null))
         .catch(() => null),
       fetch("/api/me")
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
-      fetch(`/api/users/${encodeURIComponent(username)}/works`)
+      fetch(`/api/users/${encodeURIComponent(decodedUsername)}/works`)
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
     ])
