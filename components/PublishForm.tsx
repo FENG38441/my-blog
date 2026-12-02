@@ -93,48 +93,6 @@ export default function PublishForm() {
     }
   };
 
-  // 在正文光标处插入 Markdown 图片语法
-  const insertImageMarkdown = (imageUrl: string) => {
-    const textarea = contentRef.current;
-    if (!textarea) return;
-    const start = textarea.selectionStart ?? 0;
-    const end = textarea.selectionEnd ?? 0;
-    const before = form.content.slice(0, start);
-    const after = form.content.slice(end);
-    const insert = `![图片](${imageUrl})`;
-    const newValue = `${before}${insert}${after}`;
-    set("content", newValue);
-    // 光标放到插入内容之后
-    requestAnimationFrame(() => {
-      const pos = start + insert.length;
-      textarea.focus();
-      textarea.setSelectionRange(pos, pos);
-    });
-  };
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImageUploading(true);
-    setError("");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error || t("publish.imageUploadFail"));
-        return;
-      }
-      insertImageMarkdown(data.url);
-    } catch {
-      setError(t("publish.imageUploadFailNet"));
-    } finally {
-      setImageUploading(false);
-      if (imageInputRef.current) imageInputRef.current.value = "";
-    }
-  };
-
   // 上传独立封面图（文章用）
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

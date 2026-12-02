@@ -26,6 +26,7 @@
     "rehype-highlight": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "simple-icons": "^16.27.1",
+    "turndown": "^7.2.5",
     "zod": "^4.4.3"
   },
   "devDependencies": {

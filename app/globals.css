@@ -275,6 +275,40 @@ body {
 .prose-mdx strong { font-weight: 700; }
 .prose-mdx em { font-style: italic; }
 
+/* 编辑器内的表格样式（contentEditable 插入） */
+.prose-mdx .editor-table {
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  width: 100%;
+  font-size: 0.95rem;
+}
+.prose-mdx .editor-table th,
+.prose-mdx .editor-table td {
+  border: 1px solid var(--tw-border, #d1d5db);
+  padding: 6px 12px;
+  text-align: left;
+}
+.prose-mdx .editor-table th {
+  background: var(--tw-bg-hover, #f3f4f6);
+  font-weight: 600;
+}
+/* 编辑器默认 placeholder 颜色 */
+.prose-mdx[contenteditable="true"]:empty::before {
+  content: attr(data-placeholder);
+  color: #9ca3af;
+  pointer-events: none;
+}
+/* 编辑器 focus outline */
+.prose-mdx:focus {
+  outline: none;
+}
+/* 编辑器内的 hr 更可见 */
+.prose-mdx hr {
+  border: none;
+  border-top: 1px solid var(--tw-border, #e5e7eb);
+  margin: 1rem 0;
+}
+
 @media (max-width: 640px) {
   .prose-mdx pre {
     padding: 0.75rem;
