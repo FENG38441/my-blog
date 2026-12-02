@@ -46,9 +46,9 @@ export default function RecommendedArticles({
   if (items.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-[#3B3B3B] bg-white dark:bg-[#1F1F1F] p-4">
+    <div className="rounded-xl border border-gray-200 dark:border-[#3B3B3B] bg-white dark:bg-[#1F1F1F] p-3">
       {/* 搜索框 */}
-      <div className="relative mb-3">
+      <div className="relative mb-2.5">
         <svg
           className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"
           fill="none"
@@ -80,7 +80,7 @@ export default function RecommendedArticles({
         )}
       </div>
 
-      <h3 className="text-sm font-bold text-gray-900 dark:text-[#F5F5F5] mb-3">
+      <h3 className="text-sm font-bold text-gray-900 dark:text-[#F5F5F5] mb-2.5">
         {heading}
       </h3>
 
@@ -89,14 +89,14 @@ export default function RecommendedArticles({
           {t("sidebar.searchNoResults")}
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filtered.map((a) => (
             <Link
               key={a.href}
               href={a.href}
-              className="flex gap-3 group"
+              className="flex gap-2 group"
             >
-              <div className="relative w-16 h-12 shrink-0 rounded-md overflow-hidden bg-gray-100 dark:bg-[#2C2C2C]">
+              <div className="relative w-[72px] h-[54px] shrink-0 rounded-md overflow-hidden bg-gray-100 dark:bg-[#2C2C2C]">
                 {a.coverImage && (
                   <Image
                     src={a.coverImage}
@@ -104,7 +104,7 @@ export default function RecommendedArticles({
                     fill
                     unoptimized
                     className="object-cover"
-                    sizes="64px"
+                    sizes="72px"
                   />
                 )}
               </div>

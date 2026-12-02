@@ -105,8 +105,8 @@ export default async function VideoDetailPage({
           </div>
 
           {/* 右侧推荐影片栏 */}
-          <aside className="hidden lg:block w-[240px] shrink-0">
-            <div className="sticky top-24">
+          <aside className="hidden lg:block w-[240px] shrink-0 self-start h-fit">
+            <div className="sticky top-24 flex flex-col gap-4">
               <AuthorIntroCard />
               <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
             </div>

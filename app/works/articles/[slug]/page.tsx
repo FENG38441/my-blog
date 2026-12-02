@@ -194,8 +194,8 @@ export default async function ArticlePage({ params }: Props) {
         </div>
 
           {/* 右侧推荐栏 */}
-          <aside className="hidden lg:block w-[240px] shrink-0">
-            <div className="sticky top-24">
+          <aside className="hidden lg:block w-[240px] shrink-0 self-start h-fit">
+            <div className="sticky top-24 flex flex-col gap-4">
               <AuthorIntroCard />
               <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
             </div>
