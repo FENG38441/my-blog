@@ -11,79 +11,86 @@ import { storage, type D1DatabaseLike } from "@/lib/db";
 import { getOwnerUsernames } from "@/lib/auth";
 import { YOUTUBE_CHANNEL_AVATAR } from "@/lib/site";
 
-/* ---------------- 建表（每 isolate 只跑一次） ---------------- */
+/* ---------------- 建表 & 补列（每次调用都做，幂等安全） ---------------- */
 
-let ensurePromise: Promise<void> | null = null;
+/** 从 PRAGMA table_info 结果中提取当前列名集合 */
+async function getExistingCols(db: D1DatabaseLike, table: string): Promise<Set<string>> {
+  const rows = (
+    await db.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>()
+  ).results;
+  return new Set(rows.map((r) => r.name));
+}
 
 export async function ensureAccountTables(): Promise<void> {
-  if (!ensurePromise) {
-    ensurePromise = (async () => {
-      const db = storage.db;
-      if (!db) return;
+  const db = storage.db;
+  if (!db) return;
+
+  // 1. 建表（仅首次）
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS users (
+        username      TEXT PRIMARY KEY COLLATE NOCASE,
+        email         TEXT COLLATE NOCASE,
+        display_name  TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        bio           TEXT DEFAULT '',
+        avatar        TEXT DEFAULT '',
+        created_at    TEXT NOT NULL,
+        updated_at    TEXT NOT NULL
+      )`
+    )
+    .run();
+
+  // 2. 用 PRAGMA 检查后精准补列（SQLite ALTER TABLE ADD COLUMN 不支持 UNIQUE 约束！）
+  const existing = await getExistingCols(db, "users");
+  const toAdd: Array<[string, string]> = [
+    ["avatar", "TEXT DEFAULT ''"],
+    ["email", "TEXT COLLATE NOCASE"],      // 注意：不带 UNIQUE
+    ["gender", "TEXT DEFAULT ''"],
+    ["region", "TEXT DEFAULT ''"],
+    ["email_verified", "INTEGER DEFAULT 0"],
+    ["display_name", "TEXT NOT NULL DEFAULT ''"],
+    ["password_hash", "TEXT NOT NULL DEFAULT ''"],
+    ["bio", "TEXT DEFAULT ''"],
+    ["created_at", "TEXT NOT NULL DEFAULT ''"],
+    ["updated_at", "TEXT NOT NULL DEFAULT ''"],
+  ];
+  for (const [col, def] of toAdd) {
+    if (!existing.has(col)) {
       await db
-        .prepare(
-          `CREATE TABLE IF NOT EXISTS users (
-            username      TEXT PRIMARY KEY COLLATE NOCASE,
-            email         TEXT UNIQUE COLLATE NOCASE,
-            display_name  TEXT NOT NULL,
-            password_hash TEXT NOT NULL,
-            bio           TEXT DEFAULT '',
-            avatar        TEXT DEFAULT '',
-            created_at    TEXT NOT NULL,
-            updated_at    TEXT NOT NULL
-          )`
-        )
+        .prepare(`ALTER TABLE users ADD COLUMN ${col} ${def}`)
         .run();
-      // 存量表补 email / avatar 列（已存在时报错忽略）
-      for (const col of [
-        ["avatar", "TEXT DEFAULT ''"],
-        ["email", "TEXT UNIQUE COLLATE NOCASE"],
-        ["gender", "TEXT DEFAULT ''"],
-        ["region", "TEXT DEFAULT ''"],
-        // 0=明确未验证，1=已验证，NULL=存量账号（按已验证兼容）
-        ["email_verified", "INTEGER DEFAULT 0"],
-      ] as const) {
-        try {
-          await db
-            .prepare(`ALTER TABLE users ADD COLUMN ${col[0]} ${col[1]}`)
-            .run();
-        } catch {
-          // 列已存在
-        }
-      }
-      await db
-        .prepare(
-          `CREATE TABLE IF NOT EXISTS dm_messages (
-            id         TEXT PRIMARY KEY,
-            sender     TEXT NOT NULL,
-            recipient  TEXT NOT NULL,
-            content    TEXT NOT NULL,
-            read_at    TEXT,
-            created_at TEXT NOT NULL
-          )`
-        )
-        .run();
-      await db
-        .prepare(
-          "CREATE INDEX IF NOT EXISTS idx_dm_sender ON dm_messages(sender, created_at DESC)"
-        )
-        .run();
-      await db
-        .prepare(
-          "CREATE INDEX IF NOT EXISTS idx_dm_recipient ON dm_messages(recipient, created_at DESC)"
-        )
-        .run();
-      await db
-        .prepare(
-          "CREATE INDEX IF NOT EXISTS idx_dm_unread ON dm_messages(recipient, read_at)"
-        )
-        .run();
-    })().catch((e) => {
-      ensurePromise = null;
-      throw e;
-    });
+    }
   }
-  return ensurePromise;
+
+  // 3. 私信表（与 users 表无关，但同属账户模块）
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS dm_messages (
+        id         TEXT PRIMARY KEY,
+        sender     TEXT NOT NULL,
+        recipient  TEXT NOT NULL,
+        content    TEXT NOT NULL,
+        read_at    TEXT,
+        created_at TEXT NOT NULL
+      )`
+    )
+    .run();
+  await db
+    .prepare(
+      "CREATE INDEX IF NOT EXISTS idx_dm_sender ON dm_messages(sender, created_at DESC)"
+    )
+    .run();
+  await db
+    .prepare(
+      "CREATE INDEX IF NOT EXISTS idx_dm_recipient ON dm_messages(recipient, created_at DESC)"
+    )
+    .run();
+  await db
+    .prepare(
+      "CREATE INDEX IF NOT EXISTS idx_dm_unread ON dm_messages(recipient, read_at)"
+    )
+    .run();
 }
 
 /* ---------------- 用户查询 ---------------- */
@@ -136,6 +143,7 @@ export function requireD1(): D1DatabaseLike {
 export async function getUserByUsername(
   username: string
 ): Promise<UserRow | null> {
+  await ensureAccountTables();
   const db = requireD1();
   const rows = (
     await db
@@ -203,6 +211,7 @@ export async function upsertOAuthUser(
   try {
     const db = storage.db;
     if (!db) return;
+    await ensureAccountTables();
     const now = new Date().toISOString();
     await db
       .prepare(
@@ -236,6 +245,7 @@ export async function listContacts(
   exclude: string,
   isOwner: boolean
 ): Promise<PublicUser[]> {
+  await ensureAccountTables();
   // 站长（创作者）：列出全体注册用户，便于回复粉丝
   if (isOwner) {
     const db = requireD1();
@@ -359,6 +369,7 @@ export async function updateUserProfile(
 export async function getUserByEmail(
   email: string
 ): Promise<UserRow | null> {
+  await ensureAccountTables();
   const db = requireD1();
   const rows = (
     await db
