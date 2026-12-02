@@ -83,7 +83,7 @@ export default async function AuthorIntroCard({ description }: Props) {
       />
 
       <Link
-        href={`/u/${encodeURIComponent(author.displayName || "精神小伙")}`}
+        href={`/u/${encodeURIComponent(author.name || "精神小伙")}`}
         className="mt-3 block text-center text-[11px] text-primary hover:underline"
       >
         {t("sidebar.authorMore")} →
