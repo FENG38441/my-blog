@@ -10,6 +10,8 @@ interface MarkdownEditorProps {
   onChange: (value: string) => void;
   placeholder?: string;
   minHeight?: number;
+  /** 可选：提供后工具栏出现「上传图片」按钮，上传成功自动插入 Markdown 图片语法 */
+  imageUploader?: (file: File) => Promise<string>;
 }
 
 /**
@@ -21,9 +23,12 @@ export default function MarkdownEditor({
   onChange,
   placeholder = "开始写正文…\n\n支持 Markdown 语法，右侧实时预览最终排版效果。",
   minHeight = 480,
+  imageUploader,
 }: MarkdownEditorProps) {
   const [mode, setMode] = useState<Mode>("split");
+  const [uploading, setUploading] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // 工具栏按钮定义：icon + label + 插入行为
   const tools: {
@@ -160,6 +165,35 @@ export default function MarkdownEditor({
     }
   };
 
+  // 上传图片 → 拿到 URL → 插入 Markdown 图片语法到光标位置
+  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !imageUploader) return;
+    setUploading(true);
+    try {
+      const url = await imageUploader(file);
+      const ta = textareaRef.current;
+      if (ta) {
+        const start = ta.selectionStart ?? 0;
+        const end = ta.selectionEnd ?? 0;
+        const before = value.slice(0, start);
+        const after = value.slice(end);
+        const insert = `\n![图片](${url})\n`;
+        onChange(`${before}${insert}${after}`);
+        requestAnimationFrame(() => {
+          const pos = before.length + insert.length;
+          ta.focus();
+          ta.setSelectionRange(pos, pos);
+        });
+      }
+    } catch {
+      alert("图片上传失败");
+    } finally {
+      setUploading(false);
+      if (e.target) e.target.value = "";
+    }
+  };
+
   const heightStyle = { minHeight: `${minHeight}px` };
 
   return (
@@ -177,6 +211,27 @@ export default function MarkdownEditor({
             {tool.icon}
           </button>
         ))}
+        {imageUploader && (
+          <>
+            <div className="w-px h-5 bg-gray-300 dark:bg-gray-600 mx-1" />
+            <button
+              type="button"
+              title="上传图片到服务器"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              className="px-2 py-1 text-xs font-medium rounded bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 min-w-[28px] text-center transition-colors disabled:opacity-50"
+            >
+              {uploading ? "…" : "⬆️"}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleUploadImage}
+            />
+          </>
+        )}
         <div className="flex-1" />
         {/* 模式切换 */}
         <div className="flex bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">

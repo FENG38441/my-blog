@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import MarkdownPreview from "@/components/MarkdownPreview";
+import MarkdownEditor from "@/components/MarkdownEditor";
 import { useI18n } from "@/components/LanguageProvider";
 
 type Type = "video" | "article";
@@ -33,7 +33,6 @@ export default function PublishForm() {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
-  const [imageUploading, setImageUploading] = useState(false);
 
   const set = (key: keyof typeof form, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -283,44 +282,23 @@ export default function PublishForm() {
       ) : (
         <>
           <div>
-            <label className="block text-sm text-gray-600 mb-1">
+            <label className="block text-sm text-gray-600 dark:text-gray-400 mb-1">
               {t("publish.contentLabel")}
             </label>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="border border-gray-300 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-primary flex flex-col">
-                <textarea
-                  ref={contentRef}
-                  value={form.content}
-                  onChange={(e) => set("content", e.target.value)}
-                  placeholder={t("publish.contentPh")}
-                  rows={10}
-                  className="w-full flex-1 min-h-[16rem] px-3 py-2 text-sm sm:text-base focus:outline-none resize-y"
-                />
-                <div className="flex items-center gap-1 px-2 py-1.5 bg-gray-50 border-t border-gray-200">
-                  <button
-                    type="button"
-                    onClick={() => imageInputRef.current?.click()}
-                    disabled={imageUploading}
-                    className="px-2 py-1 text-xs text-gray-700 hover:bg-gray-200 rounded disabled:opacity-50 min-h-[36px]"
-                  >
-                    {imageUploading ? t("publish.uploading") : t("publish.insertImage")}
-                  </button>
-                  <input
-                    ref={imageInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleImageUpload}
-                  />
-                </div>
-              </div>
-              <div className="border border-gray-200 rounded-md bg-white min-h-[16rem] max-h-[40rem] overflow-auto">
-                <div className="px-2 py-1.5 bg-gray-50 border-b border-gray-200 text-xs text-gray-500">
-                  {t("publish.livePreview")}
-                </div>
-                <MarkdownPreview source={form.content} />
-              </div>
-            </div>
+            <MarkdownEditor
+              value={form.content}
+              onChange={(v) => set("content", v)}
+              placeholder={t("publish.contentPh")}
+              minHeight={460}
+              imageUploader={async (file: File) => {
+                const fd = new FormData();
+                fd.append("file", file);
+                const res = await fetch("/api/upload", { method: "POST", body: fd });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || t("publish.imageUploadFail"));
+                return data.url;
+              }}
+            />
           </div>
 
           {/* 文章封面：从正文已插入的图片中点击选择 */}
