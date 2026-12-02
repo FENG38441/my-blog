@@ -149,7 +149,12 @@ export default function PublicProfilePage() {
           )}
           <div className="min-w-0 flex-1">
             <h1 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-gray-100 truncate">
-              {profile.displayName || profile.login}
+              <Link
+                href={`/u/${encodeURIComponent(profile.displayName || profile.login)}`}
+                className="hover:text-primary transition-colors"
+              >
+                {profile.displayName || profile.login}
+              </Link>
             </h1>
             <p className="text-gray-500 dark:text-gray-400 text-sm flex items-center gap-2 flex-wrap">
               {profile.region && <span>{profile.region}</span>}
