@@ -20,13 +20,19 @@ export default function EngagementBar({ workId }: { workId: string }) {
   const [views, setViews] = useState<number | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [comment, setComment] = useState("");
-  const [authed, setAuthed] = useState<null | { visitor: boolean }>(null);
+  const [authed, setAuthed] = useState<null | { visitor: boolean; avatar?: string; name?: string }>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     fetch("/api/me")
-      .then((r) => r.json() as Promise<{ visitor?: unknown; creator?: unknown }>)
-      .then((d) => setAuthed({ visitor: !!d.visitor || !!d.creator }))
+      .then((r) => r.json() as Promise<{ visitor?: unknown; creator?: unknown; avatar?: string; name?: string }>)
+      .then((d) =>
+        setAuthed({
+          visitor: !!d.visitor || !!d.creator,
+          avatar: (d.avatar as string) || "",
+          name: (d.name as string) || "",
+        })
+      )
       .catch(() => setAuthed(null));
 
     fetch(`/api/works/${workId}/like`)
@@ -125,21 +131,39 @@ export default function EngagementBar({ workId }: { workId: string }) {
       </h2>
 
       {authed?.visitor ? (
-        <form onSubmit={submitComment} className="mb-6">
-          <textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            rows={3}
-            placeholder={t("commentPh")}
-            className="w-full border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2 text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary/70"
-          />
-          <div className="flex justify-end mt-2">
+        <form onSubmit={submitComment} className="mb-6 flex gap-3">
+          {/* 当前用户头像 */}
+          {authed.avatar ? (
+            <img
+              src={authed.avatar}
+              alt={authed.name || ""}
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-full shrink-0 object-cover bg-gray-200 dark:bg-gray-700"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = "none";
+              }}
+            />
+          ) : (
+            <span className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center justify-center text-sm font-medium shrink-0">
+              {(authed.name || "U").slice(0, 1)}
+            </span>
+          )}
+          {/* 输入框 + 发送按钮 */}
+          <div className="flex-1 relative">
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={2}
+              placeholder={t("commentPh")}
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 pr-20 text-sm bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary/70 resize-none"
+            />
             <button
               type="submit"
               disabled={busy || !comment.trim()}
-              className="px-4 py-1.5 text-sm rounded-md bg-primary text-white hover:opacity-90 disabled:opacity-50"
+              className="absolute right-2 bottom-2 px-3 py-1 text-xs rounded-md bg-primary text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
-              {t("commentSubmit")}
+              {busy ? "…" : t("commentSubmit")}
             </button>
           </div>
         </form>
