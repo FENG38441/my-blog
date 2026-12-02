@@ -52,7 +52,7 @@ export default function MdxContent({
                 {...(isFirstImg
                   ? { loading: "eager", fetchPriority: "low" }
                   : { loading: "lazy" })}
-                className="max-w-full h-auto rounded-md my-2"
+                className="mx-auto max-w-full h-auto rounded-md my-5"
                 referrerPolicy="no-referrer"
               />
             );
