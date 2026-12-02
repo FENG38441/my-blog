@@ -213,12 +213,18 @@ export default function EngagementBar({ workId }: { workId: string }) {
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <Link
-                  href={`/u/${encodeURIComponent(c.name)}`}
-                  className="text-sm font-medium text-gray-800 dark:text-gray-100 hover:text-primary hover:underline"
-                >
-                  {c.name}
-                </Link>
+                {(() => {
+                  const isMe = authed?.login && authed.login === c.login;
+                  const href = isMe ? "/profile" : `/u/${encodeURIComponent(c.name)}`;
+                  return (
+                    <Link
+                      href={href}
+                      className="text-sm font-medium text-gray-800 dark:text-gray-100 hover:text-primary hover:underline"
+                    >
+                      {c.name}
+                    </Link>
+                  );
+                })()}
                 <span className="text-xs text-gray-500 dark:text-gray-400">{c.date}</span>
                 {canDelete(c) && (
                   <button
