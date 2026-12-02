@@ -7,8 +7,17 @@ import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/components/LanguageProvider";
 import WorksVideoCard from "@/components/WorksVideoCard";
 import ArticleCard from "@/components/ArticleCard";
+import { AuthorSocialButtons } from "@/components/AuthorSocialButtons";
+import { ContactRows } from "@/components/ContactRows";
 import type { Video, Article } from "@/lib/data";
 export const runtime = "edge";
+
+const BILIBILI_SPACE_URL = "https://space.bilibili.com/633007744";
+const KUAISHOU_PROFILE_URL = "https://www.kuaishou.com/profile/3xu5dpk5yyt3ska";
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@精神小伙";
+const CONTACT_QQ = "1940905115";
+const CONTACT_WECHAT = "LI16441";
+const CONTACT_WHATSAPP_URL = "https://wa.me/li26441";
 
 interface PublicProfile {
   login: string;
@@ -150,6 +159,33 @@ export default function PublicProfilePage() {
             <p className="text-sm text-gray-400">{t("profile.noBio") || "暂无简介"}</p>
           )}
         </div>
+
+        {/* 站长专属：社交平台 + 联系方式 — 无需登录即可查看 */}
+        {profile.isOwner && (
+          <>
+            <AuthorSocialButtons
+              bilibiliUrl={BILIBILI_SPACE_URL}
+              kuaishouUrl={KUAISHOU_PROFILE_URL}
+              youtubeUrl={YOUTUBE_CHANNEL_URL}
+              bilibiliLabel={t("works.bilibili")}
+              kuaishouLabel={t("works.kuaishou")}
+              youtubeLabel={t("works.youtube")}
+              moreLabel={t("sidebar.authorMore")}
+            />
+            <ContactRows
+              qq={CONTACT_QQ}
+              wechat={CONTACT_WECHAT}
+              whatsappUrl={CONTACT_WHATSAPP_URL}
+              labels={{
+                contact: t("sidebar.contact"),
+                qq: t("sidebar.qq"),
+                wechat: t("sidebar.wechat"),
+                whatsapp: t("sidebar.whatsapp"),
+                copied: t("sidebar.copied"),
+              }}
+            />
+          </>
+        )}
 
         {/* 发私信入口：仅站长主页 + 已登录访客可见 */}
         {canMessage && (
