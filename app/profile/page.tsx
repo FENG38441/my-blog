@@ -161,12 +161,12 @@ export default function ProfilePage() {
                         setTimeout(() => setEditing(false), 800);
                       } else {
                         let errText = "";
-                        try { errText = await r.text(); } catch {}
+                        try { errText = await r.text(); } catch { /* 忽略 */ }
                         let errMsg = "保存失败";
                         try {
                           const j = JSON.parse(errText);
                           if (j && j.error) errMsg = j.error;
-                        } catch {}
+                        } catch { /* 忽略 */ }
                         setSaveMsg(`${errMsg} (${r.status})`);
                         console.warn("[bio update]", r.status, errText);
                       }
