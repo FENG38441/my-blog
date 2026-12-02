@@ -12,6 +12,10 @@ interface AvatarProps {
   /** 给 fallback 用的配色 key（默认用 alt/fallback 文本） */
   paletteKey?: string;
   className?: string;
+  /** 点击头像时触发；传了就自动加 cursor-pointer */
+  onClick?: () => void;
+  /** 悬浮 title（鼠标悬停提示） */
+  title?: string;
 }
 
 /** 从字符串生成稳定的 0-360 hue 值 */
@@ -44,16 +48,19 @@ export default function Avatar({
   fallback = "?",
   paletteKey,
   className = "",
+  onClick,
+  title,
 }: AvatarProps) {
   const [broken, setBroken] = useState(false);
   const initial = (fallback || "?").slice(0, 1).toUpperCase();
   const key = paletteKey || alt || fallback || "?";
   const gradient = useMemo(() => gradientFromKey(key), [key]);
+  const clickable = !!onClick;
 
   if (!src || broken) {
     return (
       <span
-        className={`rounded-full text-white font-semibold flex items-center justify-center shrink-0 select-none shadow-sm ${className}`}
+        className={`rounded-full text-white font-semibold flex items-center justify-center shrink-0 select-none shadow-sm ${clickable ? "cursor-pointer" : ""} ${className}`}
         style={{
           width: size,
           height: size,
@@ -61,6 +68,9 @@ export default function Avatar({
           background: gradient,
         }}
         aria-label={alt || initial}
+        onClick={onClick}
+        title={title}
+        role={clickable ? "button" : undefined}
       >
         {initial}
       </span>
@@ -74,10 +84,12 @@ export default function Avatar({
       alt={alt}
       width={size}
       height={size}
-      className={`rounded-full shrink-0 object-cover bg-gray-200 dark:bg-gray-700 ${className}`}
+      className={`rounded-full shrink-0 object-cover bg-gray-200 dark:bg-gray-700 ${clickable ? "cursor-pointer hover:opacity-80 transition-opacity" : ""} ${className}`}
       style={{ width: size, height: size }}
       onError={() => setBroken(true)}
       referrerPolicy="no-referrer"
+      onClick={onClick}
+      title={title}
     />
   );
 }

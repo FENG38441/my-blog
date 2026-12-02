@@ -160,8 +160,15 @@ export default function EngagementBar({ workId }: { workId: string }) {
 
       {authed?.visitor ? (
         <form onSubmit={submitComment} className="mb-5 flex gap-2">
-          {/* 当前用户头像 */}
-          <Avatar src={authed.avatar} alt={authed.name} fallback={authed.name} size={36} />
+          {/* 当前用户头像（可点开大图） */}
+          <Avatar
+            src={authed.avatar}
+            alt={authed.name}
+            fallback={authed.name}
+            size={36}
+            onClick={authed.avatar ? () => window.open(authed.avatar!, "_blank") : undefined}
+            title={authed.avatar ? "查看原图" : undefined}
+          />
           {/* 输入框 + 发送按钮 */}
           <div className="flex-1 relative">
             <textarea
@@ -196,10 +203,22 @@ export default function EngagementBar({ workId }: { workId: string }) {
         )}
         {comments.map((c) => (
           <div key={c.id} className="flex gap-2">
-            <Avatar src={c.avatar} alt={c.name} fallback={c.name} size={32} />
+            <Avatar
+              src={c.avatar}
+              alt={c.name}
+              fallback={c.name}
+              size={32}
+              onClick={c.avatar ? () => window.open(c.avatar!, "_blank") : undefined}
+              title={c.avatar ? "查看原图" : undefined}
+            />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-gray-800 dark:text-gray-100">{c.name}</span>
+                <Link
+                  href={`/u/${encodeURIComponent(c.name)}`}
+                  className="text-sm font-medium text-gray-800 dark:text-gray-100 hover:text-primary hover:underline"
+                >
+                  {c.name}
+                </Link>
                 <span className="text-xs text-gray-500 dark:text-gray-400">{c.date}</span>
                 {canDelete(c) && (
                   <button
