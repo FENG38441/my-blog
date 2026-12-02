@@ -8,92 +8,69 @@ interface MarkdownEditorProps {
   onChange: (value: string) => void;
   placeholder?: string;
   minHeight?: number;
-  /** 可选：提供后工具栏出现「上传图片」按钮 */
   imageUploader?: (file: File) => Promise<string>;
 }
 
-// Turndown 配置 → HTML → Markdown
 const turndown = new TurndownService({
   headingStyle: "atx",
   bulletListMarker: "-",
   codeBlockStyle: "fenced",
 });
 
-/** 极简 Markdown → HTML（仅处理工具栏常见语法，足够初始化） */
+/** 极简 Markdown → HTML（仅处理工具栏常见语法） */
 function mdToHtml(md: string): string {
   let html = md;
 
-  // 代码块 ```lang\n...\n```
-  html = html.replace(/```([a-z]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+  html = html.replace(/```([a-z]*)\n([\s\S]*?)```/g, (_m, lang, code) => {
     return `<pre><code class="language-${lang}">${escapeHtml(code)}</code></pre>`;
   });
-
-  // 行内代码 `...`
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-
-  // 图片 ![alt](url)
   html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />');
-
-  // 链接 [text](url)
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
-  // 表格（简单版，只处理标准管道表格）
-  const tableRegex = /\|(.+)\|\n\|[-:|\s]+\|\n([\s\S]+?)(?:\n\n|$)/g;
-  html = html.replace(tableRegex, (_m, header, body) => {
-    const headCells = header.split("|").map((s: string) => s.trim()).filter(Boolean);
-    const rows = body.trim().split("\n").map((row: string) =>
-      row.split("|").map((s: string) => s.trim()).filter(Boolean)
-    );
-    let t = "<table><thead><tr>";
-    headCells.forEach((c: string) => (t += `<th>${c}</th>`));
-    t += "</tr></thead><tbody>";
-    rows.forEach((row: string[]) => {
-      t += "<tr>";
-      row.forEach((c: string) => (t += `<td>${c}</td>`));
-      t += "</tr>";
-    });
-    t += "</tbody></table>";
-    return t;
-  });
+  // 表格
+  html = html.replace(
+    /\|(.+)\|\n\|[-:|\s]+\|\n([\s\S]+?)(?:\n\n|$)/g,
+    (_m, header, body) => {
+      const headCells = header.split("|").map((s: string) => s.trim()).filter(Boolean);
+      const rows = body
+        .trim()
+        .split("\n")
+        .map((row: string) => row.split("|").map((s: string) => s.trim()).filter(Boolean));
+      let t = "<table class=\"editor-table\"><thead><tr>";
+      headCells.forEach((c: string) => (t += `<th>${c}</th>`));
+      t += "</tr></thead><tbody>";
+      rows.forEach((row: string[]) => {
+        t += "<tr>";
+        row.forEach((c: string) => (t += `<td>${c}</td>`));
+        t += "</tr>";
+      });
+      t += "</tbody></table>";
+      return t;
+    }
+  );
 
-  // 分隔线
   html = html.replace(/^---+$/gm, "<hr />");
-
-  // 标题 # ~ ######
   html = html.replace(/^(#{1,6})\s+(.+)$/gm, (_m, hashes, text) => {
     const lvl = hashes.length;
     return `<h${lvl}>${text}</h${lvl}>`;
   });
-
-  // 引用 >
   html = html.replace(/^>\s+(.+)$/gm, "<blockquote>$1</blockquote>");
 
-  // 有序列表 1. xxx
   html = html.replace(/^\d+\.\s+(.+)$/gm, "<li>$1</li>");
-  // 无序列表 - xxx / * xxx
   html = html.replace(/^[-*]\s+(.+)$/gm, "<li>$1</li>");
+  html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, "<ul>$1</ul>");
 
-  // 把连续 <li> 包成 <ul>/<ol>
-  html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, (lis) => {
-    // 检测是否有序：lis 里有 start attribute? 简化处理：统一 ul
-    return `<ul>${lis}</ul>`;
-  });
-
-  // 加粗 **text** / __text__
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/__([^_]+)__/g, "<strong>$1</strong>");
-
-  // 斜体 *text* / _text_
   html = html.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
   html = html.replace(/_([^_\n]+)_/g, "<em>$1</em>");
 
-  // 换行：把 \n\n 变 <p>，单个 \n 变 <br>
   const paragraphs = html.split(/\n\n+/);
   html = paragraphs
     .map((p) => {
       p = p.trim();
       if (!p) return "";
-      // 跳过已经是块级元素开头的
       if (/^(?:<h\d|<ul|<ol|<li|<blockquote|<pre|<table|<hr|<img)/i.test(p)) return p;
       return `<p>${p.replace(/\n/g, "<br />")}</p>`;
     })
@@ -132,7 +109,7 @@ function insertHtmlAtSelection(html: string) {
   }
 }
 
-/** 把选区用标签包裹（或整个段落） */
+/** 选区包裹标签 */
 function wrapSelection(tag: "strong" | "em" | "code") {
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed) return;
@@ -145,26 +122,22 @@ function wrapSelection(tag: "strong" | "em" | "code") {
     const r = document.createRange();
     r.selectNodeContents(node);
     sel.addRange(r);
-    // istanbul ignore next
-  } catch (_e) {
-    /* noop: 选区包裹失败时静默 */
+  } catch {
+    /* noop */
   }
 }
 
-/** 把选区所在行变成某标签（标题 H1~H6 / 引用 blockquote / 列表项） */
-function setLineTag(tag: string) {
+/** 当前块级行变标签 */
+function setLineTag(tag: "h2" | "h3" | "blockquote" | "ul" | "ol") {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0) return;
   const range = sel.getRangeAt(0);
-
-  // 找最近的块级父节点
   const blockParent = range.startContainer.parentElement?.closest(
     "p, h1, h2, h3, h4, h5, h6, li, blockquote"
   );
   if (!blockParent) return;
 
   if (tag === "ul" || tag === "ol") {
-    // 变成列表项
     const li = document.createElement("li");
     li.innerHTML = blockParent.innerHTML;
     const list = document.createElement(tag);
@@ -180,160 +153,95 @@ function setLineTag(tag: string) {
     return;
   }
 
-  // H1~H6
+  // H2/H3
   const heading = document.createElement(tag);
   heading.innerHTML = blockParent.innerHTML;
   blockParent.replaceWith(heading);
 }
 
-// ---- 工具栏按钮定义（已迁移到 execTool 里的 switch case，此处保留空壳占位） ----
-const TOOLS: never[] = [];
-
 export default function MarkdownEditor({
   value,
   onChange,
-  placeholder = "在这里写文章…\n\n就像写微信公众号，左边工具栏一键加粗、标题、图片。",
+  placeholder = "在这里写文章…\n\n就像写微信公众号，工具栏一键加粗、标题、图片。",
   minHeight = 500,
   imageUploader,
 }: MarkdownEditorProps) {
-  const [mode, setMode] = useState<"wysiwyg" | "source">("wysiwyg");
-  const editableRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const editableRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const suppressNextInput = useRef(false);
 
-  // value 改变时 → 把 MD 渲染到 contentEditable
+  // value 变化 → 把 MD 渲染到 contentEditable
   useEffect(() => {
-    if (mode !== "wysiwyg") return;
     if (suppressNextInput.current) {
       suppressNextInput.current = false;
       return;
     }
     const el = editableRef.current;
     if (!el) return;
-    // 只在内容确实不同时才覆盖（避免光标跳走）
-    const currentHtml = el.innerHTML.replace(/<br\s*\/?>/gi, "").replace(/\s+/g, " ").trim();
     const newHtml = mdToHtml(value || "").trim();
-    if (currentHtml !== newHtml && !(el.innerHTML === "<br>" && !value)) {
+    if (newHtml && el.innerHTML !== newHtml) {
       el.innerHTML = mdToHtml(value || "");
     }
+    if (!value && el.innerHTML !== "") {
+      el.innerHTML = "";
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [value]);
 
   // contentEditable input → innerHTML → turndown → onChange
   const handleEditableInput = useCallback(() => {
-    if (mode !== "wysiwyg") return;
     const el = editableRef.current;
     if (!el) return;
     suppressNextInput.current = true;
     const md = turndown.turndown(el.innerHTML);
     onChange(md);
-  }, [mode, onChange]);
-
-  // 工具栏操作（wysiwyg 模式）
-  const [, forceUpdate] = useState(0);
+  }, [onChange]);
 
   const execTool = useCallback((tool: string) => {
-    // 让 contentEditable 先 focus 恢复选区
-    if (mode === "wysiwyg") editableRef.current?.focus();
-    forceUpdate((n) => n + 1);
-
+    editableRef.current?.focus();
     switch (tool) {
       case "bold":
-        if (mode === "wysiwyg") wrapSelection("strong");
-        else applySourceWrap("**", "**");
+        wrapSelection("strong");
         break;
       case "italic":
-        if (mode === "wysiwyg") wrapSelection("em");
-        else applySourceWrap("*", "*");
-        break;
-      case "h2":
-        if (mode === "wysiwyg") setLineTag("h2");
-        else applySourcePrefix("## ");
-        break;
-      case "h3":
-        if (mode === "wysiwyg") setLineTag("h3");
-        else applySourcePrefix("### ");
-        break;
-      case "quote":
-        if (mode === "wysiwyg") setLineTag("blockquote");
-        else applySourcePrefix("> ");
-        break;
-      case "ul":
-        if (mode === "wysiwyg") setLineTag("ul");
-        else applySourcePrefix("- ");
-        break;
-      case "ol":
-        if (mode === "wysiwyg") setLineTag("ol");
-        else applySourcePrefix("1. ");
+        wrapSelection("em");
         break;
       case "code":
-        if (mode === "wysiwyg") wrapSelection("code");
-        else applySourceWrap("`", "`");
+        wrapSelection("code");
+        break;
+      case "h2":
+        setLineTag("h2");
+        break;
+      case "h3":
+        setLineTag("h3");
+        break;
+      case "quote":
+        setLineTag("blockquote");
+        break;
+      case "ul":
+        setLineTag("ul");
+        break;
+      case "ol":
+        setLineTag("ol");
         break;
       case "link":
-        if (mode === "wysiwyg") insertHtmlAtSelection('<a href="https://">链接文字</a>');
-        else applySourceInsert("[链接文字](https://)");
+        insertHtmlAtSelection('<a href="https://">链接文字</a>');
         break;
       case "image":
-        if (mode === "wysiwyg") insertHtmlAtSelection('<img src="https://" alt="图片" />');
-        else applySourceInsert("![图片](https://)");
+        insertHtmlAtSelection('<img src="https://" alt="图片" />');
         break;
       case "hr":
-        if (mode === "wysiwyg") insertHtmlAtSelection("<hr />");
-        else applySourceInsert("\n---\n");
+        insertHtmlAtSelection("<hr />");
         break;
       case "table":
-        if (mode === "wysiwyg")
-          insertHtmlAtSelection(
-            '<table class="editor-table"><thead><tr><th>列1</th><th>列2</th><th>列3</th></tr></thead><tbody><tr><td>A</td><td>B</td><td>C</td></tr><tr><td>D</td><td>E</td><td>F</td></tr></tbody></table>'
-          );
-        else applySourceInsert("\n| 列1 | 列2 | 列3 |\n| --- | --- | --- |\n| A | B | C |\n");
+        insertHtmlAtSelection(
+          '<table class="editor-table"><thead><tr><th>列1</th><th>列2</th><th>列3</th></tr></thead><tbody><tr><td>A</td><td>B</td><td>C</td></tr><tr><td>D</td><td>E</td><td>F</td></tr></tbody></table>'
+        );
         break;
     }
-    // 操作完同步 Markdown
     setTimeout(handleEditableInput, 0);
-  }, [mode, handleEditableInput]);
-
-  // textarea 模式下的辅助（复用旧逻辑）
-  function applySourceWrap(before: string, after: string) {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    const sel = value.slice(start, end) || "文字";
-    const newValue = value.slice(0, start) + before + sel + after + value.slice(end);
-    onChange(newValue);
-    requestAnimationFrame(() => {
-      ta.focus();
-      ta.setSelectionRange(start + before.length, start + before.length + sel.length);
-    });
-  }
-  function applySourcePrefix(prefix: string) {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-    const newValue = value.slice(0, lineStart) + prefix + value.slice(lineStart);
-    onChange(newValue);
-    requestAnimationFrame(() => {
-      ta.focus();
-      ta.setSelectionRange(start + prefix.length, start + prefix.length);
-    });
-  }
-  function applySourceInsert(insert: string) {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const newValue = value.slice(0, start) + insert + value.slice(start);
-    onChange(newValue);
-    requestAnimationFrame(() => {
-      ta.focus();
-      const pos = start + insert.length;
-      ta.setSelectionRange(pos, pos);
-    });
-  }
+  }, [handleEditableInput]);
 
   // 图片上传
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -342,17 +250,9 @@ export default function MarkdownEditor({
     setUploading(true);
     try {
       const url = await imageUploader(file);
-      if (mode === "wysiwyg") {
-        editableRef.current?.focus();
-        insertHtmlAtSelection(`<img src="${url}" alt="" />`);
-        handleEditableInput();
-      } else {
-        const ta = textareaRef.current;
-        if (!ta) return;
-        const start = ta.selectionStart;
-        const insert = `![图片](${url})\n`;
-        onChange(value.slice(0, start) + insert + value.slice(start));
-      }
+      editableRef.current?.focus();
+      insertHtmlAtSelection(`<img src="${url}" alt="" />`);
+      handleEditableInput();
     } catch {
       alert("图片上传失败");
     } finally {
@@ -376,10 +276,7 @@ export default function MarkdownEditor({
     { icon: "⊞", label: "表格", tool: "table" },
   ];
 
-  const placeholderCls =
-    mode === "wysiwyg" && !value
-      ? 'before:content-[attr(data-placeholder)] before:text-gray-400 before:pointer-events-none'
-      : "";
+  const placeholderCls = !value ? 'before:content-[attr(data-placeholder)] before:text-gray-400 before:pointer-events-none' : "";
 
   return (
     <div className="border dark:border-gray-600 rounded-lg overflow-hidden bg-white dark:bg-gray-900">
@@ -390,7 +287,7 @@ export default function MarkdownEditor({
             key={t.label}
             type="button"
             title={t.label}
-            onMouseDown={(e) => e.preventDefault()} // 阻止选中丢失
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => execTool(t.tool)}
             className="px-2 py-1 text-xs font-medium rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 min-w-[28px] text-center transition-colors"
           >
@@ -419,67 +316,20 @@ export default function MarkdownEditor({
             />
           </>
         )}
-        <div className="flex-1" />
-        {/* 模式切换 */}
-        <div className="flex bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setMode("wysiwyg")}
-            className={`px-2.5 py-1 text-xs font-medium transition-colors ${
-              mode === "wysiwyg"
-                ? "bg-blue-600 text-white"
-                : "text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"
-            }`}
-          >
-            所见即所得
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              // 切到 source 时，用当前 contentEditable 的 innerHTML → turndown 同步
-              if (mode === "wysiwyg" && editableRef.current) {
-                const md = turndown.turndown(editableRef.current.innerHTML);
-                if (md !== value) onChange(md);
-              }
-              setMode("source");
-            }}
-            className={`px-2.5 py-1 text-xs font-medium transition-colors ${
-              mode === "source"
-                ? "bg-blue-600 text-white"
-                : "text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"
-            }`}
-          >
-            源码
-          </button>
-        </div>
       </div>
 
-      {/* 编辑区：只有一个面板！ */}
-      {mode === "wysiwyg" ? (
-        <div
-          ref={editableRef}
-          contentEditable
-          suppressContentEditableWarning
-          data-placeholder={placeholder}
-          onInput={handleEditableInput}
-          onBlur={handleEditableInput}
-          spellCheck={false}
-          className={`prose-mdx w-full outline-none px-4 py-4 overflow-auto ${placeholderCls}`}
-          style={{ minHeight }}
-        />
-      ) : (
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          spellCheck={false}
-          className="w-full outline-none resize-none p-4 text-[15px] leading-[1.75] font-mono bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 placeholder-gray-400"
-          style={{ minHeight }}
-        />
-      )}
-
-      {/* editor-table 样式在 globals.css 里定义 */}
+      {/* 编辑区：只有一个 contentEditable — 公众号式 */}
+      <div
+        ref={editableRef}
+        contentEditable
+        suppressContentEditableWarning
+        data-placeholder={placeholder}
+        onInput={handleEditableInput}
+        onBlur={handleEditableInput}
+        spellCheck={false}
+        className={`prose-mdx w-full outline-none px-4 py-4 overflow-auto ${placeholderCls}`}
+        style={{ minHeight }}
+      />
     </div>
   );
 }
