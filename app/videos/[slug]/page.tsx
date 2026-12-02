@@ -114,6 +114,7 @@ export default async function VideoDetailPage({
             <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
           </div>
         </aside>
+        </div>
       </div>
     </div>
   );
