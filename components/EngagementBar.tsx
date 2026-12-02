@@ -98,7 +98,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
   };
 
   return (
-    <div className="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow p-4 sm:p-6 border border-gray-100 dark:border-gray-700">
+    <div className="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow p-3 sm:p-4 border border-gray-100 dark:border-gray-700">
       <div className="flex flex-wrap items-center gap-4 mb-6">
         {views !== null && (
           <span
@@ -132,9 +132,9 @@ export default function EngagementBar({ workId }: { workId: string }) {
       </h2>
 
       {authed?.visitor ? (
-        <form onSubmit={submitComment} className="mb-6 flex gap-3">
+        <form onSubmit={submitComment} className="mb-5 flex gap-2">
           {/* 当前用户头像 */}
-          <Avatar src={authed.avatar} alt={authed.name} fallback={authed.name} size={40} />
+          <Avatar src={authed.avatar} alt={authed.name} fallback={authed.name} size={36} />
           {/* 输入框 + 发送按钮 */}
           <div className="flex-1 relative">
             <textarea
@@ -163,13 +163,13 @@ export default function EngagementBar({ workId }: { workId: string }) {
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {comments.length === 0 && (
           <p className="text-sm text-gray-500 dark:text-gray-400">{t("commentEmpty")}</p>
         )}
         {comments.map((c) => (
-          <div key={c.id} className="flex gap-3">
-            <Avatar src={c.avatar} alt={c.name} fallback={c.name} size={36} />
+          <div key={c.id} className="flex gap-2">
+            <Avatar src={c.avatar} alt={c.name} fallback={c.name} size={32} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-gray-800 dark:text-gray-100">{c.name}</span>
