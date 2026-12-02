@@ -118,26 +118,25 @@ export default function PublicProfilePage() {
     );
   }
 
-  // 规则：仅当被访问者是站长、且当前访问者为已登录用户（非站长本人）时，才显示「发私信」按钮
+  // 规则：站长主页 + 非站长本人 → 显示「发私信」按钮（未登录点击跳登录）
   const canMessage =
-    !!viewer?.login &&
     profile.isOwner &&
-    viewer.login.toLowerCase() !== profile.login.toLowerCase();
+    (!viewer?.login || viewer.login.toLowerCase() !== profile.login.toLowerCase());
 
   return (
     <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6 py-2 sm:py-0">
       {/* 顶部：头像 / 昵称 / 简介 / 地区 */}
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-start gap-3 sm:gap-4">
           {profile.avatar ? (
             <Avatar
               src={profile.avatar}
               size={80}
               fallback={profile.displayName || profile.login}
-              className="w-16 h-16 sm:w-20 sm:h-20 border-2 border-gray-200 dark:border-gray-600"
+              className="w-16 h-16 sm:w-20 sm:h-20 border-2 border-gray-200 dark:border-gray-600 shrink-0"
             />
           ) : (
-            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary flex items-center justify-center text-2xl font-bold text-white">
+            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary flex items-center justify-center text-2xl font-bold text-white shrink-0">
               {(profile.displayName || profile.login).slice(0, 1).toUpperCase()}
             </span>
           )}
@@ -150,6 +149,29 @@ export default function PublicProfilePage() {
               {profile.region && <span>· {profile.region}</span>}
             </p>
           </div>
+          {canMessage && (
+            viewer?.login ? (
+              <button
+                onClick={() => router.push(`/messages?to=${encodeURIComponent(profile.login)}`)}
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                {t("profile.sendDm") || "发私信"}
+              </button>
+            ) : (
+              <Link
+                href={`/login?next=${encodeURIComponent(`/u/${username}`)}`}
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                {t("profile.sendDm") || "发私信"}
+              </Link>
+            )
+          )}
         </div>
 
         <div className="mt-3 sm:mt-4">
@@ -189,18 +211,6 @@ export default function PublicProfilePage() {
           </>
         )}
 
-        {/* 发私信入口：仅站长主页 + 已登录访客可见 */}
-        {canMessage && (
-          <button
-            onClick={() => router.push(`/messages?to=${encodeURIComponent(profile.login)}`)}
-            className="mt-3 w-full flex items-center justify-center gap-2 bg-primary text-white rounded-lg border p-3 hover:opacity-90 transition-opacity font-medium"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            {t("profile.sendDm")}
-          </button>
-        )}
       </div>
 
       {/* 已发布内容列表 */}
