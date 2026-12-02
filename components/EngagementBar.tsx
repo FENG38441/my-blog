@@ -154,54 +154,57 @@ export default function EngagementBar({ workId }: { workId: string }) {
         </button>
       </div>
 
-      <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">
-        {t("comments", { n: comments.length })}
-      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-4 sm:gap-6">
+        {/* 左栏：评论输入区（独立固定宽度） */}
+        <div className="order-2 md:order-1">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">
+            {t("comments", { n: comments.length })}
+          </h2>
 
-      {authed?.visitor ? (
-        <form onSubmit={submitComment} className="mb-4 flex gap-1.5">
-          {/* 当前用户头像（可点开大图） */}
-          <Avatar
-            src={authed.avatar}
-            alt={authed.name}
-            fallback={authed.name}
-            size={32}
-            onClick={authed.avatar ? () => window.open(authed.avatar!, "_blank") : undefined}
-            title={authed.avatar ? "查看原图" : undefined}
-          />
-          {/* 输入框 + 发送按钮 */}
-          <div className="flex-1 relative">
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              rows={2}
-              placeholder={t("commentPh")}
-              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 pr-28 text-sm bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary/70 resize-none"
-            />
-            <button
-              type="submit"
-              disabled={busy || !comment.trim()}
-              className="absolute right-2 bottom-2 px-2.5 py-1 text-[11px] rounded-md bg-primary text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity leading-none"
-            >
-              {busy ? "…" : t("commentSubmit")}
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          {t("commentLoginPre")}
-          <Link href="/login" className="text-primary underline mx-1">
-            {t("nav.login")}
-          </Link>
-          {t("commentLoginPost")}
+          {authed?.visitor ? (
+            <form onSubmit={submitComment} className="flex gap-1.5">
+              <Avatar
+                src={authed.avatar}
+                alt={authed.name}
+                fallback={authed.name}
+                size={32}
+                onClick={authed.avatar ? () => window.open(authed.avatar!, "_blank") : undefined}
+                title={authed.avatar ? "查看原图" : undefined}
+              />
+              <div className="flex-1 relative">
+                <textarea
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  rows={3}
+                  placeholder={t("commentPh")}
+                  className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 pr-24 text-sm bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary/70 resize-none"
+                />
+                <button
+                  type="submit"
+                  disabled={busy || !comment.trim()}
+                  className="absolute right-2 bottom-2 px-2.5 py-1 text-[11px] rounded-md bg-primary text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity leading-none"
+                >
+                  {busy ? "…" : t("commentSubmit")}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="text-sm text-gray-500 dark:text-gray-400">
+              {t("commentLoginPre")}
+              <Link href="/login" className="text-primary underline mx-1">
+                {t("nav.login")}
+              </Link>
+              {t("commentLoginPost")}
+            </div>
+          )}
         </div>
-      )}
 
-      <div className="space-y-2.5">
-        {comments.length === 0 && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t("commentEmpty")}</p>
-        )}
-        {comments.map((c) => (
+        {/* 右栏：评论列表 */}
+        <div className="order-1 md:order-2 space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+          {comments.length === 0 && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t("commentEmpty")}</p>
+          )}
+          {comments.map((c) => (
           <div key={c.id} className="flex gap-1.5">
             <Avatar
               src={c.avatar}
@@ -244,6 +247,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
             </div>
           </div>
         ))}
+        </div>
       </div>
     </div>
   );
