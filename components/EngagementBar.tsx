@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Avatar from "@/components/Avatar";
 import { useI18n } from "@/components/LanguageProvider";
 
 interface Comment {
@@ -133,22 +134,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
       {authed?.visitor ? (
         <form onSubmit={submitComment} className="mb-6 flex gap-3">
           {/* 当前用户头像 */}
-          {authed.avatar ? (
-            <img
-              src={authed.avatar}
-              alt={authed.name || ""}
-              width={40}
-              height={40}
-              className="w-10 h-10 rounded-full shrink-0 object-cover bg-gray-200 dark:bg-gray-700"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
-          ) : (
-            <span className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center justify-center text-sm font-medium shrink-0">
-              {(authed.name || "U").slice(0, 1)}
-            </span>
-          )}
+          <Avatar src={authed.avatar} alt={authed.name} fallback={authed.name} size={40} />
           {/* 输入框 + 发送按钮 */}
           <div className="flex-1 relative">
             <textarea
@@ -183,38 +169,13 @@ export default function EngagementBar({ workId }: { workId: string }) {
         )}
         {comments.map((c) => (
           <div key={c.id} className="flex gap-3">
-            {c.avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element -- 头像来源多样（R2/GitHub/Gitee），
-              // Next.js Image 的 remotePatterns 无法覆盖所有动态域名，用原生 <img> + onError 兜底更稳
-              <img
-                src={c.avatar}
-                alt={c.name}
-                width={36}
-                height={36}
-                className="rounded-full shrink-0 object-cover bg-gray-200 dark:bg-gray-700"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.display = "none";
-                  const fallback = document.createElement("span");
-                  fallback.className =
-                    "w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center justify-center text-sm shrink-0";
-                  fallback.textContent = c.name.slice(0, 1);
-                  (e.currentTarget as HTMLImageElement).parentNode?.replaceChild(
-                    fallback,
-                    e.currentTarget
-                  );
-                }}
-              />
-            ) : (
-              <span className="w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center justify-center text-sm shrink-0">
-                {c.name.slice(0, 1)}
-              </span>
-            )}
-            <div className="flex-1">
+            <Avatar src={c.avatar} alt={c.name} fallback={c.name} size={36} />
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-gray-800 dark:text-gray-100">{c.name}</span>
                 <span className="text-xs text-gray-500 dark:text-gray-400">{c.date}</span>
               </div>
-              <p className="text-sm text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-wrap">
+              <p className="text-sm text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-wrap break-words overflow-wrap-anywhere">
                 {c.content}
               </p>
             </div>

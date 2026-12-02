@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 interface AvatarProps {
   src?: string;
@@ -9,29 +9,57 @@ interface AvatarProps {
   size?: number;
   /** 兜底首字母（src 为空或加载失败时显示） */
   fallback?: string;
+  /** 给 fallback 用的配色 key（默认用 alt/fallback 文本） */
+  paletteKey?: string;
   className?: string;
+}
+
+/** 从字符串生成稳定的 0-360 hue 值 */
+function hashHue(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h * 31 + s.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h) % 360;
+}
+
+/** 12 组柔和渐变，从 hue 衍生出两种颜色 */
+function gradientFromKey(key: string): string {
+  const hue = hashHue(key || "?");
+  // 主色 hue ± 30 度取两色，保证相邻用户差异大
+  const h1 = hue;
+  const h2 = (hue + 60) % 360;
+  return `linear-gradient(135deg, hsl(${h1} 65% 55%), hsl(${h2} 70% 45%))`;
 }
 
 /**
  * 头像渲染组件 —— 绕开 Next.js Image 的 remotePatterns 限制。
  * 头像来源多样（R2 / GitHub / Gitee / 自定义 CDN），Next.js Image 无法覆盖全部动态域名，
- * 用原生 <img> 更稳 + onError 兜底切到首字母。
+ * 用原生 <img> 更稳 + onError 兜底切到彩色渐变首字母。
  */
 export default function Avatar({
   src,
   alt = "",
   size = 40,
   fallback = "?",
+  paletteKey,
   className = "",
 }: AvatarProps) {
   const [broken, setBroken] = useState(false);
   const initial = (fallback || "?").slice(0, 1).toUpperCase();
+  const key = paletteKey || alt || fallback || "?";
+  const gradient = useMemo(() => gradientFromKey(key), [key]);
 
   if (!src || broken) {
     return (
       <span
-        className={`rounded-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-300 font-medium flex items-center justify-center shrink-0 select-none ${className}`}
-        style={{ width: size, height: size, fontSize: size * 0.4 }}
+        className={`rounded-full text-white font-semibold flex items-center justify-center shrink-0 select-none shadow-sm ${className}`}
+        style={{
+          width: size,
+          height: size,
+          fontSize: size * 0.4,
+          background: gradient,
+        }}
         aria-label={alt || initial}
       >
         {initial}
