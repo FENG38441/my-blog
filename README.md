@@ -62,13 +62,13 @@
 | `/resources` | 资源工具导航 | 否 | 86 个品牌图标 · 2 大类（海外 / 国内）· 9 子类，图标全部取自各站点官方 favicon |
 | `/contact` | 访客留言 | 否 | 表单 → 邮件通知 + D1 存库 |
 | `/login` | 登录 | 否 | **仅 Gitee 授权登录**（GitHub 登录 + 邮箱登录注册均已移除） |
-| `/profile` | 个人资料 | 需登录 | 从 OAuth 拉取用户信息、仓库、组织 |
+| `/profile` | 个人资料 | 需登录 | OAuth 用户信息 + 简介/性别/地区/头像编辑（`PATCH /api/me/profile`） |
 | `/messages` | 站内私信 | 需登录 | 会话列表 + 对话窗口 + 未读红点，与站长互发私信 |
-| `/u/[username]` | 用户公开主页 | 否 | 用户昵称 / 头像 / 简介；站长主页展示「发私信」按钮 |
+| `/u/[username]` | 用户公开主页 | 否 | 用户昵称 / 头像（点击看原图） / 简介 / 地区；站长主页展示「发私信」按钮；站长本人可编辑简介 |
 | `/publish` | 旧发布入口 | 否 | 仅重定向到后台发布页（兼容旧链接） |
 | `/mgmt-7f3a-9b2c/publish` | 发布作品 | 白名单 | 视频 / 文章切换，Markdown 实时预览 |
 | `/mgmt-7f3a-9b2c/works` | 作品管理 | 白名单 | 状态筛选 / 上下架 / 编辑 / 删除 |
-| `/mgmt-7f3a-9b2c/comments` | 评论管理 | 白名单 | 全站评论列表（含所属作品）+ 删除 |
+| `/mgmt-7f3a-9b2c/comments` | 评论管理 | 白名单 | 全站评论列表（含所属作品）+ 删除；前端已支持「删除自己的评论」（登录用户） |
 | `/mgmt-7f3a-9b2c/analytics` | 作品分析 | 白名单 | 全部作品浏览 / 点赞 / 评论数据汇总 + 排行 |
 | `/mgmt-7f3a-9b2c/followers` | 粉丝分析 | 白名单 | 粉丝总数 + 最新关注者头像墙 |
 | `/mgmt-7f3a-9b2c` | 留言管理 | 白名单 | 回复访客留言 |
@@ -115,9 +115,9 @@
 | GET | `/api/auth/gitee/callback` | Gitee 回调（仅 OAuth 白名单可进后台） | 公开 |
 | POST | `/api/logout` | 登出 | 公开 |
 | GET | `/api/works/preview` | 作品预览 | 公开 |
-| PATCH | `/api/me/profile` | 更新个人资料 | 登录 |
+| PATCH | `/api/me/profile` | 更新个人资料（昵称/简介/头像/性别/地区，带详细错误消息） | 登录 |
 | POST | `/api/me/avatar` | 更新头像 | 登录 |
-| GET | `/api/users/[username]/works` | 指定用户作品列表 | 公开 |
+| GET | `/api/users/[username]/works` | 指定用户作品列表（站长显示名自动翻译为真实 login 查 works 表） | 公开 |
 | GET | `/r2/[key]` | R2 文件代理（支持 Range） | 公开 |
 
 ---
@@ -592,9 +592,13 @@ my-blog/
 │   ├── AboutPage.tsx                 #   关于页（技术栈 / 联系方式）
 │   ├── ActionBar.tsx                 #   详情页左侧操作按钮（喜欢 / 不喜欢 / 分享）
 │   ├── ArticleCard.tsx               #   文章卡片
+│   ├── AuthorIntroCard.tsx           #   关于页作者简介卡（「查看更多」→ /u/精神小伙）
+│   ├── AuthorSocialButtons.tsx       #   公共主页社交链接按钮（B 站 / 快手 / YouTube）
+│   ├── Avatar.tsx                    #   头像组件（点击看原图 + 渐变色 fallback）
 │   ├── BrandIcon.tsx                 #   官方品牌图标（simple-icons）
 │   ├── ContactClient.tsx             #   留言表单（客户端提交）
-│   ├── EngagementBar.tsx             #   点赞/评论/浏览操作条
+│   ├── ContactRows.tsx               #   私信联系人列表行
+│   ├── EngagementBar.tsx             #   详情页底部操作条（浏览/点赞/评论输入框/评论列表，公众号式评论区）
 │   ├── FollowButton.tsx              #   关注 / 取关按钮
 │   ├── FollowSection.tsx             #   关注创作者板块（关于页）
 │   ├── FollowerCharts.tsx            #   粉丝分析图表
@@ -606,6 +610,7 @@ my-blog/
 │   ├── LegalContent.tsx              #   法律条款/隐私政策/服务说明面板（34 章节，sticky 标题栏）
 │   ├── ManageClient.tsx              #   作品管理移动端底部弹窗
 │   ├── ManageMessages.tsx            #   留言管理
+│   ├── MarkdownEditor.tsx            #   纯富文本 Markdown 编辑器（公众号式，所见即所得）
 │   ├── MarkdownPreview.tsx           #   发布页 Markdown 实时预览
 │   ├── MdxContent.tsx                #   文章正文 MDX 渲染
 │   ├── Navbar.tsx                    #   ⭐ 导航栏（三列布局：Logo/菜单/操作区；Gitee 图标固定显示）
@@ -629,7 +634,7 @@ my-blog/
 │   └── resources.json                #   资源导航数据（三语 zh/hk/en，user-works.json 运行时生成，已 gitignore）
 │
 ├── lib/                              # 业务逻辑库（Workers 兼容）
-│   ├── account.ts                    #   账号数据层（users 表自动建表 / OAuth 建档 / 联系人）
+│   ├── account.ts                    #   账号数据层（users 表自动建表/补列（PRAGMA 逐列检查，兼容 SQLite ALTER TABLE 限制）/ OAuth 建档 / 联系人 / 资料更新）
 │   ├── auth.ts                       #   认证 & 会话 & 白名单 & Cookie HMAC
 │   ├── data.ts                       #   作品数据统一接口（D1 ↔ JSON）
 │   ├── db.ts                         #   D1 访问层（带 try-catch 本地回退）
@@ -818,6 +823,35 @@ git push
 
 ---
 
+### ❌ Q10：D1 操作报错 — `no such column: email`（users 表缺列）
+
+**根因**：SQLite 的 `ALTER TABLE ADD COLUMN` **不支持 UNIQUE 约束**！之前代码里带 UNIQUE 的补列语句会静默失败，加上 try-catch 把错误吞了 → email / gender / region / email_verified 这 4 列从未被补上。
+
+**修复**（已在 `lib/account.ts` 的 `ensureAccountTables()` 内修复）：
+1. 用 `PRAGMA table_info(users)` 先查现有列名集合，精准判断哪些列缺失
+2. ALTER 时不带 UNIQUE（兼容 SQLite 限制）
+3. 所有 users 表相关函数入口都调 `await ensureAccountTables()`，每次请求都会检查并补列
+
+**紧急手动修复**（wrangler auth 过期时用 Dashboard SQL Editor）：
+```sql
+ALTER TABLE users ADD COLUMN email TEXT COLLATE NOCASE;
+ALTER TABLE users ADD COLUMN gender TEXT DEFAULT '';
+ALTER TABLE users ADD COLUMN region TEXT DEFAULT '';
+ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 0;
+```
+部署最新代码后，Cloudflare 会在第一次请求时自动执行这些 ALTER。
+
+---
+
+### ❌ Q11：`/u/精神小伙` 公共主页简介显示「暂无简介」但 `/profile` 有值
+
+**根因**：`ALLOWED_USERNAMES` 有多个值（如 `Vvv1940905115,dataspac`），旧代码用 `.values().next().value` 只取了第一个（可能是 Gitee UID 而非 login），但 users 表里 username 存的是 Gitee login（`dataspac`）→ 查不到真实资料 → 返回空 bio 的虚拟资料。
+
+**修复**（已在 `app/api/users/[username]/route.ts` 内修复）：
+用 `WHERE LOWER(username) IN (?, ?)` 遍历所有白名单 login，找到 users 表里真实存在的那条记录。
+
+---
+
 ## 10. 安全设计
 
 本项目在安全上采用「多层防御」策略，共 18 项保护：
@@ -892,6 +926,8 @@ git push
 
 | 日期 | 变更 |
 |---|---|
+| 2026-12-02 | **全站评论区修复 + 公共主页打通 + 简介可编辑**：① 评论输入框改公众号式（头像+输入框+内嵌发送）；② 评论区支持「删除自己的评论」（登录用户）+ creator 删全部；③ 头像组件默认支持点击看原图 + 渐变色 fallback；④ 评论区名字：自己跳 `/profile`，别人跳 `/u/[username]`；⑤ 站长显示名白名单（`['精神小伙']`）自动翻译为 `creator`/真实 login 查 works/users 表；⑥ `/profile` 和 `/u/[username]` 站长本人均可编辑简介（`PATCH /api/me/profile`）；⑦ EngagementBar 移到文章/视频详情页主内容列最底部；⑧ MarkdownEditor 砍源码模式，纯富文本（公众号式，turndown HTML→Markdown） |
+| 2026-12-02 | **ESLint `no-empty` + SQLite ALTER TABLE UNIQUE + ownerUsernames 单值** 三连修复：① catch {} 空块加 `/* 忽略 */` 注释过 ESLint（Cloudflare build 严格 lint）；② SQLite ALTER TABLE ADD COLUMN 不支持 UNIQUE，导致 email/gender/region/email_verified 四列从未补上（try-catch 静默吞错）→ 改用 PRAGMA table_info 逐列检查 + ALTER 不带 UNIQUE + 所有 users 函数入口补 ensureAccountTables；③ `ownerUsernames.values().next()` 只取白名单第一个值，users 表里存的是第二个 login → 改用 `IN (?, ?)` 遍历全部白名单值 |
 | 2026-11-29 | **README.md 全量校准**：移除 GitHub OAuth 所有提及（变量模板 / 对照表 / OAuth 创建章节 / API auth 路由描述）；更新首页描述为与 `/about` 共用 `AboutPage`；补充 D1 迁移 `0008_works_platform.sql`（bilibili_url/youtube_url/aspect_ratio）和 `0009_user_profile.sql`（gender/region/owner_id 回填）；目录树补充 `lib/video-parser.ts`、`lib/site.ts`、`components/LegalContent.tsx`；删除 `RechargeService.tsx`、`ProductSection.tsx` 已弃用描述；部署迁移命令改为 glob `for f in ./migrations/*.sql` 自动覆盖；邮件说明更新为「仅 Resend，MailChannels 已移除」 |
 | 2026-11-29 | **GitHub 登录完全移除**：删除 `/api/auth/github/*` 路由、`GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` 环境变量读取、登录页 GitHub 按钮；全站仅保留 Gitee 单一 OAuth 通道 |
 | 2026-11-29 | **视频平台自动解析 + 管理后台自动回填**：新增 `lib/video-parser.ts` 公共模块（B站/YouTube 链接 → 标题/封面/时长），管理后台发布页输入平台链接自动拉取元信息；新增 D1 迁移 0008 扩展 works 表支持双平台 URL + 视频比例标记；新增 `PlatformVideoPlayer`（B站/YouTube Tab 切换，仅 16:9 横版）和 `SmartVideoPlayer` 自动识别入口 |
