@@ -100,8 +100,6 @@ export default async function VideoDetailPage({
                 {t("video.publishDate", { date: video.date })}
               </p>
             </div>
-
-            <EngagementBar workId={video.id} />
           </div>
 
           {/* 右侧推荐影片栏 */}
@@ -112,6 +110,9 @@ export default async function VideoDetailPage({
             </div>
           </aside>
         </div>
+
+        {/* 评论区独占整行，不受右侧栏挤压 */}
+        <EngagementBar workId={video.id} />
       </div>
     </div>
   );

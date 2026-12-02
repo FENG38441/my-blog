@@ -189,18 +189,19 @@ export default async function ArticlePage({ params }: Props) {
             )}
             <MdxContent source={bodySource} dims={imageDims} />
           </div>
-
-          <EngagementBar workId={article.id} />
         </div>
 
-          {/* 右侧推荐栏 */}
-          <aside className="hidden lg:block w-[240px] shrink-0 self-start h-fit">
-            <div className="sticky top-24 flex flex-col gap-4">
-              <AuthorIntroCard />
-              <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
-            </div>
-          </aside>
-        </div>
+        {/* 右侧推荐栏 */}
+        <aside className="hidden lg:block w-[240px] shrink-0 self-start h-fit">
+          <div className="sticky top-24 flex flex-col gap-4">
+            <AuthorIntroCard />
+            <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
+          </div>
+        </aside>
+      </div>
+
+      {/* 评论区独占整行，不受右侧栏挤压 */}
+      <EngagementBar workId={article.id} />
       </div>
     </article>
   );
