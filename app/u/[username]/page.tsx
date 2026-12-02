@@ -145,8 +145,7 @@ export default function PublicProfilePage() {
               {profile.displayName || profile.login}
             </h1>
             <p className="text-gray-500 dark:text-gray-400 text-sm flex items-center gap-2 flex-wrap">
-              <span>@{profile.login}</span>
-              {profile.region && <span>· {profile.region}</span>}
+              {profile.region && <span>{profile.region}</span>}
             </p>
           </div>
           {canMessage && (
