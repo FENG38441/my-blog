@@ -43,6 +43,15 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  await updateUserProfile(v.login, parsed.data);
+  try {
+    await updateUserProfile(v.login, parsed.data);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("[PATCH /api/me/profile] updateUserProfile 失败:", msg, e);
+    return NextResponse.json(
+      { error: `更新失败: ${msg}` },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }
