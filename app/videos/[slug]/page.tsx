@@ -102,17 +102,19 @@ export default async function VideoDetailPage({
             </div>
           </div>
 
-          {/* 右侧推荐影片栏 */}
-          <aside className="hidden lg:block w-[240px] shrink-0 self-start h-fit">
-            <div className="sticky top-24 flex flex-col gap-4">
-              <AuthorIntroCard />
-              <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
-            </div>
-          </aside>
+          {/* 评论区在主内容列最下面 */}
+          <div className="mt-5 sm:mt-6">
+            <EngagementBar workId={video.id} />
+          </div>
         </div>
 
-        {/* 评论区独占整行，不受右侧栏挤压 */}
-        <EngagementBar workId={video.id} />
+        {/* 右侧推荐影片栏 */}
+        <aside className="hidden lg:block w-[240px] shrink-0 self-start h-fit">
+          <div className="sticky top-24 flex flex-col gap-4">
+            <AuthorIntroCard />
+            <RecommendedArticles items={recommended} heading={t("recommend.mixed")} searchHref="/works" />
+          </div>
+        </aside>
       </div>
     </div>
   );
