@@ -40,7 +40,17 @@ export default function WorksVideoCard({ video, priority = false }: Props) {
           <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded">
             {t("card.video")}
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400">{video.date}</span>
+          {/* 平台徽章 */}
+          {video.youtubeUrl ? (
+            <span className="px-2 py-0.5 bg-red-600 text-white text-xs rounded font-medium">
+              YouTube
+            </span>
+          ) : video.bilibiliUrl ? (
+            <span className="px-2 py-0.5 bg-pink-500 text-white text-xs rounded font-medium">
+              B 站
+            </span>
+          ) : null}
+          <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">{video.date}</span>
         </div>
         <h2 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1 group-hover:text-primary transition-colors">
           {video.title}

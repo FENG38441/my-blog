@@ -22,6 +22,14 @@ export default function VideoCard({ video }: { video: Video }) {
         </span>
       </div>
       <div className="p-4 sm:p-5">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded">视频</span>
+          {video.youtubeUrl ? (
+            <span className="px-2 py-0.5 bg-red-600 text-white text-xs rounded font-medium">YouTube</span>
+          ) : video.bilibiliUrl ? (
+            <span className="px-2 py-0.5 bg-pink-500 text-white text-xs rounded font-medium">B 站</span>
+          ) : null}
+        </div>
         <h3 className="text-base sm:text-lg font-semibold text-gray-900 line-clamp-2 leading-snug">
           {video.title}
         </h3>

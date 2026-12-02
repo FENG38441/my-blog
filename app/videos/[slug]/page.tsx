@@ -93,11 +93,20 @@ export default async function VideoDetailPage({
               <h1 className="text-lg sm:text-2xl font-bold text-gray-900 leading-snug">
                 {video.title}
               </h1>
+              <div className="flex items-center gap-2 mt-2 flex-wrap">
+                {video.youtubeUrl ? (
+                  <span className="px-2 py-0.5 bg-red-600 text-white text-xs rounded font-medium">YouTube</span>
+                ) : video.bilibiliUrl ? (
+                  <span className="px-2 py-0.5 bg-pink-500 text-white text-xs rounded font-medium">B 站</span>
+                ) : (
+                  <span className="px-2 py-0.5 bg-gray-500 text-white text-xs rounded font-medium">本地</span>
+                )}
+                <span className="text-xs sm:text-sm text-gray-500">
+                  {t("video.publishDate", { date: video.date })}
+                </span>
+              </div>
               <p className="text-gray-600 mt-2 sm:mt-3 leading-relaxed text-sm sm:text-base">
                 {video.description}
-              </p>
-              <p className="text-xs sm:text-sm text-gray-500 mt-3 sm:mt-4">
-                {t("video.publishDate", { date: video.date })}
               </p>
             </div>
 
