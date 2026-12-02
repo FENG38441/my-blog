@@ -25,12 +25,12 @@ export default function EngagementBar({ workId }: { workId: string }) {
 
   useEffect(() => {
     fetch("/api/me")
-      .then((r) => r.json() as Promise<{ visitor?: unknown; creator?: unknown; avatar?: string; name?: string }>)
+      .then((r) => r.json() as Promise<{ visitor?: { avatar?: string; name?: string }; creator?: unknown }>)
       .then((d) =>
         setAuthed({
           visitor: !!d.visitor || !!d.creator,
-          avatar: (d.avatar as string) || "",
-          name: (d.name as string) || "",
+          avatar: (d.visitor?.avatar as string) || "",
+          name: (d.visitor?.name as string) || "",
         })
       )
       .catch(() => setAuthed(null));
@@ -156,12 +156,12 @@ export default function EngagementBar({ workId }: { workId: string }) {
               onChange={(e) => setComment(e.target.value)}
               rows={2}
               placeholder={t("commentPh")}
-              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 pr-20 text-sm bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary/70 resize-none"
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 pr-28 text-sm bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary/70 resize-none"
             />
             <button
               type="submit"
               disabled={busy || !comment.trim()}
-              className="absolute right-2 bottom-2 px-3 py-1 text-xs rounded-md bg-primary text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+              className="absolute right-2 bottom-2 px-2.5 py-1 text-[11px] rounded-md bg-primary text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity leading-none"
             >
               {busy ? "…" : t("commentSubmit")}
             </button>
