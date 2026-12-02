@@ -48,6 +48,10 @@ export default function PublicProfilePage() {
   const [loading, setLoading] = useState(true);
   const [worksLoading, setWorksLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [editingBio, setEditingBio] = useState(false);
+  const [bioDraft, setBioDraft] = useState("");
+  const [savingBio, setSavingBio] = useState(false);
+  const [bioMsg, setBioMsg] = useState("");
 
   useEffect(() => {
     if (!username) {
@@ -122,6 +126,9 @@ export default function PublicProfilePage() {
   const canMessage =
     profile.isOwner &&
     (!viewer?.login || viewer.login.toLowerCase() !== profile.login.toLowerCase());
+  // 站长本人访问自己主页 → 显示「编辑简介」
+  const isOwnerSelf =
+    !!viewer?.login && viewer.login.toLowerCase() === profile.login.toLowerCase();
 
   return (
     <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6 py-2 sm:py-0">
@@ -174,12 +181,70 @@ export default function PublicProfilePage() {
         </div>
 
         <div className="mt-3 sm:mt-4">
-          {profile.bio ? (
-            <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap break-words">
-              {profile.bio}
-            </p>
+          {editingBio ? (
+            <div className="space-y-2">
+              <textarea
+                value={bioDraft}
+                onChange={(e) => setBioDraft(e.target.value.slice(0, 200))}
+                rows={3}
+                placeholder="介绍一下自己吧..."
+                autoFocus
+                className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              />
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-gray-400">{bioDraft.length}/200</span>
+                <div className="flex items-center gap-2">
+                  {bioMsg && <span className="text-xs text-green-600">{bioMsg}</span>}
+                  <button
+                    onClick={() => { setEditingBio(false); setBioMsg(""); }}
+                    className="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md"
+                  >取消</button>
+                  <button
+                    onClick={async () => {
+                      setSavingBio(true); setBioMsg("");
+                      try {
+                        const r = await fetch("/api/me/profile", {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ bio: bioDraft.trim() }),
+                        });
+                        if (r.ok) {
+                          setProfile({ ...profile, bio: bioDraft.trim() });
+                          setBioMsg("已保存");
+                          setTimeout(() => setEditingBio(false), 800);
+                        } else {
+                          const j = await r.json().catch(() => ({}));
+                          setBioMsg(j.error || "保存失败");
+                        }
+                      } catch { setBioMsg("网络错误"); }
+                      finally { setSavingBio(false); }
+                    }}
+                    disabled={savingBio}
+                    className="px-3 py-1.5 text-xs font-medium text-white bg-primary rounded-md hover:opacity-90 disabled:opacity-50"
+                  >{savingBio ? "保存中..." : "保存"}</button>
+                </div>
+              </div>
+            </div>
           ) : (
-            <p className="text-sm text-gray-400">{t("profile.noBio") || "暂无简介"}</p>
+            <div className="flex items-start gap-2">
+              <div className="flex-1 min-w-0">
+                {profile.bio ? (
+                  <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap break-words">
+                    {profile.bio}
+                  </p>
+                ) : (
+                  <p className="text-sm text-gray-400">
+                    {isOwnerSelf ? "暂无简介，点右边「编辑」添加" : (t("profile.noBio") || "暂无简介")}
+                  </p>
+                )}
+              </div>
+              {isOwnerSelf && (
+                <button
+                  onClick={() => { setBioDraft(profile.bio || ""); setEditingBio(true); setBioMsg(""); }}
+                  className="shrink-0 text-xs text-primary hover:underline"
+                >编辑</button>
+              )}
+            </div>
           )}
         </div>
 
