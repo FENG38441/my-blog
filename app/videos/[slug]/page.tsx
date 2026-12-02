@@ -57,6 +57,10 @@ export default async function VideoDetailPage({
       coverImage: v.coverImage,
       date: v.date,
       type: "video" as const,
+      platform: (v.youtubeUrl ? "youtube" : v.bilibiliUrl ? "bilibili" : undefined) as
+        | "youtube"
+        | "bilibili"
+        | undefined,
     })),
     ...recentArticles.slice(0, 10).map((a) => ({
       href: `/works/articles/${a.slug}`,

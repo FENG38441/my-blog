@@ -14,6 +14,8 @@ export interface RecommendItem {
   date?: string;
   /** 内容类型（用于显示「视频/文章」标签） */
   type?: "video" | "article";
+  /** 视频平台（用于徽章） */
+  platform?: "youtube" | "bilibili";
 }
 
 export default function RecommendedArticles({
@@ -119,6 +121,16 @@ export default function RecommendedArticles({
                       }`}
                     >
                       {a.type === "video" ? t("card.video") : t("card.article")}
+                    </span>
+                  )}
+                  {a.platform === "youtube" && (
+                    <span className="mr-1 rounded px-1 text-[10px] font-medium bg-red-600 text-white">
+                      YouTube
+                    </span>
+                  )}
+                  {a.platform === "bilibili" && (
+                    <span className="mr-1 rounded px-1 text-[10px] font-medium bg-pink-500 text-white">
+                      B 站
                     </span>
                   )}
                   {a.title}

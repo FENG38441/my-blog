@@ -98,6 +98,10 @@ export default async function ArticlePage({ params }: Props) {
       coverImage: v.coverImage,
       date: v.date,
       type: "video" as const,
+      platform: (v.youtubeUrl ? "youtube" : v.bilibiliUrl ? "bilibili" : undefined) as
+        | "youtube"
+        | "bilibili"
+        | undefined,
     })),
   ];
 
