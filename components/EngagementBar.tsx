@@ -125,7 +125,7 @@ export default function EngagementBar({ workId }: { workId: string }) {
   };
 
   return (
-    <div className="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow p-3 sm:p-4 border border-gray-100 dark:border-gray-700">
+    <div className="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow p-2 sm:p-3 border border-gray-100 dark:border-gray-700">
       <div className="flex flex-wrap items-center gap-4 mb-6">
         {views !== null && (
           <span
@@ -154,18 +154,18 @@ export default function EngagementBar({ workId }: { workId: string }) {
         </button>
       </div>
 
-      <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">
+      <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3">
         {t("comments", { n: comments.length })}
       </h2>
 
       {authed?.visitor ? (
-        <form onSubmit={submitComment} className="mb-5 flex gap-2">
+        <form onSubmit={submitComment} className="mb-4 flex gap-1.5">
           {/* 当前用户头像（可点开大图） */}
           <Avatar
             src={authed.avatar}
             alt={authed.name}
             fallback={authed.name}
-            size={36}
+            size={32}
             onClick={authed.avatar ? () => window.open(authed.avatar!, "_blank") : undefined}
             title={authed.avatar ? "查看原图" : undefined}
           />
@@ -197,17 +197,17 @@ export default function EngagementBar({ workId }: { workId: string }) {
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {comments.length === 0 && (
           <p className="text-sm text-gray-500 dark:text-gray-400">{t("commentEmpty")}</p>
         )}
         {comments.map((c) => (
-          <div key={c.id} className="flex gap-2">
+          <div key={c.id} className="flex gap-1.5">
             <Avatar
               src={c.avatar}
               alt={c.name}
               fallback={c.name}
-              size={32}
+              size={28}
               onClick={c.avatar ? () => window.open(c.avatar!, "_blank") : undefined}
               title={c.avatar ? "查看原图" : undefined}
             />
