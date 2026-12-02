@@ -21,17 +21,20 @@ export default function EngagementBar({ workId }: { workId: string }) {
   const [views, setViews] = useState<number | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [comment, setComment] = useState("");
-  const [authed, setAuthed] = useState<null | { visitor: boolean; avatar?: string; name?: string }>(null);
+  const [authed, setAuthed] = useState<null | { visitor: boolean; avatar?: string; name?: string; login?: string; creator?: boolean }>(null);
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/me")
-      .then((r) => r.json() as Promise<{ visitor?: { avatar?: string; name?: string }; creator?: unknown }>)
+      .then((r) => r.json() as Promise<{ visitor?: { avatar?: string; name?: string; login?: string }; creator?: unknown }>)
       .then((d) =>
         setAuthed({
           visitor: !!d.visitor || !!d.creator,
+          creator: !!d.creator,
           avatar: (d.visitor?.avatar as string) || "",
           name: (d.visitor?.name as string) || "",
+          login: (d.visitor?.login as string) || "",
         })
       )
       .catch(() => setAuthed(null));
@@ -95,6 +98,30 @@ export default function EngagementBar({ workId }: { workId: string }) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const deleteComment = async (commentId: string) => {
+    if (!confirm("确定删除这条评论吗？")) return;
+    setDeletingId(commentId);
+    try {
+      const res = await fetch(`/api/works/${workId}/comments/${commentId}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setComments((cs) => cs.filter((c) => c.id !== commentId));
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || "删除失败");
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const canDelete = (c: Comment): boolean => {
+    if (!authed) return false;
+    if (authed.creator) return true;
+    return !!authed.login && authed.login === c.login;
   };
 
   return (
@@ -174,6 +201,17 @@ export default function EngagementBar({ workId }: { workId: string }) {
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-gray-800 dark:text-gray-100">{c.name}</span>
                 <span className="text-xs text-gray-500 dark:text-gray-400">{c.date}</span>
+                {canDelete(c) && (
+                  <button
+                    type="button"
+                    onClick={() => deleteComment(c.id)}
+                    disabled={deletingId === c.id}
+                    className="ml-auto text-[11px] text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors disabled:opacity-40"
+                    title="删除这条评论"
+                  >
+                    {deletingId === c.id ? "…" : "删除"}
+                  </button>
+                )}
               </div>
               <p className="text-sm text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-wrap break-words overflow-wrap-anywhere">
                 {c.content}
