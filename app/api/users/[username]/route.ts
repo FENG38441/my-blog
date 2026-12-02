@@ -56,18 +56,18 @@ export async function GET(
 
   // 站长白名单 display_name 命中 → 尝试查真实 users 表
   if (!row && isOwner) {
-    const ownerLogin = ownerUsernames.values().next().value || "owner";
-
-    // 查 users 表里这个 login 的真实资料（有头像/bio 更好看）
     try {
       const { storage } = await import("@/lib/db");
       if (storage.useD1) {
+        // 遍历全部 owner login，找第一个在 users 表里存在的
+        const owners = Array.from(ownerUsernames);
+        const placeholders = owners.map((_, i) => `LOWER(?${i + 1})`).join(",");
         const rows = (
           await storage.db!
             .prepare(
-              "SELECT username, display_name, bio, avatar, gender, region FROM users WHERE LOWER(username) = ?1"
+              `SELECT username, display_name, bio, avatar, gender, region FROM users WHERE LOWER(username) IN (${placeholders}) LIMIT 1`
             )
-            .bind(ownerLogin.toLowerCase())
+            .bind(...owners.map((o) => o.toLowerCase()))
             .all<any>()
         ).results;
         const real = rows[0];
@@ -88,7 +88,7 @@ export async function GET(
     }
 
     return NextResponse.json({
-      login: ownerLogin,
+      login: Array.from(ownerUsernames)[0] || "owner",
       displayName: query,
       bio: "",
       avatar: "",
