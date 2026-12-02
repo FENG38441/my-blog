@@ -23,10 +23,10 @@ export async function GET(
     return NextResponse.json({ error: "MISSING_USERNAME" }, { status: 400 });
   }
 
-  // 站长显示名 → 翻译成真实 login（owner_id 存在 works 表里的那个）
-  if (OWNER_DISPLAY_NAMES.has(owner)) {
-    const login = getOwnerUsernames().values().next().value;
-    if (login) owner = login;
+  // 站长显示名 → 翻译成 works 表实际存储的 owner_id（硬编码 "creator"）
+  // 注意：users 表 username 是 Gitee UID，works 表 owner_id 是 "creator"，两者不一致
+  if (OWNER_DISPLAY_NAMES.has(owner) || getOwnerUsernames().has(owner)) {
+    owner = "creator";
   }
 
   const works = await getWorksByOwnerAsync(owner);
