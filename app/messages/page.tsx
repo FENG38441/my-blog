@@ -131,9 +131,22 @@ export default function MessagesPage() {
 
   const send = async () => {
     const content = input.trim();
-    if (!content || !active || sending) return;
+    if (!content || !active || !me || sending) return;
     setSending(true);
     setSendError("");
+
+    // Optimistic UI：先把自己发的消息塞进去，避免 D1 同步延迟导致的不稳定
+    const optimisticMsg: DmMessage = {
+      id: `local-${Date.now()}`,
+      sender: me.login,
+      recipient: active,
+      content,
+      readAt: null,
+      createdAt: new Date().toISOString(),
+    };
+    setThread((prev) => [...prev, optimisticMsg]);
+    setInput("");
+
     try {
       const res = await fetch("/api/dm/send", {
         method: "POST",
@@ -146,17 +159,58 @@ export default function MessagesPage() {
         message?: string;
       };
       if (res.ok && data.ok) {
-        setInput("");
+        // 用服务端返回的真实消息替换 optimistic 的（有真实 id）
         loadThread(active);
         loadConversations();
       } else {
-        // 后端乐观错误附带中文 message 时优先用，避免显示缺失的 i18n key
+        // 发送失败，把 optimistic 那条回退掉
+        setThread((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
         setSendError(data.message || t(`account.${data.error || "SERVER_ERROR"}`));
       }
     } catch {
+      setThread((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
       setSendError(t("dm.sendFail"));
     } finally {
       setSending(false);
+    }
+  };
+
+  const deleteMsg = async (msgId: string) => {
+    if (!active) return;
+    if (!confirm("确认删除这条消息？")) return;
+    // 乐观删除
+    setThread((prev) => prev.filter((m) => m.id !== msgId));
+    try {
+      const res = await fetch(`/api/dm/messages/${msgId}`, { method: "DELETE" });
+      if (!res.ok) {
+        // 失败回滚
+        loadThread(active);
+        setSendError("删除失败，请重试");
+      } else {
+        loadConversations();
+      }
+    } catch {
+      loadThread(active);
+      setSendError("删除失败，请重试");
+    }
+  };
+
+  const clearConv = async () => {
+    if (!active) return;
+    if (!confirm(`确认清空与 ${activeName || active} 的全部对话？此操作不可恢复。`))
+      return;
+    try {
+      const res = await fetch(`/api/dm/conversation?user=${encodeURIComponent(active)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setThread([]);
+        loadConversations();
+      } else {
+        setSendError("清空失败");
+      }
+    } catch {
+      setSendError("清空失败");
     }
   };
 
@@ -287,7 +341,7 @@ export default function MessagesPage() {
                   </svg>
                 </button>
                 <PeerAvatar avatar={activeAvatar} name={activeName || active} className="w-8 h-8 rounded-full text-xs" />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <Link
                     href={`/u/${encodeURIComponent(active || "")}`}
                     className="text-sm font-semibold text-gray-900 truncate hover:underline"
@@ -296,6 +350,13 @@ export default function MessagesPage() {
                   </Link>
                   <div className="text-xs text-gray-400 truncate">@{active}</div>
                 </div>
+                <button
+                  onClick={clearConv}
+                  className="shrink-0 text-xs text-gray-500 hover:text-red-500 px-2 py-1 rounded hover:bg-red-50 transition-colors"
+                  title="清空会话"
+                >
+                  🗑 清空
+                </button>
               </div>
 
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
@@ -310,20 +371,34 @@ export default function MessagesPage() {
                 ) : (
                   thread.map((m) => {
                     const mine = m.sender.toLowerCase() === me.login.toLowerCase();
+                    const isLocal = m.id.startsWith("local-");
                     return (
-                      <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                      <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"} group relative`}>
                         <div
                           className={`max-w-[75%] sm:max-w-[65%] rounded-2xl px-3.5 py-2 text-sm ${
                             mine
                               ? "bg-primary text-white rounded-br-sm"
                               : "bg-gray-100 text-gray-800 rounded-bl-sm"
-                          }`}
+                          } ${isLocal ? "opacity-70" : ""}`}
                         >
                           <p className="whitespace-pre-wrap break-words">{m.content}</p>
                           <p className={`text-[10px] mt-1 ${mine ? "text-white/70" : "text-gray-400"}`}>
-                            {fmtTime(m.createdAt, locale)}
+                            {isLocal ? "发送中..." : fmtTime(m.createdAt, locale)}
                           </p>
                         </div>
+                        {!isLocal && (
+                          <button
+                            onClick={() => deleteMsg(m.id)}
+                            className={`absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-red-500 p-1 ${
+                              mine ? "left-full ml-1" : "right-full mr-1"
+                            }`}
+                            title="删除这条消息"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                          </button>
+                        )}
                       </div>
                     );
                   })

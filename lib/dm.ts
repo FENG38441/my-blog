@@ -216,6 +216,35 @@ export async function unreadTotal(me: string): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
+/** 删除单条消息（发送者或接收者都可删）；返回影响行数 */
+export async function deleteMessage(me: string, messageId: string): Promise<number> {
+  await ensureAccountTables();
+  const db = requireD1();
+  const res = await db
+    .prepare(
+      `DELETE FROM dm_messages
+       WHERE id = ?1 AND (LOWER(sender) = LOWER(?2) OR LOWER(recipient) = LOWER(?2))`
+    )
+    .bind(messageId, me)
+    .run();
+  return (res as { changes?: number }).changes ?? 0;
+}
+
+/** 清理与某人的全部对话（双方都可清，只清自己可见的）；返回影响行数 */
+export async function clearConversation(me: string, other: string): Promise<number> {
+  await ensureAccountTables();
+  const db = requireD1();
+  const res = await db
+    .prepare(
+      `DELETE FROM dm_messages
+       WHERE (LOWER(sender) = LOWER(?1) AND LOWER(recipient) = LOWER(?2))
+          OR (LOWER(sender) = LOWER(?2) AND LOWER(recipient) = LOWER(?1))`
+    )
+    .bind(me, other)
+    .run();
+  return (res as { changes?: number }).changes ?? 0;
+}
+
 /** 站长 login 集合（发送校验 / 联系人列表用） */
 export function ownerLogins(): string[] {
   return Array.from(getOwnerUsernames());
