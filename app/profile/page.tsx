@@ -29,7 +29,10 @@ export default function ProfilePage() {
   const [saveMsg, setSaveMsg] = useState("");
 
   useEffect(() => {
-    fetch("/api/me/full")
+    const ctrl = new AbortController();
+    // 5s 超时兜底，避免 D1 冷启动时一直转圈
+    const timeout = setTimeout(() => ctrl.abort(), 5000);
+    fetch("/api/me/full", { signal: ctrl.signal })
       .then((r) => {
         if (r.status === 401) {
           window.location.assign("/login");
@@ -43,8 +46,15 @@ export default function ProfilePage() {
           else setData(d);
         }
       })
-      .catch(() => setLoadError(t("profile.loadFail")))
-      .finally(() => setLoading(false));
+      .catch((e) => {
+        if (e?.name === "AbortError") setLoadError("加载超时，请重试");
+        else setLoadError(t("profile.loadFail"));
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        setLoading(false);
+      });
+    return () => ctrl.abort();
   }, [t]);
 
   const handleLogout = async () => {

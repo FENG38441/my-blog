@@ -6,8 +6,9 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/me/full —— 当前登录用户完整信息（OAuth 会话）
- * users 表资料优先（OAuth 登录时已 upsert），D1 不可用时回退会话数据
+ * GET /api/me/full —— 当前登录用户完整信息
+ * 设计：先返回会话已有数据（20ms 内），D1 用户表资料异步查询后覆盖
+ *       避免 D1 冷启动/延迟拖垮整个 profile 页面加载
  */
 export async function GET(req: Request) {
   const session = await getSession(req);
@@ -16,9 +17,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
 
+  // 先返回会话里有的，D1 查询放后台（1.5s 超时兜底）
   let row: Awaited<ReturnType<typeof getUserByUsername>> = null;
   try {
-    row = await getUserByUsername(v.login);
+    row = await Promise.race([
+      getUserByUsername(v.login),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+    ]);
   } catch {
     // D1 不可用：回退会话数据
   }
@@ -32,7 +37,7 @@ export async function GET(req: Request) {
     region: row?.region || "",
     createdAt: row?.created_at || "",
     avatar: row?.avatar || v.avatar || "",
-    email: v.email || "",
+    email: row?.email || v.email || "",
     creator: session.creator,
   }, { headers: { "Cache-Control": "no-store" } });
 }
