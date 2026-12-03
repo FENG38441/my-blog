@@ -373,7 +373,18 @@ export default function MessagesPage() {
                     const mine = m.sender.toLowerCase() === me.login.toLowerCase();
                     const isLocal = m.id.startsWith("local-");
                     return (
-                      <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"} group relative`}>
+                      <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"} items-center gap-1`}>
+                        {!mine && !isLocal && (
+                          <button
+                            onClick={() => deleteMsg(m.id)}
+                            className="shrink-0 w-6 h-6 flex items-center justify-center text-gray-300 hover:text-red-500 hover:bg-red-50 rounded transition-colors"
+                            title="删除这条消息"
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                          </button>
+                        )}
                         <div
                           className={`max-w-[75%] sm:max-w-[65%] rounded-2xl px-3.5 py-2 text-sm ${
                             mine
@@ -386,15 +397,13 @@ export default function MessagesPage() {
                             {isLocal ? "发送中..." : fmtTime(m.createdAt, locale)}
                           </p>
                         </div>
-                        {!isLocal && (
+                        {mine && !isLocal && (
                           <button
                             onClick={() => deleteMsg(m.id)}
-                            className={`absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-red-500 p-1 ${
-                              mine ? "left-full ml-1" : "right-full mr-1"
-                            }`}
+                            className="shrink-0 w-6 h-6 flex items-center justify-center text-gray-300 hover:text-red-500 hover:bg-red-50 rounded transition-colors"
                             title="删除这条消息"
                           >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
                           </button>
