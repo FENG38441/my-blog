@@ -13,6 +13,9 @@ import { YOUTUBE_CHANNEL_AVATAR } from "@/lib/site";
 
 /* ---------------- 建表 & 补列（每次调用都做，幂等安全） ---------------- */
 
+// 模块级缓存：ownerSet UID→canonical 迁移只跑一次
+let dmOwnerMigrationDone = false;
+
 /** 从 PRAGMA table_info 结果中提取当前列名集合 */
 async function getExistingCols(db: D1DatabaseLike, table: string): Promise<Set<string>> {
   const rows = (
@@ -95,6 +98,9 @@ export async function ensureAccountTables(): Promise<void> {
   // 关键迁移：修复 ownerSet 同时包含 UID 和 login 导致的孤儿私信
   // 白名单可能有多个形式（如 Vvv1940905115 + dataspac），只有 canonical login
   // 存在于 users 表。这里把发到 UID / 非法 owner 标识的消息归一化到 canonical login
+  // 标记已完成后永不重跑（幂等但有副作用，必须只跑一次）
+  if (dmOwnerMigrationDone) return;
+  dmOwnerMigrationDone = true;
   try {
     const { getOwnerUsernames } = await import("@/lib/auth");
     const ownerSet = Array.from(getOwnerUsernames());
