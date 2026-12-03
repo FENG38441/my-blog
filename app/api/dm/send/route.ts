@@ -69,13 +69,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "RECIPIENT_FORBIDDEN" }, { status: 403 });
   }
 
-  if (!(await isKnownIdentity(to))) {
+  // 关键修复：normalize UID → canonical login
+  // 白名单可能同时包含 UID（Vvv1940905115）和 login（dataspac）两种形式，
+  // 都算 owner，但 dm_messages.recipient 必须存真实 users.username（canonical login）
+  // 否则 creator（login=dataspac）永远看不到发给 UID 的消息
+  let resolvedTo = to;
+  if (toIsOwner) {
+    const { getUserByUsername } = await import("@/lib/account");
+    // 如果当前 to 在 users 表不存在，从 ownerSet 里找存在的那个
+    const exists = await getUserByUsername(to);
+    if (!exists) {
+      for (const candidate of ownerSet) {
+        if (candidate === to) continue;
+        if (await getUserByUsername(candidate)) {
+          resolvedTo = candidate;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!(await isKnownIdentity(resolvedTo))) {
     return NextResponse.json({ error: "RECIPIENT_NOT_FOUND" }, { status: 404 });
   }
 
   try {
-    const msg = await sendDm(me, to, content);
-    await logAudit(req, "dm_send", { actor: me, target: to });
+    const msg = await sendDm(me, resolvedTo, content);
+    await logAudit(req, "dm_send", { actor: me, target: resolvedTo });
     return NextResponse.json({ ok: true, message: msg });
   } catch {
     return NextResponse.json({ error: "D1_UNAVAILABLE" }, { status: 503 });

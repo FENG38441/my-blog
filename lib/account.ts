@@ -91,6 +91,44 @@ export async function ensureAccountTables(): Promise<void> {
       "CREATE INDEX IF NOT EXISTS idx_dm_unread ON dm_messages(recipient, read_at)"
     )
     .run();
+
+  // 关键迁移：修复 ownerSet 同时包含 UID 和 login 导致的孤儿私信
+  // 白名单可能有多个形式（如 Vvv1940905115 + dataspac），只有 canonical login
+  // 存在于 users 表。这里把发到 UID / 非法 owner 标识的消息归一化到 canonical login
+  try {
+    const { getOwnerUsernames } = await import("@/lib/auth");
+    const ownerSet = Array.from(getOwnerUsernames());
+    if (ownerSet.length <= 1) return;
+    const placeholders = ownerSet.map((_, i) => `?${i + 1}`).join(",");
+    const ownerRows = (
+      await db
+        .prepare(
+          `SELECT username FROM users WHERE LOWER(username) IN (${placeholders})`
+        )
+        .bind(...ownerSet.map((o) => o.toLowerCase()))
+        .all<{ username: string }>()
+    ).results;
+    const canonical = ownerRows[0]?.username;
+    if (!canonical) return;
+    const canonicalLower = canonical.toLowerCase();
+    for (const id of ownerSet) {
+      if (id.toLowerCase() === canonicalLower) continue; // 跳过 canonical 自身
+      await db
+        .prepare(
+          `UPDATE dm_messages SET recipient = ?1 WHERE LOWER(recipient) = LOWER(?2)`
+        )
+        .bind(canonical, id)
+        .run();
+      await db
+        .prepare(
+          `UPDATE dm_messages SET sender = ?1 WHERE LOWER(sender) = LOWER(?2)`
+        )
+        .bind(canonical, id)
+        .run();
+    }
+  } catch {
+    // migration 失败不阻断正常请求
+  }
 }
 
 /* ---------------- 用户查询 ---------------- */
@@ -290,18 +328,23 @@ export async function listContacts(
       // 忽略，回退为以 login 展示
     }
   }
-  return owners.map((o) => {
-    const k = known[o.toLowerCase()];
-    return {
-      login: o,
-      displayName: k?.name || o,
-      bio: "",
-      avatar: k?.avatar || "",
-      gender: "",
-      region: "",
-      createdAt: "",
-    };
-  });
+  // 关键修复：只返回 users 表里真实存在的 owner login
+  // 白名单可能包含 UID（如 Vvv1940905115）和 login（如 dataspac）两种形式，
+  // 普通用户只能私信 canonical login，否则消息会发到不存在的收件人
+  return owners
+    .filter((o) => known[o.toLowerCase()])
+    .map((o) => {
+      const k = known[o.toLowerCase()];
+      return {
+        login: o,
+        displayName: k?.name || o,
+        bio: "",
+        avatar: k?.avatar || "",
+        gender: "",
+        region: "",
+        createdAt: "",
+      };
+    });
 }
 
 /* ---------------- 资料更新 ---------------- */
