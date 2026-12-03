@@ -30,8 +30,6 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    // 5s 超时兜底，避免 D1 冷启动时一直转圈
-    const timeout = setTimeout(() => ctrl.abort(), 5000);
     fetch("/api/me/full", { signal: ctrl.signal })
       .then((r) => {
         if (r.status === 401) {
@@ -43,17 +41,34 @@ export default function ProfilePage() {
       .then((d) => {
         if (d) {
           if (d.error) setLoadError(d.error);
-          else setData(d);
+          else {
+            setData(d); // 第一阶段：秒渲染（纯 session）
+            // 第二阶段：后台异步补 D1 users 表增强数据（bio/gender/region）
+            fetch("/api/me/extra", { signal: ctrl.signal })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((extra) => {
+                if (extra) {
+                  setData((prev) => prev ? {
+                    ...prev,
+                    bio: extra.bio || prev.bio,
+                    gender: extra.gender || prev.gender,
+                    region: extra.region || prev.region,
+                    createdAt: extra.createdAt || prev.createdAt,
+                    avatar: extra.avatar || prev.avatar,
+                    displayName: extra.displayName || prev.displayName,
+                  } : prev);
+                  // 如果有 bio，预填到编辑框
+                  if (extra.bio !== undefined) setBioDraft(extra.bio);
+                }
+              })
+              .catch(() => {}); // extra 失败静默，不影响主流程
+          }
         }
       })
       .catch((e) => {
-        if (e?.name === "AbortError") setLoadError("加载超时，请重试");
-        else setLoadError(t("profile.loadFail"));
+        if (e?.name !== "AbortError") setLoadError(t("profile.loadFail"));
       })
-      .finally(() => {
-        clearTimeout(timeout);
-        setLoading(false);
-      });
+      .finally(() => setLoading(false));
     return () => ctrl.abort();
   }, [t]);
 
