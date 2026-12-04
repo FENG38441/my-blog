@@ -200,6 +200,131 @@ export async function getUserByUsername(
   return rows[0] ?? null;
 }
 
+/** 站长显示名白名单 —— 与 API 路由保持同步 */
+const OWNER_DISPLAY_NAMES = new Set(["精神小伙"]);
+
+export function getOwnerDisplayNames(): Set<string> {
+  return OWNER_DISPLAY_NAMES;
+}
+
+export interface ResolvedPublicProfile {
+  login: string;
+  displayName: string;
+  bio: string;
+  avatar: string;
+  gender: string;
+  region: string;
+  isOwner: boolean;
+  /** 用于查 works 表的 owner_id（站长翻译成 "creator"） */
+  worksOwner: string;
+}
+
+/**
+ * 解析公共主页查询（同时支持 login 和 display_name）
+ * 合并了 /api/users/[username] route 的所有逻辑，
+ * 返回可直接用于 Server Component 渲染的完整数据（含 worksOwner）。
+ */
+export async function resolvePublicProfile(
+  query: string
+): Promise<ResolvedPublicProfile | null> {
+  const q = (query || "").trim();
+  if (!q) return null;
+
+  const ownerUsernames = getOwnerUsernames();
+  const isOwner = ownerUsernames.has(q) || OWNER_DISPLAY_NAMES.has(q);
+  // works 表 owner_id 硬编码为 "creator"（站长）或 username（普通用户）
+  const worksOwner = isOwner ? "creator" : q;
+
+  // 1) 先按 username 技术标识查
+  let row: UserRow | null = null;
+  try {
+    row = await getUserByUsername(q);
+  } catch {
+    // D1 不可用：继续回退逻辑
+  }
+
+  // 2) 没命中 → 按 display_name 查一次
+  if (!row && !isOwner) {
+    try {
+      const db = storage.db;
+      if (db) {
+        const rows = (
+          await db
+            .prepare(
+              "SELECT username, display_name, bio, avatar, gender, region FROM users WHERE display_name = ?1"
+            )
+            .bind(q)
+            .all<UserRow>()
+        ).results;
+        row = rows[0] ?? null;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // 3) 站长白名单 display_name 命中 → 遍历 owner login 找 users 表真实记录
+  if (!row && isOwner) {
+    try {
+      const db = storage.db;
+      if (db) {
+        const owners = Array.from(ownerUsernames);
+        const placeholders = owners.map((_, i) => `LOWER(?${i + 1})`).join(",");
+        const rows = (
+          await db
+            .prepare(
+              `SELECT username, display_name, bio, avatar, gender, region FROM users WHERE LOWER(username) IN (${placeholders}) LIMIT 1`
+            )
+            .bind(...owners.map((o) => o.toLowerCase()))
+            .all<UserRow>()
+        ).results;
+        row = rows[0] ?? null;
+      }
+    } catch {
+      // ignore — 回退到虚拟资料
+    }
+
+    if (row) {
+      return {
+        login: row.username,
+        displayName: row.display_name || q,
+        bio: row.bio || "",
+        avatar: row.avatar || "",
+        gender: row.gender || "",
+        region: row.region || "",
+        isOwner: true,
+        worksOwner: "creator",
+      };
+    }
+
+    // 站长虚拟资料兜底（users 表还没同步到）
+    return {
+      login: Array.from(ownerUsernames)[0] || "owner",
+      displayName: q,
+      bio: "",
+      avatar: "",
+      gender: "",
+      region: "",
+      isOwner: true,
+      worksOwner: "creator",
+    };
+  }
+
+  if (!row) return null;
+
+  return {
+    login: row.username,
+    displayName: row.display_name || row.username,
+    bio: row.bio || "",
+    avatar: row.avatar || "",
+    gender: row.gender || "",
+    region: row.region || "",
+    isOwner,
+    worksOwner,
+  };
+}
+
+
 export interface AuthorProfile {
   name: string;
   avatar: string;
