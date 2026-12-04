@@ -86,7 +86,8 @@ export async function POST(req: NextRequest) {
 
   // 默认值
   if (!work.status) work.status = "published";
-  work.owner = guard.login;
+  // 站长作品统一用 "creator" 作为 owner_id（与公共主页查询保持一致）
+  work.owner = "creator";
 
   const id = await saveUserWorkAsync(work);
   if (!id) {

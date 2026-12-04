@@ -108,6 +108,24 @@ async function ensureWorksTable(): Promise<void> {
           // 列已存在
         }
       }
+
+      // 站长 owner_id 迁移：历史上用 login/UID 写的作品统一归位到 "creator"
+      // 后台发布 route.ts 之前写的是 guard.login（dataspac），不是 "creator"
+      try {
+        const { getOwnerUsernames } = await import("@/lib/auth");
+        const owners = Array.from(getOwnerUsernames()); // ["Vvv1940905115", "dataspac"]
+        if (owners.length > 0) {
+          const placeholders = owners.map((_, i) => `LOWER(?${i + 1})`).join(",");
+          await db
+            .prepare(
+              `UPDATE works SET owner_id = 'creator' WHERE LOWER(owner_id) IN (${placeholders})`
+            )
+            .bind(...owners.map((o) => o.toLowerCase()))
+            .run();
+        }
+      } catch {
+        // ignore — 迁移失败不阻塞主流程
+      }
     })();
   }
   return worksEnsurePromise;
