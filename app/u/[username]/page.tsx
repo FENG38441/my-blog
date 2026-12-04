@@ -41,9 +41,10 @@ export default async function UserPublicPage({
 
   // 拿到 profile 后再拉 works（需要 worksOwner）
   const worksList = await getWorksByOwnerAsync(profile.worksOwner);
+  // WorkItem 已自带正确的 type（"video" / "article"），直接用即可
   const works: OwnerWork[] = (worksList || []).map((w: any) => ({
     ...w,
-    type: w.kind || (w.video_url ? "video" : "article"),
+    type: w.type,
   }));
 
   const viewerLogin = visitor?.login;
